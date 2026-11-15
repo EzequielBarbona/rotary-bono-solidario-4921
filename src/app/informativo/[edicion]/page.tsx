@@ -1,0 +1,378 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { TablaClubes } from "@/components/TablaClubes";
+import {
+  EDICIONES,
+  FONDO,
+  FONDOS,
+  anioRotario,
+  conSigno,
+  edicionDeSlug,
+  fechaLarga,
+  podios,
+  rutaDeEdicion,
+  sinAportar,
+  tablaDe,
+  totalesDe,
+  usd,
+  variacion,
+  type Edicion,
+} from "@/lib/informativo";
+
+/*
+ * Una edicion del Informativo.
+ *
+ * La pagina no "maqueta" una revista: la calcula. Todo lo que se ve acá
+ * abajo sale de los dos informes de la edicion —el corte de este mes y
+ * el del mes pasado— menos la carta y el proyecto, que son los dos
+ * unicos textos escritos a mano.
+ *
+ * Cada seccion tiene su `id` a proposito: el enlace que se manda al
+ * grupo de WhatsApp apunta a una seccion, no a un PDF de catorce
+ * paginas. Es lo unico que el papel no puede hacer.
+ */
+
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return EDICIONES.map((e) => ({ edicion: e.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/informativo/[edicion]">) {
+  const { edicion } = await params;
+  const e = edicionDeSlug(edicion);
+  if (!e) return {};
+  const titulo = `${e.titulo} · Informativo del Distrito 4921`;
+  return {
+    title: titulo,
+    description: e.bajada,
+    openGraph: { type: "article" as const, locale: "es_AR", title: titulo, description: e.bajada },
+  };
+}
+
+function Seccion({
+  id,
+  titulo,
+  bajada,
+  children,
+}: {
+  id: string;
+  titulo: string;
+  bajada?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="scroll-mt-4 flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-rotary-azure-dark text-balance">
+          {titulo}
+        </h2>
+        {bajada && <p className="text-foreground/70 text-pretty max-w-3xl">{bajada}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Las cuatro cajas de arriba: cuanto lleva el distrito en cada fondo. */
+function Fondos({ e }: { e: Edicion }) {
+  const total = totalesDe(e.informe);
+  const delMes = variacion(e);
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {FONDOS.map((k) => (
+        <article
+          key={k}
+          className="rounded-2xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-2"
+        >
+          <span
+            aria-hidden
+            className="h-1.5 w-12 rounded-full"
+            style={{ background: FONDO[k].color }}
+          />
+          <h3 className="font-bold text-rotary-azure-dark">{FONDO[k].nombre}</h3>
+          <p className="text-3xl font-extrabold tabular-nums leading-none">{usd(total[k])}</p>
+          {delMes && (
+            <p className="text-sm font-semibold text-emerald-700 tabular-nums">
+              {delMes[k] > 0 ? `${conSigno(delMes[k])} en el mes` : "sin movimiento en el mes"}
+            </p>
+          )}
+          <p className="text-sm text-foreground/60 text-pretty mt-auto pt-1">
+            {FONDO[k].detalle}
+          </p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Podio({
+  titulo,
+  explicacion,
+  filas,
+  valor,
+}: {
+  titulo: string;
+  explicacion: string;
+  filas: { club: string; socios?: number }[];
+  valor: (i: number) => string;
+}) {
+  return (
+    <article className="rounded-2xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-3">
+      <div>
+        <h3 className="font-bold text-rotary-azure-dark">{titulo}</h3>
+        <p className="text-sm text-foreground/60 text-pretty">{explicacion}</p>
+      </div>
+      <ol className="flex flex-col gap-2">
+        {filas.map((f, i) => (
+          <li key={f.club} className="flex items-baseline gap-3">
+            <span
+              className={`shrink-0 w-7 h-7 rounded-full grid place-items-center text-sm font-extrabold ${
+                i === 0 ? "bg-rotary-gold text-rotary-ink" : "bg-rotary-ink/10 text-rotary-ink"
+              }`}
+            >
+              {i + 1}
+            </span>
+            <span className="flex-1 font-semibold leading-tight">{f.club}</span>
+            <span className="tabular-nums font-bold whitespace-nowrap">{valor(i)}</span>
+          </li>
+        ))}
+        {filas.length === 0 && (
+          <li className="text-sm text-foreground/60">Todavía no hay datos para este podio.</li>
+        )}
+      </ol>
+    </article>
+  );
+}
+
+export default async function EdicionPage({ params }: PageProps<"/informativo/[edicion]">) {
+  const { edicion } = await params;
+  const e = edicionDeSlug(edicion);
+  if (!e) notFound();
+
+  const total = totalesDe(e.informe);
+  const delMes = variacion(e);
+  const tabla = tablaDe(e);
+  const p = podios(e);
+  const faltan = sinAportar(e);
+  const clubesConAporte = tabla.filter((c) => c.acumulado.total > 0).length;
+  const otras = EDICIONES.filter((x) => x.slug !== e.slug);
+
+  return (
+    <main className="flex-1 flex flex-col">
+      {e.esMuestra && (
+        <p className="bg-rotary-gold text-rotary-ink px-4 py-2.5 text-center text-sm font-semibold">
+          Edición de muestra: los montos son inventados. Sirve para ver cómo queda la
+          revista hasta que llegue el primer informe del distrito.
+        </p>
+      )}
+
+      <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
+        <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-rotary-gold uppercase tracking-widest text-xs sm:text-sm font-semibold">
+            <span>Informativo n.º {e.numero}</span>
+            <span aria-hidden className="opacity-50">·</span>
+            <span>{e.mes}</span>
+            <span aria-hidden className="opacity-50">·</span>
+            <span>Año rotario {anioRotario(e.informe.anioRotario)}</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
+            {e.titulo}
+          </h1>
+          <p className="max-w-3xl text-base sm:text-lg opacity-90 text-pretty">{e.bajada}</p>
+          <p className="text-sm opacity-75">
+            Datos del informe de La Fundación Rotaria al {fechaLarga(e.informe.corte)}.
+          </p>
+
+          <nav aria-label="Secciones de esta edición" className="flex flex-wrap gap-2 pt-2">
+            {[
+              ["#numeros", "El mes en números"],
+              ["#podio", "Quiénes empujaron"],
+              ["#clubes", "Club por club"],
+              ["#faltan", "Todavía en cero"],
+              e.carta ? ["#carta", "La carta"] : null,
+              e.proyecto ? ["#proyecto", "El proyecto"] : null,
+            ]
+              .filter((x): x is [string, string] => x !== null)
+              .map(([href, texto]) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="rounded-full bg-white/15 hover:bg-white/25 px-4 py-1.5 text-sm font-semibold transition"
+                >
+                  {texto}
+                </a>
+              ))}
+          </nav>
+        </div>
+      </header>
+
+      <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-12 sm:gap-16">
+        <Seccion
+          id="numeros"
+          titulo="El mes en números"
+          bajada={`Lo que el distrito lleva aportado en el año rotario ${anioRotario(
+            e.informe.anioRotario
+          )}, hasta el ${fechaLarga(e.informe.corte)}.`}
+        >
+          <div className="rounded-2xl bg-rotary-azure-dark text-white p-6 sm:p-8 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="uppercase tracking-widest text-xs font-semibold text-rotary-gold">
+                Total del distrito
+              </p>
+              <p className="text-4xl sm:text-6xl font-extrabold tabular-nums leading-none mt-1">
+                {usd(total.total)}
+              </p>
+            </div>
+            <dl className="flex gap-6 sm:gap-10">
+              <div>
+                <dt className="text-xs uppercase tracking-wide opacity-75">En el mes</dt>
+                <dd className="text-2xl font-bold tabular-nums">
+                  {delMes ? conSigno(delMes.total) : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide opacity-75">Clubes que aportaron</dt>
+                <dd className="text-2xl font-bold tabular-nums">
+                  {clubesConAporte} de {tabla.length}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <Fondos e={e} />
+        </Seccion>
+
+        <Seccion
+          id="podio"
+          titulo="Quiénes empujaron este mes"
+          bajada="Por monto y por socio. El podio por socio existe para que no ganen siempre los clubes grandes: un club de ocho socios que pone mil dólares hizo un esfuerzo mayor que uno de cincuenta que pone dos mil."
+        >
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Podio
+              titulo="Lo aportado en el mes"
+              explicacion="Diferencia contra el corte anterior."
+              filas={p.delMes}
+              valor={(i) => usd(p.delMes[i].delMes ?? 0)}
+            />
+            <Podio
+              titulo="Acumulado del año"
+              explicacion="Lo que llevan aportado desde julio."
+              filas={p.acumulado}
+              valor={(i) => usd(p.acumulado[i].acumulado.total)}
+            />
+            <Podio
+              titulo="Por socio"
+              explicacion="El acumulado dividido por el padrón del club."
+              filas={p.perCapita}
+              valor={(i) => `${usd(p.perCapita[i].perCapita ?? 0)}/socio`}
+            />
+          </div>
+        </Seccion>
+
+        <Seccion
+          id="clubes"
+          titulo="Club por club"
+          bajada="Buscá tu club o tocá cualquier columna para reordenar la tabla."
+        >
+          <TablaClubes filas={tabla} />
+        </Seccion>
+
+        <Seccion
+          id="faltan"
+          titulo={`Todavía en cero: ${faltan.length} ${faltan.length === 1 ? "club" : "clubes"}`}
+          bajada="Clubes del distrito que este año rotario todavía no registran un aporte a La Fundación Rotaria. No es un reproche: es el recordatorio de que faltan, y de que cualquier monto los saca de esta lista."
+        >
+          {faltan.length === 0 ? (
+            <p className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 font-semibold text-emerald-800">
+              Ningún club del distrito está en cero. No había pasado nunca.
+            </p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {faltan.map((c) => (
+                <li
+                  key={c}
+                  className="rounded-full bg-white border border-rotary-ink/15 px-4 py-1.5 text-sm font-medium"
+                >
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Seccion>
+
+        {e.carta && (
+          <Seccion id="carta" titulo={e.carta.titulo} bajada={e.carta.bajada}>
+            <article className="rounded-2xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4">
+              {e.carta.cuerpo.map((p, i) => (
+                <p key={i} className="text-pretty leading-relaxed">
+                  {p}
+                </p>
+              ))}
+              {e.carta.firma && (
+                <footer className="pt-2 border-t border-rotary-ink/10">
+                  <p className="font-bold text-rotary-azure-dark">{e.carta.firma}</p>
+                  {e.carta.cargo && (
+                    <p className="text-sm text-foreground/70">{e.carta.cargo}</p>
+                  )}
+                </footer>
+              )}
+            </article>
+          </Seccion>
+        )}
+
+        {e.proyecto && (
+          <Seccion id="proyecto" titulo={e.proyecto.titulo} bajada={e.proyecto.bajada}>
+            <article className="rounded-2xl overflow-hidden bg-white border border-rotary-ink/10">
+              <dl className="grid gap-px bg-rotary-ink/10 sm:grid-cols-3">
+                {[
+                  ["Subvención", e.proyecto.subvencion],
+                  ["Monto", e.proyecto.montoUsd ? usd(e.proyecto.montoUsd) : null],
+                  ["Club patrocinador", e.proyecto.club],
+                  ["Dónde", e.proyecto.localidad],
+                  ["Con", e.proyecto.socios?.join(" · ")],
+                  ["Para saber más", e.proyecto.contacto],
+                ]
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k as string} className="bg-white px-5 py-3">
+                      <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                        {k}
+                      </dt>
+                      <dd className="font-semibold leading-snug">{v}</dd>
+                    </div>
+                  ))}
+              </dl>
+              <div className="p-6 sm:p-8 flex flex-col gap-4">
+                {e.proyecto.cuerpo.map((p, i) => (
+                  <p key={i} className="text-pretty leading-relaxed">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </article>
+          </Seccion>
+        )}
+
+        {otras.length > 0 && (
+          <Seccion id="anteriores" titulo="Otras ediciones">
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {otras.map((x) => (
+                <li key={x.slug}>
+                  <Link
+                    href={rutaDeEdicion(x)}
+                    className="block rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure transition"
+                  >
+                    <span className="text-xs uppercase tracking-widest font-semibold text-rotary-azure">
+                      N.º {x.numero} · {x.mes}
+                    </span>
+                    <span className="block font-bold text-lg leading-tight mt-1">{x.titulo}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Seccion>
+        )}
+      </div>
+    </main>
+  );
+}

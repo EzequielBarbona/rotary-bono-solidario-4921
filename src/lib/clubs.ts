@@ -146,6 +146,18 @@ export const SIN_CLUB = "No soy rotario";
 
 export const hayListaDeClubes = () => DISTRICT_CLUBS.length > 0;
 
+/**
+ * Los clubes que puede nombrar el informe de contribuciones de La
+ * Fundacion Rotaria: los 99 rotarios.
+ *
+ * Quedan afuera los Rotaract, que no aportan a los fondos, y los tres
+ * satelites, cuyas contribuciones figuran dentro de las del club
+ * padrino. Contarlos los dejaria todos los meses en la lista de los que
+ * no aportaron, que es justo lo contrario de lo que pasa.
+ */
+export const esDelInforme = (club: string) =>
+  !club.includes("(Rotaract)") && !club.includes("(satélite)");
+
 export const GRUPO_OTROS = "Otros distritos";
 export const GRUPO_AMIGOS = "Amigos de Rotary";
 

@@ -1,0 +1,78 @@
+import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
+import { ventasDe } from "@/lib/ventas-campania";
+import { CAMPANIAS, estadoDe } from "@/lib/campanias";
+
+/*
+ * Las campañas de bonos, todas: las abiertas, las que vienen y las que
+ * ya cerraron.
+ *
+ * Esto era la portada del sitio cuando el sitio eran los bonos. Al pasar
+ * a ser el sitio del Comite de La Fundacion Rotaria, la portada quedo
+ * para el comite y las campañas se mudaron acá. La portada muestra solo
+ * las que se pueden comprar hoy y enlaza a esta pagina para el resto.
+ */
+
+export const dynamic = "force-dynamic";
+
+const TITULO = "Bonos solidarios de Rotary";
+const BAJADA =
+  "Las campañas de bonos solidarios del Distrito 4921: cuál está abierta, cuál ya cerró y a dónde va lo que se recauda.";
+
+export const metadata = {
+  title: TITULO,
+  description: BAJADA,
+  openGraph: {
+    type: "website" as const,
+    locale: "es_AR",
+    url: "/bonos",
+    siteName: TITULO,
+    title: TITULO,
+    description: BAJADA,
+  },
+  twitter: { card: "summary_large_image" as const, title: TITULO, description: BAJADA },
+};
+
+export default async function BonosPage() {
+  const ventas = new Map(
+    await Promise.all(CAMPANIAS.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
+  );
+  const campanias = [...CAMPANIAS].sort(
+    (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
+  );
+
+  return (
+    <main className="flex-1 flex flex-col">
+      <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
+        <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+            Rotary · Distrito 4921
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
+            Cada número ayuda a alguien
+          </h1>
+          <p className="max-w-2xl text-base sm:text-lg opacity-90 text-pretty">
+            Estas son las campañas de bonos de Rotary y de las instituciones que
+            trabajan con nosotros. Elegí la que quieras acompañar.
+          </p>
+        </div>
+      </section>
+
+      <section className="max-w-5xl w-full mx-auto px-4 py-8 sm:py-12">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 items-stretch">
+          {campanias.map((campania) => (
+            <TarjetaCampania
+              key={campania.slug}
+              campania={campania}
+              vendido={ventas.get(campania.slug)}
+            />
+          ))}
+        </div>
+
+        <p className="mt-8 text-center text-sm text-foreground/70 text-pretty">
+          ¿Compraste un bono y querés ver tu orden? Usá el link que te quedó al
+          terminar la compra o escribile al club que te lo vendió.
+        </p>
+      </section>
+    </main>
+  );
+}
