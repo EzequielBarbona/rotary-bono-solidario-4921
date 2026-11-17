@@ -75,49 +75,76 @@ const informeDe = (corte: string, avance: number): Informe => ({
   filas: CLUBES.map((c) => filaDe(c, avance)),
 });
 
-const OCTUBRE = informeDe("2026-10-31", 1);
-const SEPTIEMBRE = informeDe("2026-09-30", 0.62);
+/*
+ * Dos cortes, que son dos ediciones distintas a proposito.
+ *
+ * La numero 1 cubre de julio a diciembre: sale con el corte de
+ * diciembre y no compara contra nada, porque el informe de La Fundacion
+ * Rotaria viene acumulado desde julio y el semestre *es* el acumulado.
+ * De enero en adelante son mensuales, y ahi si cada una compara contra
+ * el corte anterior.
+ */
+const DICIEMBRE = informeDe("2026-12-31", 0.62);
+const ENERO = informeDe("2027-01-31", 1);
+
+const CARTA = {
+  slug: "carta-del-comite",
+  titulo: "Lo que hacemos con lo que damos",
+  firma: "Nombre del presidente",
+  cargo: "Presidente del Comité de La Fundación Rotaria · Distrito 4921",
+  cuerpo: [
+    "Este es el texto de muestra de la carta. Cuando el Informativo esté en marcha, acá va el único texto largo que el comité escribe cada edición: media carilla, firmada, sobre lo que el distrito está haciendo con su Fundación.",
+    "Todo lo demás de esta edición —las tablas, los podios, los clubes que todavía no aportaron, las comparaciones contra el corte anterior— se arma solo con el informe que La Fundación Rotaria le manda al distrito. Nadie lo escribe ni lo copia a mano.",
+    "La idea es que publicar una edición cueste lo que cuesta subir un archivo y escribir estos dos párrafos.",
+  ],
+};
+
+const PROYECTO = {
+  slug: "proyecto-destacado",
+  titulo: "El proyecto destacado",
+  bajada: "Acá va el proyecto o la subvención que el comité quiera mostrar.",
+  subvencion: "GG0000000",
+  montoUsd: 42000,
+  club: "Club patrocinador",
+  localidad: "Localidad, provincia",
+  socios: ["Club socio internacional", "Distrito socio"],
+  cuerpo: [
+    "Texto de muestra. En esta sección va una subvención global o distrital del 4921: qué se compró o qué se hizo, a cuánta gente alcanza, qué clubes la acompañaron y a quién preguntarle para sumarse.",
+    "Es la segunda y última cosa que se escribe a mano en cada edición.",
+  ],
+  contacto: "Nombre y teléfono de quien puede contar más",
+};
 
 export const EDICIONES_DE_MUESTRA: Edicion[] = [
   {
-    slug: "2026-11",
+    slug: "2026-12",
     numero: 1,
-    mes: "Noviembre de 2026",
-    titulo: "Noviembre, el mes de La Fundación Rotaria",
+    periodo: "Julio a diciembre de 2026",
+    lapso: "semestre",
+    titulo: "El primer semestre del año rotario",
     bajada:
-      "Cómo viene el distrito con sus aportes al cierre de octubre, club por club, y qué pasó con lo que ya donamos.",
+      "Cómo viene el distrito con sus aportes a La Fundación Rotaria en lo que va del año rotario 2026-27, club por club.",
     estado: "publicada",
-    publicadaAt: "2026-11-15",
+    publicadaAt: "2027-01-10",
     esMuestra: true,
-    informe: OCTUBRE,
-    anterior: SEPTIEMBRE,
-    carta: {
-      slug: "carta-del-mes",
-      titulo: "Lo que hacemos con lo que damos",
-      bajada:
-        "Noviembre es el mes de La Fundación Rotaria. Una buena ocasión para mirar de cerca a dónde fue la plata del año pasado.",
-      firma: "Nombre del presidente",
-      cargo: "Presidente del Comité de La Fundación Rotaria · Distrito 4921",
-      cuerpo: [
-        "Este es el texto de muestra de la carta del mes. Cuando el Informativo esté en marcha, acá va el único texto largo que el comité escribe cada edición: media carilla, firmada, sobre lo que el distrito está haciendo con su Fundación.",
-        "Todo lo demás de esta edición —las tablas, el podio, los clubes que todavía no aportaron, las comparaciones contra el mes pasado— se arma solo con el informe que La Fundación Rotaria le manda al distrito. Nadie lo escribe ni lo copia a mano.",
-        "La idea es que publicar una edición cueste lo que cuesta subir un archivo y escribir estos dos párrafos.",
-      ],
-    },
-    proyecto: {
-      slug: "proyecto-del-mes",
-      titulo: "El proyecto del mes",
-      bajada: "Acá va el proyecto o la subvención que el comité quiera destacar.",
-      subvencion: "GG0000000",
-      montoUsd: 42000,
-      club: "Club patrocinador",
-      localidad: "Localidad, provincia",
-      socios: ["Club socio internacional", "Distrito socio"],
-      cuerpo: [
-        "Texto de muestra. En esta sección va una subvención global o distrital del 4921: qué se compró o qué se hizo, a cuánta gente alcanza, qué clubes la acompañaron y a quién preguntarle para sumarse.",
-        "Es la segunda y última cosa que se escribe a mano cada mes.",
-      ],
-      contacto: "Nombre y teléfono de quien puede contar más",
-    },
+    informe: DICIEMBRE,
+    carta: { ...CARTA, bajada: "La primera edición del Informativo: de dónde partimos." },
+    proyecto: PROYECTO,
+  },
+  {
+    slug: "2027-01",
+    numero: 2,
+    periodo: "Enero de 2027",
+    lapso: "mes",
+    titulo: "Enero: lo que se movió en el primer mes del año",
+    bajada:
+      "Qué aportó cada club en enero y cómo quedó el acumulado del año rotario al cierre del mes.",
+    estado: "publicada",
+    publicadaAt: "2027-02-10",
+    esMuestra: true,
+    informe: ENERO,
+    anterior: DICIEMBRE,
+    carta: { ...CARTA, bajada: "La segunda edición, ya mensual." },
+    proyecto: PROYECTO,
   },
 ];

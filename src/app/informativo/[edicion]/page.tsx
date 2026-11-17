@@ -6,6 +6,7 @@ import {
   FONDO,
   FONDOS,
   anioRotario,
+  comparaConAnterior,
   conSigno,
   edicionDeSlug,
   fechaLarga,
@@ -77,7 +78,7 @@ function Seccion({
 /** Las cuatro cajas de arriba: cuanto lleva el distrito en cada fondo. */
 function Fondos({ e }: { e: Edicion }) {
   const total = totalesDe(e.informe);
-  const delMes = variacion(e);
+  const delPeriodo = variacion(e);
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {FONDOS.map((k) => (
@@ -92,9 +93,11 @@ function Fondos({ e }: { e: Edicion }) {
           />
           <h3 className="font-bold text-rotary-azure-dark">{FONDO[k].nombre}</h3>
           <p className="text-3xl font-extrabold tabular-nums leading-none">{usd(total[k])}</p>
-          {delMes && (
+          {delPeriodo && (
             <p className="text-sm font-semibold text-emerald-700 tabular-nums">
-              {delMes[k] > 0 ? `${conSigno(delMes[k])} en el mes` : "sin movimiento en el mes"}
+              {delPeriodo[k] > 0
+                ? `${conSigno(delPeriodo[k])} en el ${e.lapso}`
+                : `sin movimiento en el ${e.lapso}`}
             </p>
           )}
           <p className="text-sm text-foreground/60 text-pretty mt-auto pt-1">
@@ -151,7 +154,8 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
   if (!e) notFound();
 
   const total = totalesDe(e.informe);
-  const delMes = variacion(e);
+  const delPeriodo = variacion(e);
+  const compara = comparaConAnterior(e);
   const tabla = tablaDe(e);
   const p = podios(e);
   const faltan = sinAportar(e);
@@ -172,7 +176,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-rotary-gold uppercase tracking-widest text-xs sm:text-sm font-semibold">
             <span>Informativo n.º {e.numero}</span>
             <span aria-hidden className="opacity-50">·</span>
-            <span>{e.mes}</span>
+            <span>{e.periodo}</span>
             <span aria-hidden className="opacity-50">·</span>
             <span>Año rotario {anioRotario(e.informe.anioRotario)}</span>
           </div>
@@ -186,7 +190,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
 
           <nav aria-label="Secciones de esta edición" className="flex flex-wrap gap-2 pt-2">
             {[
-              ["#numeros", "El mes en números"],
+              ["#numeros", `El ${e.lapso} en números`],
               ["#podio", "Quiénes empujaron"],
               ["#clubes", "Club por club"],
               ["#faltan", "Todavía en cero"],
@@ -210,7 +214,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
       <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-12 sm:gap-16">
         <Seccion
           id="numeros"
-          titulo="El mes en números"
+          titulo={`El ${e.lapso} en números`}
           bajada={`Lo que el distrito lleva aportado en el año rotario ${anioRotario(
             e.informe.anioRotario
           )}, hasta el ${fechaLarga(e.informe.corte)}.`}
@@ -225,12 +229,17 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
               </p>
             </div>
             <dl className="flex gap-6 sm:gap-10">
-              <div>
-                <dt className="text-xs uppercase tracking-wide opacity-75">En el mes</dt>
-                <dd className="text-2xl font-bold tabular-nums">
-                  {delMes ? conSigno(delMes.total) : "—"}
-                </dd>
-              </div>
+              {/* Sin corte anterior, "en el semestre" seria el total otra vez. */}
+              {delPeriodo && (
+                <div>
+                  <dt className="text-xs uppercase tracking-wide opacity-75">
+                    En el {e.lapso}
+                  </dt>
+                  <dd className="text-2xl font-bold tabular-nums">
+                    {conSigno(delPeriodo.total)}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-xs uppercase tracking-wide opacity-75">Clubes que aportaron</dt>
                 <dd className="text-2xl font-bold tabular-nums">
@@ -244,16 +253,18 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
 
         <Seccion
           id="podio"
-          titulo="Quiénes empujaron este mes"
+          titulo={`Quiénes empujaron este ${e.lapso}`}
           bajada="Por monto y por socio. El podio por socio existe para que no ganen siempre los clubes grandes: un club de ocho socios que pone mil dólares hizo un esfuerzo mayor que uno de cincuenta que pone dos mil."
         >
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Podio
-              titulo="Lo aportado en el mes"
-              explicacion="Diferencia contra el corte anterior."
-              filas={p.delMes}
-              valor={(i) => usd(p.delMes[i].delMes ?? 0)}
-            />
+          <div className={`grid gap-4 ${compara ? "lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {compara && (
+              <Podio
+                titulo={`Lo aportado en el ${e.lapso}`}
+                explicacion="Diferencia contra el corte anterior."
+                filas={p.delPeriodo}
+                valor={(i) => usd(p.delPeriodo[i].delPeriodo ?? 0)}
+              />
+            )}
             <Podio
               titulo="Acumulado del año"
               explicacion="Lo que llevan aportado desde julio."
@@ -274,7 +285,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
           titulo="Club por club"
           bajada="Buscá tu club o tocá cualquier columna para reordenar la tabla."
         >
-          <TablaClubes filas={tabla} />
+          <TablaClubes filas={tabla} lapso={e.lapso} comparaConAnterior={compara} />
         </Seccion>
 
         <Seccion
@@ -363,7 +374,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
                     className="block rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure transition"
                   >
                     <span className="text-xs uppercase tracking-widest font-semibold text-rotary-azure">
-                      N.º {x.numero} · {x.mes}
+                      N.º {x.numero} · {x.periodo}
                     </span>
                     <span className="block font-bold text-lg leading-tight mt-1">{x.titulo}</span>
                   </Link>

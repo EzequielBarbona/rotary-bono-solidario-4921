@@ -126,11 +126,23 @@ export type Proyecto = {
 };
 
 export type Edicion = {
-  /** "2026-11": el mes del que habla la edicion. */
+  /** "2026-12": el corte del que habla la edicion. */
   slug: string;
   numero: number;
-  /** "Noviembre de 2026" */
-  mes: string;
+  /**
+   * El lapso que cubre, como se lee en la tapa: "Julio a diciembre de
+   * 2026" la primera, "Enero de 2027" las que siguen.
+   */
+  periodo: string;
+  /**
+   * El sustantivo con que se lo nombra en el texto: "semestre", "mes".
+   *
+   * De aca salen todos los rotulos de la edicion —"El semestre en
+   * numeros", "Del mes", "sin movimiento en el semestre"— en vez de
+   * tener la palabra "mes" escrita a mano en diez lugares, que es lo que
+   * obliga a tocar diez archivos cuando una edicion cubre medio año.
+   */
+  lapso: string;
   titulo: string;
   bajada: string;
   estado: "borrador" | "publicada";
@@ -142,7 +154,14 @@ export type Edicion = {
    */
   esMuestra?: boolean;
   informe: Informe;
-  /** El corte del mes anterior. Sin el no hay variaciones. */
+  /**
+   * El corte con el que se compara: el del mes anterior.
+   *
+   * La primera edicion de un año rotario no tiene con que comparar, y no
+   * le hace falta: el informe es acumulado desde julio, asi que lo del
+   * periodo y el acumulado son el mismo numero. Cuando falta, la edicion
+   * no muestra variaciones en vez de mostrar el total dos veces.
+   */
   anterior?: Informe;
   carta?: Nota;
   proyecto?: Proyecto;
@@ -168,6 +187,16 @@ export function totalesDe(informe: Informe | undefined): Totales {
 }
 
 /** Lo aportado en el mes: el acumulado de hoy menos el del corte anterior. */
+/**
+ * Si esta edicion puede decir "cuanto entro en el periodo".
+ *
+ * La primera de cada año rotario no puede, y tampoco lo necesita: como
+ * el informe viene acumulado desde julio, el periodo *es* el acumulado.
+ * Donde esto da false, la edicion esconde la columna y el podio del
+ * periodo en vez de llenarlos de guiones o de repetir el total.
+ */
+export const comparaConAnterior = (e: Edicion) => Boolean(e.anterior);
+
 export function variacion(edicion: Edicion): Totales | null {
   if (!edicion.anterior) return null;
   const hoy = totalesDe(edicion.informe);
@@ -187,8 +216,8 @@ export type ClubEnLaTabla = {
   numeroRotary?: string;
   socios?: number;
   acumulado: Totales;
-  /** Lo del mes: null cuando no hay informe anterior con que comparar. */
-  delMes: number | null;
+  /** Lo aportado en el periodo: null cuando no hay corte anterior con que comparar. */
+  delPeriodo: number | null;
   /** Dolares por socio en el año. null si no sabemos cuantos socios tiene. */
   perCapita: number | null;
 };
@@ -214,7 +243,7 @@ export function tablaDe(edicion: Edicion): ClubEnLaTabla[] {
           otros: f.otros,
           total,
         },
-        delMes: previo === undefined ? null : total - previo,
+        delPeriodo: previo === undefined ? null : total - previo,
         perCapita: socios && socios > 0 ? total / socios : null,
       };
     })
@@ -231,9 +260,9 @@ export function tablaDe(edicion: Edicion): ClubEnLaTabla[] {
  */
 export function podios(edicion: Edicion, cuantos = 3) {
   const tabla = tablaDe(edicion);
-  const conMes = tabla.filter((c) => c.delMes !== null && c.delMes > 0);
+  const conPeriodo = tabla.filter((c) => c.delPeriodo !== null && c.delPeriodo > 0);
   return {
-    delMes: [...conMes].sort((a, b) => b.delMes! - a.delMes!).slice(0, cuantos),
+    delPeriodo: [...conPeriodo].sort((a, b) => b.delPeriodo! - a.delPeriodo!).slice(0, cuantos),
     acumulado: tabla.filter((c) => c.acumulado.total > 0).slice(0, cuantos),
     perCapita: tabla
       .filter((c) => c.perCapita !== null && c.acumulado.total > 0)

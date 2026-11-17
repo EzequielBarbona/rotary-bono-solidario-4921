@@ -60,7 +60,7 @@ export default function InformativoPage() {
               className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-9 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
             >
               <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
-                N.º {ultima.numero} · {ultima.mes}
+                N.º {ultima.numero} · {ultima.periodo}
                 {ultima.esMuestra && (
                   <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
                     muestra
@@ -109,7 +109,7 @@ export default function InformativoPage() {
                     className="block rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure transition h-full"
                   >
                     <span className="text-xs uppercase tracking-widest font-semibold text-rotary-azure">
-                      N.º {e.numero} · {e.mes}
+                      N.º {e.numero} · {e.periodo}
                     </span>
                     <span className="block font-bold text-lg leading-tight mt-1">{e.titulo}</span>
                   </Link>

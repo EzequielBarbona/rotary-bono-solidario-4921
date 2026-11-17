@@ -14,12 +14,12 @@ import { FONDO, FONDOS, conSigno, usd, type ClubEnLaTabla } from "@/lib/informat
  * encontrarse a si mismo y mirar a quien tiene cerca.
  */
 
-type Columna = "club" | "socios" | "delMes" | "perCapita" | "total" | (typeof FONDOS)[number];
+type Columna = "club" | "socios" | "delPeriodo" | "perCapita" | "total" | (typeof FONDOS)[number];
 
 /*
  * En un telefono no entran nueve columnas. Las que sobreviven son las
  * tres que contesta cualquiera que abre la tabla: quien es, cuanto lleva
- * y cuanto puso este mes. El desglose por fondo aparece en tablet y el
+ * y cuanto puso en el periodo. El desglose por fondo aparece en tablet y el
  * resto en pantalla ancha; nada se pierde, se escalona.
  */
 const DESDE: Record<Columna, string> = {
@@ -30,11 +30,12 @@ const DESDE: Record<Columna, string> = {
   dotacion: "hidden lg:table-cell",
   otros: "hidden lg:table-cell",
   total: "",
-  delMes: "",
+  delPeriodo: "",
   perCapita: "hidden lg:table-cell",
 };
 
-const COLUMNAS: { k: Columna; etiqueta: string }[] = [
+/** `lapso` es "mes" o "semestre": de ahi sale el rotulo de esa columna. */
+const columnasDe = (lapso: string): { k: Columna; etiqueta: string }[] => [
   { k: "club", etiqueta: "Club" },
   { k: "socios", etiqueta: "Socios" },
   { k: "anual", etiqueta: FONDO.anual.corto },
@@ -42,7 +43,7 @@ const COLUMNAS: { k: Columna; etiqueta: string }[] = [
   { k: "dotacion", etiqueta: FONDO.dotacion.corto },
   { k: "otros", etiqueta: FONDO.otros.corto },
   { k: "total", etiqueta: "Total" },
-  { k: "delMes", etiqueta: "Del mes" },
+  { k: "delPeriodo", etiqueta: `Del ${lapso}` },
   { k: "perCapita", etiqueta: "Por socio" },
 ];
 
@@ -53,14 +54,31 @@ function valor(c: ClubEnLaTabla, k: Columna): number | string | null {
   if (k === "club") return c.club;
   if (k === "socios") return c.socios ?? null;
   if (k === "total") return c.acumulado.total;
-  if (k === "delMes") return c.delMes;
+  if (k === "delPeriodo") return c.delPeriodo;
   if (k === "perCapita") return c.perCapita;
   return c.acumulado[k];
 }
 
-export function TablaClubes({ filas }: { filas: ClubEnLaTabla[] }) {
+export function TablaClubes({
+  filas,
+  lapso,
+  comparaConAnterior,
+}: {
+  filas: ClubEnLaTabla[];
+  lapso: string;
+  /**
+   * La primera edicion del año rotario no compara contra nada: su
+   * columna "del semestre" seria una copia exacta del total. En vez de
+   * repetirla, se esconde.
+   */
+  comparaConAnterior: boolean;
+}) {
   const [busqueda, setBusqueda] = useState("");
   const [orden, setOrden] = useState<Columna>("total");
+  const COLUMNAS = useMemo(
+    () => columnasDe(lapso).filter((c) => c.k !== "delPeriodo" || comparaConAnterior),
+    [lapso, comparaConAnterior]
+  );
 
   const visibles = useMemo(() => {
     const q = sinAcentos(busqueda.trim());
@@ -144,15 +162,17 @@ export function TablaClubes({ filas }: { filas: ClubEnLaTabla[] }) {
                 <td className="px-2 sm:px-3 py-2 text-right tabular-nums font-bold">
                   {f.acumulado.total ? usd(f.acumulado.total) : "—"}
                 </td>
-                <td className="px-2 sm:px-3 py-2 text-right tabular-nums">
-                  {f.delMes === null ? (
-                    "—"
-                  ) : f.delMes > 0 ? (
-                    <span className="font-semibold text-emerald-700">{conSigno(f.delMes)}</span>
-                  ) : (
-                    <span className="text-foreground/40">—</span>
-                  )}
-                </td>
+                {comparaConAnterior && (
+                  <td className="px-2 sm:px-3 py-2 text-right tabular-nums">
+                    {f.delPeriodo !== null && f.delPeriodo > 0 ? (
+                      <span className="font-semibold text-emerald-700">
+                        {conSigno(f.delPeriodo)}
+                      </span>
+                    ) : (
+                      <span className="text-foreground/40">—</span>
+                    )}
+                  </td>
+                )}
                 <td className={`px-2 sm:px-3 py-2 text-right tabular-nums ${DESDE.perCapita}`}>
                   {f.perCapita ? usd(f.perCapita) : "—"}
                 </td>
@@ -170,9 +190,12 @@ export function TablaClubes({ filas }: { filas: ClubEnLaTabla[] }) {
 
       <p className="text-sm text-foreground/60 text-pretty">
         Todos los montos son el acumulado del año rotario en dólares, a la fecha de
-        corte del informe. «Del mes» es la diferencia contra el corte anterior.
-        En el teléfono se muestran el total y lo del mes; el desglose por fondo
-        aparece en pantallas más anchas.
+        corte del informe.{" "}
+        {comparaConAnterior
+          ? `«Del ${lapso}» es la diferencia contra el corte anterior.`
+          : `Como es la primera edición del año rotario, el acumulado es todo lo aportado en el ${lapso}.`}{" "}
+        En el teléfono se muestra el total; el desglose por fondo aparece en
+        pantallas más anchas.
       </p>
     </div>
   );

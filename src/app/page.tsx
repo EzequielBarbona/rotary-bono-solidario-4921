@@ -95,7 +95,7 @@ export default async function Portada() {
                 href={rutaDeEdicion(edicion)}
                 className="rounded-full bg-rotary-gold text-rotary-ink px-6 py-3 font-extrabold hover:bg-rotary-gold-dark transition"
               >
-                Leer el Informativo de {edicion.mes.split(" de ")[0].toLowerCase()} ›
+                Leer el último Informativo ›
               </Link>
             )}
             {abiertas.length > 0 && (
@@ -124,7 +124,7 @@ export default async function Portada() {
               className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
             >
               <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
-                N.º {edicion.numero} · {edicion.mes}
+                N.º {edicion.numero} · {edicion.periodo}
                 {edicion.esMuestra && (
                   <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
                     muestra
