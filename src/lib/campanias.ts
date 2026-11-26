@@ -259,11 +259,11 @@ export const CAMPANIAS: Campania[] = [
      * las transferencias que entraron. Es el mismo criterio con el que
      * cerro el PolioPlus.
      */
-    cierreAt: "2026-11-30T18:00:00-03:00",
+    cierreAt: "2026-12-19T18:00:00-03:00",
     // Los 1.000 numeros van del 000 al 999 porque el sorteo son las tres
     // ultimas cifras.
     sorteo:
-      "Por las 3 últimas cifras de la Lotería de la Ciudad de Buenos Aires · nocturna del lunes 30 de noviembre",
+      "Por las 3 últimas cifras de la Lotería de la Ciudad de Buenos Aires · nocturna del sábado 19 de diciembre",
     soporte: [
       { quien: "Rotary Club de Neuquén", wa: "5492994567773", texto: "+54 9 299 456-7773" },
       { quien: "Asociación Moiru", wa: "5492995036928", texto: "+54 9 299 503-6928" },
