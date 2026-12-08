@@ -281,3 +281,151 @@ model RegistroAuditoria {
   @@index([objeto, objetoId])
   @@index([usuarioId])
 }
+
+// --------------------------------------------------------------- informativo
+
+/**
+ * Una edicion del Informativo.
+ *
+ * Hasta ahora las ediciones eran un arreglo en el codigo, con numeros
+ * inventados, porque no habia con que llenarlas. Estas tablas son para
+ * que las cargue quien escribe la revista desde /admin/informativo, sin
+ * pasar por un deploy.
+ *
+ * El informe de numeros vive aca adentro y no en una tabla aparte: no
+ * existe un informe que no sea el de una edicion, y tenerlos juntos deja
+ * borrar un borrador entero de una vez.
+ */
+model InformativoEdicion {
+  id Int @id @default(autoincrement())
+  /// El corte del que habla, "2027-01". Es lo que va en la URL.
+  slug String @unique
+  /// Numero de edicion, como se lee en la tapa.
+  numero Int
+  /// El lapso tal como se lee en la tapa: "Enero de 2027".
+  periodo String
+  /// El sustantivo con que se lo nombra en el texto: "mes", "semestre".
+  /// De aca salen todos los rotulos de la edicion.
+  lapso String
+  titulo String
+  bajada String
+
+  /// "borrador" o "publicada". Un borrador solo se ve desde el panel y
+  /// con el link de vista previa; no sale en el indice ni en la portada.
+  estado String @default("borrador")
+  publicadaAt DateTime?
+  /// Quien la publico, por nombre en el momento.
+  publicadaPor String?
+
+  /// 2027 es el anio rotario 2026-27.
+  anioRotario Int
+  /// Fecha de corte que declara el propio informe de La Fundacion.
+  corte DateTime
+  /// Nombre del archivo del que salieron los numeros, para rastrearlo.
+  archivo String?
+
+  creadoAt DateTime @default(now())
+  creadoPor String?
+  editadoAt DateTime @updatedAt
+  editadoPor String?
+
+  filas InformativoFila[]
+  notas InformativoNota[]
+  proyectos InformativoProyecto[]
+
+  @@index([estado])
+}
+
+/**
+ * Lo que aporto un club al corte de esa edicion, por fondo.
+ *
+ * Los montos son Decimal y no Float: es plata de otros y el numero tiene
+ * que volver a salir igual que en la planilla de La Fundacion. Se pasan a
+ * number una sola vez, al armar el tipo Edicion que miran las pantallas.
+ *
+ * Los montos son acumulados desde julio, no del mes: asi los manda
+ * Rotary. Lo del periodo se calcula restandole el corte anterior.
+ */
+model InformativoFila {
+  id Int @id @default(autoincrement())
+  edicionId Int
+  club String
+  /// El id de club en My Rotary, si la planilla lo trajo.
+  numeroRotary String?
+  /// Socios que declara la planilla. Si no viene, el per capita usa el
+  /// padron de My Rotary que ya tenemos en ClubSocio.
+  socios Int?
+
+  anual Decimal @default(0) @db.Decimal(14, 2)
+  polioPlus Decimal @default(0) @db.Decimal(14, 2)
+  dotacion Decimal @default(0) @db.Decimal(14, 2)
+  otros Decimal @default(0) @db.Decimal(14, 2)
+
+  edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+
+  @@unique([edicionId, club])
+  @@index([edicionId])
+}
+
+/**
+ * Una nota firmada: la carta del presidente del comite y cualquier otra
+ * que la edicion quiera llevar.
+ */
+model InformativoNota {
+  id Int @id @default(autoincrement())
+  edicionId Int
+  /// Para el ancla en la pagina, derivado del titulo.
+  slug String
+  /// En que orden van cuando hay varias.
+  orden Int @default(0)
+  titulo String
+  bajada String?
+  /// Quien la firma y con que cargo.
+  firma String?
+  cargo String?
+  /// El texto como lo escribio la persona. Un renglon en blanco separa
+  /// parrafos: es lo que ya hace al tipear en un cuadro de texto, y
+  /// guardarlo igual evita que lo que ve mientras escribe no sea lo que
+  /// sale publicado.
+  cuerpo String
+
+  edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+
+  @@unique([edicionId, slug])
+  @@index([edicionId])
+}
+
+/**
+ * Un proyecto o subvencion que la edicion publicita.
+ *
+ * Son varios por edicion a proposito: el tipo viejo admitia uno solo y
+ * eso obligaba a elegir cual de los proyectos del mes se contaba.
+ */
+model InformativoProyecto {
+  id Int @id @default(autoincrement())
+  edicionId Int
+  slug String
+  orden Int @default(0)
+  titulo String
+  bajada String?
+  /// Numero de subvencion (GG, DG, CS) si lo tiene.
+  subvencion String?
+  montoUsd Decimal? @db.Decimal(14, 2)
+  club String
+  localidad String?
+  /// Clubes y distritos que acompaniaron, uno por renglon.
+  socios String?
+  cuerpo String
+  /// URL de la foto en Vercel Blob. El repo es publico y Vercel no deja
+  /// escribir en el disco, asi que la foto que sube una persona no puede
+  /// ir a public/.
+  foto String?
+  /// Que se ve en la foto, para el epigrafe y para el texto alternativo.
+  fotoPie String?
+  contacto String?
+
+  edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+
+  @@unique([edicionId, slug])
+  @@index([edicionId])
+}

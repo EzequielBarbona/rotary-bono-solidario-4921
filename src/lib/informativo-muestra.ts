@@ -128,8 +128,8 @@ export const EDICIONES_DE_MUESTRA: Edicion[] = [
     publicadaAt: "2027-01-10",
     esMuestra: true,
     informe: DICIEMBRE,
-    carta: { ...CARTA, bajada: "La primera edición del Informativo: de dónde partimos." },
-    proyecto: PROYECTO,
+    notas: [{ ...CARTA, bajada: "La primera edición del Informativo: de dónde partimos." }],
+    proyectos: [PROYECTO],
   },
   {
     slug: "2027-01",
@@ -144,7 +144,7 @@ export const EDICIONES_DE_MUESTRA: Edicion[] = [
     esMuestra: true,
     informe: ENERO,
     anterior: DICIEMBRE,
-    carta: { ...CARTA, bajada: "La segunda edición, ya mensual." },
-    proyecto: PROYECTO,
+    notas: [{ ...CARTA, bajada: "La segunda edición, ya mensual." }],
+    proyectos: [PROYECTO],
   },
 ];

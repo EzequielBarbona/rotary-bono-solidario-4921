@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {
-  EDICIONES,
   anioRotario,
   fechaLarga,
   rutaDeEdicion,
   totalesDe,
   usd,
 } from "@/lib/informativo";
+import { edicionesPublicadas } from "@/lib/informativo-datos";
 
 /*
  * El indice del Informativo: todas las ediciones, la ultima primero.
@@ -25,8 +25,11 @@ export const metadata = {
   openGraph: { type: "website" as const, locale: "es_AR", title: TITULO, description: BAJADA },
 };
 
-export default function InformativoPage() {
-  const [ultima, ...anteriores] = EDICIONES;
+/** Igual que la pagina de una edicion: se rearma cada diez minutos. */
+export const revalidate = 600;
+
+export default async function InformativoPage() {
+  const [ultima, ...anteriores] = await edicionesPublicadas();
 
   return (
     <main className="flex-1 flex flex-col">

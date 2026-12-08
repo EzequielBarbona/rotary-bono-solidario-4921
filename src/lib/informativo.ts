@@ -122,6 +122,8 @@ export type Proyecto = {
   socios?: string[];
   cuerpo: string[];
   foto?: string;
+  /** Que se ve en la foto: va de epigrafe y de texto alternativo. */
+  fotoPie?: string;
   contacto?: string;
 };
 
@@ -163,8 +165,19 @@ export type Edicion = {
    * no muestra variaciones en vez de mostrar el total dos veces.
    */
   anterior?: Informe;
-  carta?: Nota;
-  proyecto?: Proyecto;
+  /**
+   * Las notas firmadas, en el orden en que van: la carta del comite y
+   * cualquier otra que la edicion lleve.
+   */
+  notas: Nota[];
+  /**
+   * Los proyectos que la edicion publicita.
+   *
+   * Son varios. Antes era uno solo y eso obligaba a elegir cual de los
+   * proyectos del mes se contaba, que es justo la decision que no quiere
+   * tomar quien escribe la revista.
+   */
+  proyectos: Proyecto[];
   /** Cuantos socios tiene cada club, del padron, para el per capita. */
   padron?: Record<string, number>;
 };
@@ -325,24 +338,10 @@ export const anioRotario = (n: number) => `${n - 1}-${String(n).slice(2)}`;
 
 // ---------------------------------------------------------------- el indice
 
-/**
- * Las ediciones publicadas, de la mas nueva a la mas vieja.
- *
- * Hoy es un arreglo en el codigo, igual que `CAMPANIAS`: mientras no
- * llegue el primer archivo no hay nada que guardar en la base, y una
- * tabla vacia no se puede mirar. Cuando llegue, esto pasa a leerse de la
- * base y las paginas no se enteran: lo unico que usan es `Edicion`.
+/*
+ * Las ediciones se leen de la base, en `informativo-datos.ts`. Este
+ * modulo se queda con los tipos, las cuentas y los formatos: no importa
+ * Prisma, asi que lo puede usar tambien un componente de cliente.
  */
-import { EDICIONES_DE_MUESTRA } from "@/lib/informativo-muestra";
 
-export const EDICIONES: Edicion[] = [...EDICIONES_DE_MUESTRA].sort((a, b) =>
-  b.slug.localeCompare(a.slug)
-);
-
-export const edicionDeSlug = (slug: string) =>
-  EDICIONES.find((e) => e.slug === slug) ?? null;
-
-export const ultimaEdicion = () =>
-  EDICIONES.find((e) => e.estado === "publicada") ?? EDICIONES[0] ?? null;
-
-export const rutaDeEdicion = (e: Edicion) => `/informativo/${e.slug}`;
+export const rutaDeEdicion = (e: Pick<Edicion, "slug">) => `/informativo/${e.slug}`;

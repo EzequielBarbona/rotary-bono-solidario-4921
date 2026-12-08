@@ -2,13 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TablaClubes } from "@/components/TablaClubes";
 import {
-  EDICIONES,
   FONDO,
   FONDOS,
   anioRotario,
   comparaConAnterior,
   conSigno,
-  edicionDeSlug,
   fechaLarga,
   podios,
   rutaDeEdicion,
@@ -19,6 +17,7 @@ import {
   variacion,
   type Edicion,
 } from "@/lib/informativo";
+import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
 
 /*
  * Una edicion del Informativo.
@@ -33,15 +32,27 @@ import {
  * paginas. Es lo unico que el papel no puede hacer.
  */
 
-export const dynamic = "force-static";
+/*
+ * Se rearma cada diez minutos en vez de quedar congelada en el build.
+ *
+ * Antes era `force-static` porque las ediciones estaban escritas en el
+ * codigo: la unica forma de que cambiaran era un deploy. Ahora las carga
+ * una persona desde el panel, y una edicion recien publicada que no
+ * aparece hasta el proximo deploy es una edicion que no se publico.
+ *
+ * Al publicar, el panel pide la revalidacion de estas rutas, asi que en
+ * la practica aparece enseguida; los diez minutos son la red de abajo.
+ */
+export const revalidate = 600;
 
-export function generateStaticParams() {
-  return EDICIONES.map((e) => ({ edicion: e.slug }));
+export async function generateStaticParams() {
+  const todas = await edicionesPublicadas();
+  return todas.map((e) => ({ edicion: e.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/informativo/[edicion]">) {
   const { edicion } = await params;
-  const e = edicionDeSlug(edicion);
+  const e = await edicionPorSlug(edicion);
   if (!e) return {};
   const titulo = `${e.titulo} · Informativo del Distrito 4921`;
   return {
@@ -150,7 +161,7 @@ function Podio({
 
 export default async function EdicionPage({ params }: PageProps<"/informativo/[edicion]">) {
   const { edicion } = await params;
-  const e = edicionDeSlug(edicion);
+  const e = await edicionPorSlug(edicion);
   if (!e) notFound();
 
   const total = totalesDe(e.informe);
@@ -160,7 +171,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
   const p = podios(e);
   const faltan = sinAportar(e);
   const clubesConAporte = tabla.filter((c) => c.acumulado.total > 0).length;
-  const otras = EDICIONES.filter((x) => x.slug !== e.slug);
+  const otras = (await edicionesPublicadas()).filter((x) => x.slug !== e.slug);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -194,8 +205,11 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
               ["#podio", "Quiénes empujaron"],
               ["#clubes", "Club por club"],
               ["#faltan", "Todavía en cero"],
-              e.carta ? ["#carta", "La carta"] : null,
-              e.proyecto ? ["#proyecto", "El proyecto"] : null,
+              // Una entrada por nota y por proyecto: el ancla es el slug
+              // de cada uno, asi que el link que se manda al grupo de
+              // WhatsApp puede apuntar a un proyecto en particular.
+              ...e.notas.map((n) => [`#${n.slug}`, n.titulo] as [string, string]),
+              ...e.proyectos.map((p) => [`#${p.slug}`, p.titulo] as [string, string]),
             ]
               .filter((x): x is [string, string] => x !== null)
               .map(([href, texto]) => (
@@ -311,37 +325,62 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
           )}
         </Seccion>
 
-        {e.carta && (
-          <Seccion id="carta" titulo={e.carta.titulo} bajada={e.carta.bajada}>
+        {e.notas.map((nota) => (
+          <Seccion key={nota.slug} id={nota.slug} titulo={nota.titulo} bajada={nota.bajada}>
             <article className="rounded-2xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4">
-              {e.carta.cuerpo.map((p, i) => (
+              {nota.cuerpo.map((p, i) => (
                 <p key={i} className="text-pretty leading-relaxed">
                   {p}
                 </p>
               ))}
-              {e.carta.firma && (
+              {nota.firma && (
                 <footer className="pt-2 border-t border-rotary-ink/10">
-                  <p className="font-bold text-rotary-azure-dark">{e.carta.firma}</p>
-                  {e.carta.cargo && (
-                    <p className="text-sm text-foreground/70">{e.carta.cargo}</p>
-                  )}
+                  <p className="font-bold text-rotary-azure-dark">{nota.firma}</p>
+                  {nota.cargo && <p className="text-sm text-foreground/70">{nota.cargo}</p>}
                 </footer>
               )}
             </article>
           </Seccion>
-        )}
+        ))}
 
-        {e.proyecto && (
-          <Seccion id="proyecto" titulo={e.proyecto.titulo} bajada={e.proyecto.bajada}>
+        {e.proyectos.map((proyecto) => (
+          <Seccion
+            key={proyecto.slug}
+            id={proyecto.slug}
+            titulo={proyecto.titulo}
+            bajada={proyecto.bajada}
+          >
             <article className="rounded-2xl overflow-hidden bg-white border border-rotary-ink/10">
+              {proyecto.foto && (
+                <figure className="flex flex-col">
+                  {/*
+                   * La foto la sube una persona desde el formulario y
+                   * queda en Vercel Blob, asi que no se sabe de antemano
+                   * que tamanio tiene. Con `aspect-video` y `object-cover`
+                   * la tarjeta mide siempre lo mismo y la foto apaisada o
+                   * vertical se recorta en vez de desarmar la pagina.
+                   */}
+                  <img
+                    src={proyecto.foto}
+                    alt={proyecto.fotoPie ?? `Proyecto: ${proyecto.titulo}`}
+                    className="w-full aspect-video object-cover bg-rotary-ink/5"
+                    loading="lazy"
+                  />
+                  {proyecto.fotoPie && (
+                    <figcaption className="px-5 py-2.5 text-sm text-foreground/70 border-b border-rotary-ink/10">
+                      {proyecto.fotoPie}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
               <dl className="grid gap-px bg-rotary-ink/10 sm:grid-cols-3">
                 {[
-                  ["Subvención", e.proyecto.subvencion],
-                  ["Monto", e.proyecto.montoUsd ? usd(e.proyecto.montoUsd) : null],
-                  ["Club patrocinador", e.proyecto.club],
-                  ["Dónde", e.proyecto.localidad],
-                  ["Con", e.proyecto.socios?.join(" · ")],
-                  ["Para saber más", e.proyecto.contacto],
+                  ["Subvención", proyecto.subvencion],
+                  ["Monto", proyecto.montoUsd ? usd(proyecto.montoUsd) : null],
+                  ["Club patrocinador", proyecto.club],
+                  ["Dónde", proyecto.localidad],
+                  ["Con", proyecto.socios?.join(" · ")],
+                  ["Para saber más", proyecto.contacto],
                 ]
                   .filter(([, v]) => v)
                   .map(([k, v]) => (
@@ -354,7 +393,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
                   ))}
               </dl>
               <div className="p-6 sm:p-8 flex flex-col gap-4">
-                {e.proyecto.cuerpo.map((p, i) => (
+                {proyecto.cuerpo.map((p, i) => (
                   <p key={i} className="text-pretty leading-relaxed">
                     {p}
                   </p>
@@ -362,7 +401,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
               </div>
             </article>
           </Seccion>
-        )}
+        ))}
 
         {otras.length > 0 && (
           <Seccion id="anteriores" titulo="Otras ediciones">

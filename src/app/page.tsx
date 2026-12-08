@@ -9,9 +9,9 @@ import {
   fechaLarga,
   rutaDeEdicion,
   totalesDe,
-  ultimaEdicion,
   usd,
 } from "@/lib/informativo";
+import { ultimaEdicion } from "@/lib/informativo-datos";
 
 /*
  * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
@@ -65,7 +65,7 @@ function Titulo({ chico, grande }: { chico: string; grande: string }) {
 }
 
 export default async function Portada() {
-  const edicion = ultimaEdicion();
+  const edicion = await ultimaEdicion();
   const abiertas = CAMPANIAS.filter((c) => estadoDe(c) !== "cerrada").sort(
     (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
   );
