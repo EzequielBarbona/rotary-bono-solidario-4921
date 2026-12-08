@@ -60,31 +60,31 @@ export const PERMISOS = {
   // ---------------------------------------------------------- ventas
   "ventas.ver": {
     etiqueta: "Ver las compras",
-    detalle: "La lista de ordenes, los numeros vendidos y los totales.",
+    detalle: "La lista de órdenes, los números vendidos y los totales.",
     alcance: "campania",
   },
   "ventas.comprobante": {
     etiqueta: "Ver los comprobantes",
     detalle:
-      "La foto de la transferencia que subio el comprador. Es un dato bancario de un tercero.",
+      "La foto de la transferencia que subió el comprador. Es un dato bancario de un tercero.",
     alcance: "campania",
     delicado: true,
   },
   "ventas.confirmar": {
     etiqueta: "Confirmar pagos",
-    detalle: "Dar por pagada una orden, que es lo que entrega los numeros.",
+    detalle: "Dar por pagada una orden, que es lo que entrega los números.",
     alcance: "campania",
     delicado: true,
   },
   "ventas.cancelar": {
-    etiqueta: "Cancelar ordenes",
-    detalle: "Dar de baja una orden y devolver sus numeros a la venta.",
+    etiqueta: "Cancelar órdenes",
+    detalle: "Dar de baja una orden y devolver sus números a la venta.",
     alcance: "campania",
     delicado: true,
   },
   "ventas.avisar": {
     etiqueta: "Marcar avisos al comprador",
-    detalle: "Tildar que ya se le aviso por WhatsApp que el pago entro.",
+    detalle: "Tildar que ya se le avisó por WhatsApp que el pago entró.",
     alcance: "campania",
   },
   "ventas.exportar": {
@@ -97,31 +97,31 @@ export const PERMISOS = {
   // ---------------------------------------------------------- socios
   "socios.ver": {
     etiqueta: "Ver socios y autoridades",
-    detalle: "El padron del distrito: nombres, cargos, correos y telefonos.",
+    detalle: "El padrón del distrito: nombres, cargos, correos y teléfonos.",
     alcance: "club",
     delicado: true,
   },
   "socios.importar": {
-    etiqueta: "Importar el padron",
-    detalle: "Subir el padron de My Rotary y cruzarlo con las compras.",
+    etiqueta: "Importar el padrón",
+    detalle: "Subir el padrón de My Rotary y cruzarlo con las compras.",
     alcance: null,
     delicado: true,
   },
   "socios.editar": {
     etiqueta: "Corregir datos de contacto",
-    detalle: "Arreglar el telefono, el correo o el cargo de una autoridad.",
+    detalle: "Arreglar el teléfono, el correo o el cargo de una autoridad.",
     alcance: "club",
   },
 
   // ---------------------------------------------------------- difusion
   "difusion.ver": {
-    etiqueta: "Ver la difusion",
-    detalle: "A que clubes se les mando el material y a cuales falta.",
+    etiqueta: "Ver la difusión",
+    detalle: "A qué clubes se les mandó el material y a cuáles falta.",
     alcance: null,
   },
   "difusion.avisar": {
     etiqueta: "Marcar clubes avisados",
-    detalle: "Tildar que a un club ya se le mando el material.",
+    detalle: "Tildar que a un club ya se le mandó el material.",
     alcance: null,
   },
   "ranking.publicar": {
@@ -133,17 +133,17 @@ export const PERMISOS = {
   // ---------------------------------------------------------- informativo
   "informativo.ver": {
     etiqueta: "Ver los borradores del Informativo",
-    detalle: "Leer una edicion antes de que este publicada.",
+    detalle: "Leer una edición antes de que esté publicada.",
     alcance: null,
   },
   "informativo.importar": {
     etiqueta: "Subir el informe mensual",
-    detalle: "Cargar el archivo de contribuciones de La Fundacion Rotaria.",
+    detalle: "Cargar el archivo de contribuciones de La Fundación Rotaria.",
     alcance: null,
   },
   "informativo.publicar": {
-    etiqueta: "Publicar una edicion",
-    detalle: "Dejar una edicion del Informativo a la vista de todos.",
+    etiqueta: "Publicar una edición",
+    detalle: "Dejar una edición del Informativo a la vista de todos.",
     alcance: null,
   },
 
@@ -156,13 +156,13 @@ export const PERMISOS = {
   "usuarios.administrar": {
     etiqueta: "Administrar usuarios",
     detalle:
-      "Crear cuentas, cambiar permisos, resetear claves y dar de baja. Incluye poder darse permisos a si mismo.",
+      "Crear cuentas, cambiar permisos, resetear claves y dar de baja. Incluye poder darse permisos a sí mismo.",
     alcance: null,
     delicado: true,
   },
   "auditoria.ver": {
     etiqueta: "Ver el registro de acciones",
-    detalle: "Quien confirmo cada pago, quien cancelo, quien importo un padron.",
+    detalle: "Quién confirmó cada pago, quién canceló, quién importó un padrón.",
     alcance: null,
     delicado: true,
   },
@@ -207,7 +207,7 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   },
   {
     id: "difusion",
-    titulo: "Difusion",
+    titulo: "Difusión",
     permisos: ["difusion.ver", "difusion.avisar", "ranking.publicar"],
   },
   {
@@ -243,7 +243,7 @@ export const PLANTILLAS: {
     id: "organiza-rifa",
     nombre: "Organiza una rifa",
     detalle:
-      "Todo lo de su campaña: ve las compras, confirma los pagos y avisa. No ve las otras campañas ni el padron del distrito.",
+      "Todo lo de su campaña: ve las compras, confirma los pagos y avisa. No ve las otras campañas ni el padrón del distrito.",
     pideAlcance: "campania",
     permisos: [
       "ventas.ver",
@@ -258,15 +258,15 @@ export const PLANTILLAS: {
     id: "tesoreria",
     nombre: "Controla los pagos",
     detalle:
-      "Mira los comprobantes y confirma los pagos, pero no cancela ordenes ni descarga datos de contacto.",
+      "Mira los comprobantes y confirma los pagos, pero no cancela órdenes ni descarga datos de contacto.",
     pideAlcance: "campania",
     permisos: ["ventas.ver", "ventas.comprobante", "ventas.confirmar", "ventas.avisar"],
   },
   {
     id: "difusion",
-    nombre: "Difusion del distrito",
+    nombre: "Difusión del distrito",
     detalle:
-      "Contacta a los clubes y lleva el seguimiento de a quien se le mando el material.",
+      "Contacta a los clubes y lleva el seguimiento de a quién se le mandó el material.",
     pideAlcance: null,
     permisos: ["difusion.ver", "difusion.avisar", "socios.ver", "socios.editar"],
   },
@@ -279,9 +279,9 @@ export const PLANTILLAS: {
   },
   {
     id: "solo-lectura",
-    nombre: "Solo mira numeros",
+    nombre: "Solo mira números",
     detalle:
-      "Ve las compras y la difusion sin poder cambiar nada. Para quien necesita el dato y no la responsabilidad.",
+      "Ve las compras y la difusión sin poder cambiar nada. Para quien necesita el dato y no la responsabilidad.",
     pideAlcance: null,
     permisos: ["ventas.ver", "difusion.ver"],
   },
@@ -289,7 +289,7 @@ export const PLANTILLAS: {
     id: "distrito",
     nombre: "Administra todo el distrito",
     detalle:
-      "Todos los permisos, incluido dar de alta a otras personas. Que haya pocas cuentas asi.",
+      "Todos los permisos, incluido dar de alta a otras personas. Que haya pocas cuentas así.",
     pideAlcance: null,
     permisos: TODOS_LOS_PERMISOS,
   },
