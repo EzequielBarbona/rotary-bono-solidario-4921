@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 
 /**
- * Las cuatro pantallas del panel, siempre a la vista.
+ * Las pantallas del panel, siempre a la vista.
  *
  * Antes cada pagina llevaba su propio juego de links, distinto en cada
  * una, y algunos vivian metidos adentro de un parrafo explicativo: para
@@ -14,27 +14,27 @@ import { LogoutButton } from "@/components/admin/LogoutButton";
  * primero, y para enterarse de que existia el ranking por club habia que
  * leer una nota al pie. La barra queda pegada arriba, asi que se llega a
  * cualquier seccion desde cualquier lugar de cualquier pagina.
+ *
+ * Cuales son las secciones ya no esta escrito aca: lo decide el layout a
+ * partir de los permisos de la persona. Antes la lista era fija y se
+ * filtraba por "entro con clave de campaña, si o no", que era la unica
+ * distincion que existia.
  */
-const SECCIONES = [
-  { href: "/admin", texto: "Órdenes", soloDistrito: false },
-  { href: "/admin/ventas", texto: "Ventas por semana", soloDistrito: false },
-  { href: "/admin/clubes", texto: "Ventas por club", soloDistrito: true },
-  { href: "/admin/difusion", texto: "Difusión", soloDistrito: true },
-];
-
 export function NavAdmin({
+  secciones,
   campania,
+  nombre,
 }: {
+  /** Las secciones que esta persona puede abrir, en el orden del panel. */
+  secciones: { href: string; texto: string }[];
   /**
-   * El nombre de la campaña cuando se entro con su clave, o null con la
-   * clave maestra.
-   *
-   * Con una clave de campaña se esconden las secciones del distrito —el
-   * padron de socios, el ranking entre clubes, la difusion— porque no son
-   * de esa campaña, y se deja el nombre a la vista para que nadie dude de
-   * que compras esta mirando.
+   * El nombre de la campaña cuando la sesion esta acotada a una sola, o
+   * null cuando ve varias. Se deja a la vista para que nadie dude de que
+   * compras esta mirando.
    */
   campania: string | null;
+  /** Quien entro, cuando entro con una cuenta y no con una clave suelta. */
+  nombre: string | null;
 }) {
   const pathname = usePathname();
   const pestanas = useRef<HTMLDivElement>(null);
@@ -58,7 +58,7 @@ export function NavAdmin({
         {/* Con cuatro secciones no entra en un celular angosto: scrollea
             en horizontal en vez de apilarse o cortar los nombres. */}
         <div ref={pestanas} className="flex items-center gap-1 overflow-x-auto">
-          {SECCIONES.filter((s) => !(s.soloDistrito && campania)).map((seccion) => {
+          {secciones.map((seccion) => {
             const activa = pathname === seccion.href;
             return (
               <Link
@@ -78,6 +78,14 @@ export function NavAdmin({
         </div>
 
         <div className="flex items-center gap-4 shrink-0">
+          {nombre && (
+            <span
+              className="whitespace-nowrap text-xs text-rotary-ink/60 max-w-[12ch] overflow-hidden text-ellipsis"
+              title={nombre}
+            >
+              {nombre}
+            </span>
+          )}
           {campania && (
             <span className="whitespace-nowrap text-xs font-bold uppercase tracking-wide bg-rotary-azure/10 text-rotary-azure-dark rounded-full px-3 py-1">
               {campania}

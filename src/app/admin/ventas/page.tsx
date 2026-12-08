@@ -5,6 +5,7 @@ import { ART_WEEK_MS, formatArtDayMonth, startOfArtWeek } from "@/lib/dates";
 import { campaniaDelPanel } from "@/lib/panel-sesion";
 import { proyectarVentas } from "@/lib/proyeccion";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { SinPermiso } from "@/components/admin/SinPermiso";
 import { ProyeccionVentas } from "@/components/admin/ProyeccionVentas";
 
 // Los numeros tienen que reflejar las ordenes en tiempo real.
@@ -26,9 +27,23 @@ export default async function VentasPorSemanaPage({
     return <AdminLogin />;
   }
 
-  // La misma campaña que las ordenes del panel, y por el mismo camino: la
-  // clave de una campaña no puede ver las semanas de la otra.
+  // La misma campaña que las ordenes del panel, y por el mismo camino: el
+  // que ve una campaña no puede ver las semanas de la otra.
   const { campania } = campaniaDelPanel(sesion, (await searchParams).campania);
+  /*
+   * Puede no tener las compras de ninguna campaña: el que escribe el
+   * Informativo, por ejemplo. Antes esto no podia pasar, porque cualquier
+   * clave que abria el panel abria al menos una campaña.
+   */
+  if (!campania) {
+    return (
+      <SinPermiso
+        seccion="las compras"
+        detalle="Tu cuenta no tiene el permiso para ver las compras de ninguna campaña."
+      />
+    );
+  }
+
 
   // Mismo criterio que los totales del panel: cuenta lo reservado (aunque
   // un admin todavia no lo haya confirmado), porque lo que se cruza contra

@@ -1,7 +1,18 @@
 import { randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
-const scryptAsync = promisify(scrypt);
+/*
+ * `scrypt` tiene dos firmas: una de tres argumentos y otra que ademas
+ * acepta los parametros de costo. `promisify` se queda con la primera, asi
+ * que el tipo se escribe a mano: sin esto no hay forma de pasarle N, r y p,
+ * que es justo lo que hace falta.
+ */
+const derivar = promisify(scrypt) as (
+  clave: string,
+  sal: Buffer,
+  largo: number,
+  opciones: { N: number; r: number; p: number; maxmem: number }
+) => Promise<Buffer>;
 
 /*
  * Guardar y verificar contraseñas.
@@ -54,12 +65,12 @@ const MAX_MEMORIA = 160 * 1024 * 1024;
  */
 export async function hashearClave(clave: string): Promise<string> {
   const sal = randomBytes(LARGO_SAL);
-  const derivada = (await scryptAsync(clave.normalize("NFKC"), sal, LARGO_CLAVE, {
+  const derivada = await derivar(clave.normalize("NFKC"), sal, LARGO_CLAVE, {
     N,
     r: R,
     p: P,
     maxmem: MAX_MEMORIA,
-  })) as Buffer;
+  });
   return [
     "scrypt",
     N,
@@ -120,12 +131,12 @@ export async function verificarClave(
 
   let derivada: Buffer;
   try {
-    derivada = (await scryptAsync(clave.normalize("NFKC"), sal, largo, {
+    derivada = await derivar(clave.normalize("NFKC"), sal, largo, {
       N: n,
       r,
       p,
       maxmem: MAX_MEMORIA,
-    })) as Buffer;
+    });
   } catch {
     // Parametros absurdos en el hash guardado: no abre, y no tira la pantalla.
     return negativo;

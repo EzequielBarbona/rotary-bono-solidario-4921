@@ -4,59 +4,123 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+/*
+ * El ingreso al panel.
+ *
+ * El formulario normal es usuario y contraseña. Abajo, chico, hay una
+ * forma de entrar con la clave del panel: son las claves de antes, que
+ * siguen andando mientras dure la transicion y son la unica forma de
+ * entrar el dia que no haya ninguna cuenta dada de alta todavia. Esta
+ * escondida a proposito —es la salida de emergencia, no la puerta—, pero
+ * tiene que estar a la vista de quien la necesita.
+ *
+ * El campo de usuario acepta el nombre de usuario o el correo: el que
+ * entra una vez por mes se acuerda del correo y no del usuario.
+ */
 export function AdminLogin() {
   const router = useRouter();
+  const [conClaveSuelta, setConClaveSuelta] = useState(false);
+  const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
+    setEnviando(true);
     setError(null);
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(
+          conClaveSuelta ? { password } : { usuario, password }
+        ),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setError(data?.error ?? "No se pudo iniciar sesión.");
+        const datos = await res.json().catch(() => null);
+        setError(datos?.error ?? "No se pudo iniciar sesión.");
         return;
       }
+      // El cambio de clave obligatorio lo decide el servidor en la
+      // proxima carga: aca solo hace falta volver a pedir la pantalla.
       router.refresh();
     } catch {
       setError("Error de conexión. Intentá de nuevo.");
     } finally {
-      setSubmitting(false);
+      setEnviando(false);
     }
   }
 
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-16">
       <form
-        onSubmit={handleSubmit}
+        onSubmit={enviar}
         className="w-full max-w-sm flex flex-col gap-4 border border-rotary-ink/10 rounded-xl p-6 shadow-sm"
       >
-        <h1 className="text-xl font-extrabold text-rotary-ink">Panel de administración</h1>
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <input
-          required
-          type="password"
-          autoFocus
-          placeholder="Contraseña"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
-        />
+        <h1 className="text-xl font-extrabold text-rotary-ink">
+          Panel de administración
+        </h1>
+
+        {error && (
+          <p role="alert" className="text-red-600 text-sm font-semibold">
+            {error}
+          </p>
+        )}
+
+        {!conClaveSuelta && (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold text-rotary-ink/80">
+              Usuario o correo
+            </span>
+            <input
+              required
+              autoFocus
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="username"
+              value={usuario}
+              onChange={(e) => setUsuario(e.target.value)}
+              className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+            />
+          </label>
+        )}
+
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="font-semibold text-rotary-ink/80">Contraseña</span>
+          <input
+            required
+            type="password"
+            autoFocus={conClaveSuelta}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+          />
+        </label>
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={enviando}
           className="bg-rotary-azure text-white font-bold rounded-full py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
         >
-          {submitting ? "Ingresando..." : "Ingresar"}
+          {enviando ? "Ingresando..." : "Ingresar"}
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setConClaveSuelta(!conClaveSuelta);
+            setError(null);
+          }}
+          className="self-center text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
+        >
+          {conClaveSuelta
+            ? "Entrar con mi usuario y contraseña"
+            : "Entrar con la clave del panel"}
+        </button>
+
         <Link
           href="/"
           className="self-center text-sm text-rotary-azure hover:underline"

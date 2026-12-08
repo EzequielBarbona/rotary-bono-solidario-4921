@@ -1,32 +1,51 @@
-import { CAMPANIAS, POLIOPLUS, campaniaDeSlug, estadoDe, type Campania } from "@/lib/campanias";
-import { esMaestra, type SesionAdmin } from "@/lib/admin-auth";
+import { CAMPANIAS, estadoDe, type Campania } from "@/lib/campanias";
+import { alcancesDe, type SesionAdmin } from "@/lib/admin-auth";
 
 /*
- * Que campaña mira el panel, resuelto en un solo lugar.
+ * Que campañas mira el panel, resuelto en un solo lugar.
  *
- * Con una clave de campaña la respuesta es siempre la suya: el ?campania=
- * de la URL se ignora, porque si no cambiar de campaña seria escribir
- * nueve letras en la barra de direcciones. Con la clave maestra se elige,
- * y por defecto se muestra la que esta vendiendo, que es donde esta el
- * trabajo del dia.
+ * Antes la pregunta era "con que clave entro": la maestra elegia entre
+ * todas y una clave de campaña quedaba atada a la suya. Ahora sale de los
+ * permisos, que es lo mismo pero mas fino: alguien puede tener las
+ * compras de dos campañas de tres, y entonces elige entre esas dos.
+ *
+ * El `?campania=` de la URL se valida contra lo que la persona puede ver,
+ * no solo contra lo que existe. No alcanza con no ofrecerle el cambio en
+ * la pantalla: bastaria con escribirlo en la barra de direcciones.
  */
 
-/** Las campañas entre las que puede moverse la clave maestra. */
-export const CAMPANIAS_DEL_PANEL = CAMPANIAS;
+/** Las campañas de las que puede ver compras, en el orden del registro. */
+export function campaniasVisibles(sesion: SesionAdmin): Campania[] {
+  const { todo, valores } = alcancesDe(sesion, "ventas.ver");
+  if (todo) return [...CAMPANIAS];
+  return CAMPANIAS.filter((c) => valores.includes(c.slug));
+}
 
 export function campaniaDelPanel(
   sesion: SesionAdmin,
   pedida: string | string[] | undefined
-): { campania: Campania; puedeElegir: boolean } {
-  if (!esMaestra(sesion)) {
-    const propia = sesion.campania ? campaniaDeSlug(sesion.campania) : null;
-    // Una clave configurada para un slug que ya no existe no abre nada
-    // util: mejor que caiga en la campaña vieja que en otra ajena.
-    return { campania: propia ?? POLIOPLUS, puedeElegir: false };
+): {
+  /** Null cuando no puede ver las compras de ninguna campaña. */
+  campania: Campania | null;
+  puedeElegir: boolean;
+  visibles: Campania[];
+} {
+  const visibles = campaniasVisibles(sesion);
+  if (visibles.length === 0) {
+    return { campania: null, puedeElegir: false, visibles };
   }
 
   const slug = Array.isArray(pedida) ? pedida[0] : pedida;
-  const elegida = slug ? campaniaDeSlug(slug) : null;
-  const porDefecto = CAMPANIAS.find((c) => estadoDe(c) === "abierta") ?? POLIOPLUS;
-  return { campania: elegida ?? porDefecto, puedeElegir: true };
+  // Solo entre las visibles: pedir una que no puede ver cae en la de por
+  // defecto, no en la ajena.
+  const elegida = slug ? visibles.find((c) => c.slug === slug) : null;
+
+  // Por defecto, la que esta vendiendo: es donde esta el trabajo del dia.
+  const porDefecto = visibles.find((c) => estadoDe(c) === "abierta") ?? visibles[0];
+
+  return {
+    campania: elegida ?? porDefecto,
+    puedeElegir: visibles.length > 1,
+    visibles,
+  };
 }

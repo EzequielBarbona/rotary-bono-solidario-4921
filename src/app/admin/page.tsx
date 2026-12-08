@@ -3,9 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { sesionActiva } from "@/lib/admin-auth";
 import { formatArs } from "@/lib/format";
 import { startOfArtDay, startOfArtWeek } from "@/lib/dates";
-import { campaniaDelPanel, CAMPANIAS_DEL_PANEL } from "@/lib/panel-sesion";
+import { campaniaDelPanel } from "@/lib/panel-sesion";
 import { textosDePanel } from "@/lib/panel-campania";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { SinPermiso } from "@/components/admin/SinPermiso";
 import { ListaOrdenes } from "@/components/admin/ListaOrdenes";
 
 // Las ordenes y los totales se leen en cada visita.
@@ -26,7 +27,24 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
    * ?campania= en la URL. Con la clave maestra se elige, y por defecto se
    * muestra la que esta vendiendo.
    */
-  const { campania, puedeElegir } = campaniaDelPanel(sesion, (await searchParams).campania);
+  const { campania, puedeElegir, visibles } = campaniaDelPanel(
+    sesion,
+    (await searchParams).campania
+  );
+  /*
+   * Puede no tener las compras de ninguna campaña: el que escribe el
+   * Informativo, por ejemplo. Antes esto no podia pasar, porque cualquier
+   * clave que abria el panel abria al menos una campaña.
+   */
+  if (!campania) {
+    return (
+      <SinPermiso
+        seccion="las compras"
+        detalle="Tu cuenta no tiene el permiso para ver las compras de ninguna campaña."
+      />
+    );
+  }
+
   const alcance = { campania: campania.slug };
 
   const now = new Date();
@@ -134,7 +152,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           // listas nunca se mezclan en la misma pantalla: los totales de
           // dos campañas sumados no significan nada.
           <div className="flex flex-wrap gap-2">
-            {CAMPANIAS_DEL_PANEL.map((c) => (
+            {visibles.map((c) => (
               <Link
                 key={c.slug}
                 href={`/admin?campania=${c.slug}`}

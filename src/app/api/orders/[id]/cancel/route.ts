@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puedeVer, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrarEn } from "@/lib/auditoria";
 
 export async function POST(
   request: Request,
@@ -30,7 +31,7 @@ export async function POST(
    * Responde "no encontrada" y no "no autorizado": asi tampoco se puede
    * averiguar cuantas ordenes tiene la otra campaña.
    */
-  if (!order || !puedeVer(sesion, order.campania)) {
+  if (!order || !puede(sesion, "ventas.cancelar", order.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
   if (order.status === "CANCELADO" || order.status === "EXPIRADO") {
@@ -40,13 +41,27 @@ export async function POST(
     );
   }
 
-  await prisma.$transaction([
-    prisma.ticket.updateMany({
+  /*
+   * Quien cancelo va adentro de la transaccion, igual que al confirmar:
+   * cancelar devuelve numeros a la venta, y un numero que volvio a estar
+   * libre sin que nadie figure haberlo liberado es la clase de cosa que
+   * despues no se puede reconstruir.
+   */
+  await prisma.$transaction(async (tx) => {
+    await tx.ticket.updateMany({
       where: { orderId: order.id },
       data: { status: "DISPONIBLE", orderId: null, reservedAt: null },
-    }),
-    prisma.order.update({ where: { id: order.id }, data: { status: "CANCELADO" } }),
-  ]);
+    });
+    await tx.order.update({ where: { id: order.id }, data: { status: "CANCELADO" } });
+    await registrarEn(tx, {
+      actor: sesion.actor,
+      accion: ACCION.ordenCancelada,
+      objeto: "orden",
+      objetoId: order.id,
+      detalle: { campania: order.campania, estadoAnterior: order.status },
+      ip: ipDePedido(request),
+    });
+  });
 
   return NextResponse.json({ ok: true });
 }

@@ -1,9 +1,9 @@
-import { esMaestra, sesionActiva } from "@/lib/admin-auth";
+import { puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
 import { raffleConfig } from "@/lib/config";
 import { RUTA_DISTRITO } from "@/lib/clubs";
 import { clubesParaDifusion } from "@/lib/difusion";
 import { AdminLogin } from "@/components/admin/AdminLogin";
-import { SoloDistrito } from "@/components/admin/SoloDistrito";
+import { SinPermiso } from "@/components/admin/SinPermiso";
 import { PanelDifusion } from "@/components/admin/PanelDifusion";
 
 // Las ventas y las marcas de avisado se mueven todo el tiempo.
@@ -14,9 +14,13 @@ export default async function DifusionPage() {
   if (!sesion) {
     return <AdminLogin />;
   }
-  // Es del distrito y de ninguna campaña: con una clave de campaña, no.
-  if (!esMaestra(sesion)) {
-    return <SoloDistrito />;
+  if (!puedeSinAcotar(sesion, "difusion.ver")) {
+    return (
+      <SinPermiso
+        seccion="la difusión"
+        detalle="Esta sección lleva el seguimiento de a qué clubes del distrito se les mandó el material, y tu cuenta no tiene ese permiso."
+      />
+    );
   }
 
   const clubes = await clubesParaDifusion();

@@ -1,0 +1,183 @@
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+
+/*
+ * Quien hizo que.
+ *
+ * El motivo por el que esto existe es concreto: hasta ahora, cuando una
+ * orden pasaba a pagada, la base guardaba *cuando* se la confirmo y nunca
+ * *quien*. Con una clave compartida entre todo el subcomite no habia
+ * forma de saberlo, ni siquiera con la mejor intencion. Preguntar "quien
+ * confirmo este pago" no tenia respuesta.
+ *
+ * Dos formas de anotar, y la diferencia importa:
+ *
+ * - `registrar()` no interrumpe nada y no lanza nunca. Es para lo que, si
+ *   se pierde el registro, igual queremos que la accion ocurra: marcar un
+ *   club como avisado, entrar al panel. Perder esa anotacion es una
+ *   molestia.
+ * - `registrarEn()` va **adentro de la transaccion** de la accion. Es
+ *   para lo que mueve plata o numeros: confirmar un pago, cancelar una
+ *   orden. Ahi el registro no es un adorno, es parte de la operacion: si
+ *   no se puede anotar quien confirmo, la confirmacion no pasa. Prefiero
+ *   que alguien tenga que apretar el boton otra vez antes que un pago
+ *   confirmado por nadie.
+ */
+
+/**
+ * Quien esta haciendo la accion.
+ *
+ * `usuarioId` es null cuando se entro con la llave de emergencia
+ * (ADMIN_SECRET), que no es una persona sino una variable de entorno. En
+ * ese caso el nombre lo deja dicho, para que el registro no mienta
+ * atribuyendole la accion a alguien.
+ */
+export type Actor = {
+  usuarioId: number | null;
+  nombre: string;
+};
+
+type Anotacion = {
+  actor: Actor;
+  /** Que se hizo. Usar las constantes de ACCION. */
+  accion: string;
+  /** Sobre que tipo de cosa: "orden", "usuario", "club", "edicion". */
+  objeto?: string;
+  objetoId?: string | number;
+  /** Lo que haga falta para entenderlo despues sin ir a adivinar. */
+  detalle?: Prisma.InputJsonValue;
+  ip?: string | null;
+};
+
+/*
+ * Los nombres de las acciones, en un solo lugar.
+ *
+ * Escritos a mano en cada ruta, a los dos meses hay "confirmar",
+ * "orden.confirmar" y "confirmo" conviviendo, y la pantalla que filtra
+ * por accion no encuentra la mitad. El formato es "objeto.verbo" en
+ * infinitivo.
+ */
+export const ACCION = {
+  sesionIniciada: "sesion.iniciar",
+  sesionRechazada: "sesion.rechazar",
+  sesionCerrada: "sesion.cerrar",
+  sesionesCerradas: "sesion.cerrar-todas",
+  claveCambiada: "clave.cambiar",
+  claveReseteada: "clave.resetear",
+
+  ordenConfirmada: "orden.confirmar",
+  ordenCancelada: "orden.cancelar",
+  ordenAvisada: "orden.avisar",
+  comprobanteVisto: "orden.ver-comprobante",
+  ventasExportadas: "ventas.exportar",
+
+  usuarioCreado: "usuario.crear",
+  usuarioEditado: "usuario.editar",
+  usuarioDesactivado: "usuario.desactivar",
+  usuarioReactivado: "usuario.reactivar",
+  permisosCambiados: "usuario.permisos",
+
+  padronImportado: "padron.importar",
+  padronCruzado: "padron.cruzar",
+  contactoEditado: "contacto.editar",
+  clubAvisado: "club.avisar",
+  rankingPublicado: "ranking.publicar",
+
+  informeImportado: "informe.importar",
+  edicionPublicada: "edicion.publicar",
+} as const;
+
+/** Los datos de la fila, armados igual para las dos formas de anotar. */
+function fila(anotacion: Anotacion) {
+  const { actor, accion, objeto, objetoId, detalle, ip } = anotacion;
+  return {
+    usuarioId: actor.usuarioId,
+    // Copia del nombre en este momento: si la cuenta se renombra o se
+    // borra, el registro sigue diciendo quien fue. Por eso la tabla no
+    // tiene relacion con Usuario.
+    usuarioNombre: actor.nombre,
+    accion,
+    objeto: objeto ?? null,
+    objetoId: objetoId === undefined ? null : String(objetoId),
+    detalle: detalle ?? undefined,
+    ip: ip ?? null,
+  };
+}
+
+/**
+ * Anota sin interrumpir. No lanza nunca.
+ *
+ * Se puede llamar sin `await` cuando no importa esperarla, pero conviene
+ * esperarla en una ruta de API: en un entorno sin servidor la funcion
+ * puede terminar antes de que la escritura salga, y la anotacion se
+ * pierde sin que nadie se entere.
+ */
+export async function registrar(anotacion: Anotacion): Promise<void> {
+  try {
+    await prisma.registroAuditoria.create({ data: fila(anotacion) });
+  } catch (err) {
+    // Al log del servidor, que es donde alguien lo va a ver si falta algo.
+    console.error("[auditoria] no se pudo anotar", anotacion.accion, err);
+  }
+}
+
+/**
+ * Anota adentro de una transaccion que ya esta abierta.
+ *
+ * Lanza si no puede escribir, a proposito: la idea es que la accion se
+ * caiga con ella. Se usa para confirmar y cancelar ordenes.
+ */
+export function registrarEn(
+  tx: Prisma.TransactionClient,
+  anotacion: Anotacion
+) {
+  return tx.registroAuditoria.create({ data: fila(anotacion) });
+}
+
+/**
+ * La IP de quien pide, mirando las cabeceras que pone Vercel.
+ *
+ * `x-forwarded-for` trae la cadena de proxies separada por comas y el
+ * primero es el cliente. Se recorta por si viene una cadena larga, y se
+ * devuelve null antes que un texto raro: una IP inventada en el registro
+ * es peor que ninguna.
+ */
+export function ipDePedido(request: Request): string | null {
+  const cadena =
+    request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
+  if (!cadena) return null;
+  const primera = cadena.split(",")[0]?.trim();
+  if (!primera || primera.length > 45) return null;
+  return primera;
+}
+
+/** El navegador de quien pide, para reconocer una sesion en la lista. */
+export function agenteDePedido(request: Request): string | null {
+  return request.headers.get("user-agent")?.slice(0, 120) ?? null;
+}
+
+/**
+ * Las ultimas anotaciones, para la pantalla del registro.
+ *
+ * Se puede filtrar por persona o por cosa: "todo lo que hizo Marcela" y
+ * "todo lo que le paso a la orden 418" son las dos preguntas que se
+ * hacen de verdad.
+ */
+export async function ultimasAnotaciones(filtros?: {
+  usuarioId?: number;
+  objeto?: string;
+  objetoId?: string;
+  accion?: string;
+  limite?: number;
+}) {
+  return prisma.registroAuditoria.findMany({
+    where: {
+      ...(filtros?.usuarioId ? { usuarioId: filtros.usuarioId } : {}),
+      ...(filtros?.objeto ? { objeto: filtros.objeto } : {}),
+      ...(filtros?.objetoId ? { objetoId: filtros.objetoId } : {}),
+      ...(filtros?.accion ? { accion: filtros.accion } : {}),
+    },
+    orderBy: { creadoAt: "desc" },
+    take: Math.min(filtros?.limite ?? 100, 500),
+  });
+}

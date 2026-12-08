@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { sesionConPermiso } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { cruzarSociosConOrdenes } from "@/lib/cruce-socios";
 
 /**
@@ -13,10 +14,17 @@ import { cruzarSociosConOrdenes } from "@/lib/cruce-socios";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
+  const sesion = await sesionConPermiso(request, "socios.importar");
+  if (!sesion) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
   const resultado = await cruzarSociosConOrdenes();
+  await registrar({
+    actor: sesion.actor,
+    accion: ACCION.padronCruzado,
+    objeto: "padron",
+    detalle: resultado as never,
+    ip: ipDePedido(request),
+  });
   return NextResponse.json(resultado);
 }

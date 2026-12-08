@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
-import { sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { campaniaDelPanel } from "@/lib/panel-sesion";
 import { DOCUMENTOS } from "@/lib/campanias";
 import { ART_WEEK_MS, formatArtDayMonth, startOfArtWeek } from "@/lib/dates";
@@ -41,6 +42,18 @@ export async function GET(request: Request) {
     sesion,
     new URL(request.url).searchParams.get("campania") ?? undefined
   );
+  if (!campania) {
+    return new Response("No autorizado.", { status: 401 });
+  }
+
+  /*
+   * La planilla lleva nombre, correo, telefono y documento de cada
+   * comprador: es el archivo mas delicado que entrega el panel, y por eso
+   * tiene permiso propio y no alcanza con poder ver las compras.
+   */
+  if (!puede(sesion, "ventas.exportar", campania.slug)) {
+    return new Response("No autorizado.", { status: 401 });
+  }
 
   // Sin select explicito Prisma traeria tambien receiptImage, que no
   // entra en la planilla: seria bajarse todas las fotos por cada Excel.
@@ -189,6 +202,15 @@ export async function GET(request: Request) {
 
   const buffer = await libro.xlsx.writeBuffer();
   const hoy = fechaHoraArt(new Date()).slice(0, 10).replace(/\//g, "-");
+
+  await registrar({
+    actor: sesion.actor,
+    accion: ACCION.ventasExportadas,
+    objeto: "campania",
+    objetoId: campania.slug,
+    detalle: { ordenes: ordenes.length },
+    ip: ipDePedido(request),
+  });
 
   return new Response(buffer as ArrayBuffer, {
     headers: {

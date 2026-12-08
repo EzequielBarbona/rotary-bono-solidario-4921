@@ -1,5 +1,6 @@
-import { sesionActiva } from "@/lib/admin-auth";
+import { puede, puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
 import { campaniaDeSlug } from "@/lib/campanias";
+import { CambiarClave } from "@/components/admin/CambiarClave";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 
 /**
@@ -12,14 +13,62 @@ import { NavAdmin } from "@/components/admin/NavAdmin";
  * Solo se dibuja con sesion abierta. Sin ella cada pagina muestra el
  * formulario de ingreso, y una barra de navegacion arriba de un login
  * es una invitacion a hacer clic para nada.
+ *
+ * Que secciones ofrece sale de los permisos de la persona. Esconder un
+ * link no es seguridad —la URL se escribe a mano y cada pagina chequea lo
+ * suyo— pero si es lo que evita el clic que lleva a un cartel de "no
+ * tenes acceso", que a la cuarta vez parece que el panel esta roto.
  */
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const sesion = await sesionActiva();
-  const campania = sesion?.campania ? campaniaDeSlug(sesion.campania) : null;
+  if (!sesion) return <>{children}</>;
+
+  /*
+   * Con la clave provisoria sin cambiar, el panel entero es esta pantalla.
+   * No se dibujan ni la barra ni la pagina: el unico camino que queda es
+   * elegir una contraseña. Las rutas de la API niegan todo igual mientras
+   * `debeCambiarClave` este prendido, asi que no es solo la pantalla la
+   * que lo sostiene.
+   */
+  if (sesion.debeCambiarClave) {
+    return <CambiarClave obligatorio nombre={sesion.actor.nombre} />;
+  }
+
+  const campania = sesion.campania ? campaniaDeSlug(sesion.campania) : null;
+
+  const secciones = [
+    { href: "/admin", texto: "Órdenes", visible: puede(sesion, "ventas.ver") },
+    {
+      href: "/admin/ventas",
+      texto: "Ventas por semana",
+      visible: puede(sesion, "ventas.ver"),
+    },
+    {
+      href: "/admin/clubes",
+      texto: "Ventas por club",
+      visible: puedeSinAcotar(sesion, "socios.ver"),
+    },
+    {
+      href: "/admin/difusion",
+      texto: "Difusión",
+      visible: puedeSinAcotar(sesion, "difusion.ver"),
+    },
+    {
+      href: "/admin/usuarios",
+      texto: "Usuarios",
+      visible: puede(sesion, "usuarios.ver"),
+    },
+  ]
+    .filter((s) => s.visible)
+    .map(({ href, texto }) => ({ href, texto }));
 
   return (
     <>
-      {sesion && <NavAdmin campania={campania?.nombreCorto ?? null} />}
+      <NavAdmin
+        secciones={secciones}
+        campania={campania?.nombreCorto ?? null}
+        nombre={sesion.origen === "cuenta" ? sesion.actor.nombre : null}
+      />
       {children}
     </>
   );

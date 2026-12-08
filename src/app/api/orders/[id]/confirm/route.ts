@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendConfirmationEmail } from "@/lib/email";
-import { puedeVer, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrarEn } from "@/lib/auditoria";
 import { campaniaDeSlug, POLIOPLUS } from "@/lib/campanias";
 
 /**
@@ -44,21 +45,44 @@ export async function POST(
   });
 
   // Una orden de otra campaña no existe para esta sesion: los numeros de
-  // orden son correlativos y estan a la vista en el panel.
-  if (!order || !puedeVer(sesion, order.campania)) {
+  // orden son correlativos y estan a la vista en el panel. Lo mismo vale
+  // para quien puede ver las compras pero no confirmarlas.
+  if (!order || !puede(sesion, "ventas.confirmar", order.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
   if (order.status !== "PENDIENTE") {
     return NextResponse.json({ error: `La orden ya está en estado ${order.status}.` }, { status: 409 });
   }
 
-  await prisma.$transaction([
-    prisma.order.update({ where: { id: order.id }, data: { status: "PAGADO" } }),
-    prisma.ticket.updateMany({
+  /*
+   * La anotacion de quien confirmo va **adentro de la transaccion**, y no
+   * despues y sin esperarla. Es plata: si no se puede guardar quien lo
+   * hizo, preferimos que la confirmacion no pase y que alguien tenga que
+   * apretar el boton de nuevo, antes que un pago confirmado por nadie.
+   * Hasta hoy la base guardaba cuando se confirmo y nunca quien, porque
+   * con una clave compartida no habia a quien anotar.
+   */
+  await prisma.$transaction(async (tx) => {
+    await tx.order.update({ where: { id: order.id }, data: { status: "PAGADO" } });
+    await tx.ticket.updateMany({
       where: { orderId: order.id },
       data: { status: "VENDIDO" },
-    }),
-  ]);
+    });
+    await registrarEn(tx, {
+      actor: sesion.actor,
+      accion: ACCION.ordenConfirmada,
+      objeto: "orden",
+      objetoId: order.id,
+      detalle: {
+        campania: order.campania,
+        monto: order.totalAmount,
+        bonos: order.ticketCount,
+        numeros: order.tickets.map((t) => t.number),
+        comprador: order.buyerName,
+      },
+      ip: ipDePedido(request),
+    });
+  });
 
   // El pago ya quedo confirmado arriba. Si el mail falla (clave de Resend
   // vencida, dominio sin verificar, Resend caido) no podemos tirar la

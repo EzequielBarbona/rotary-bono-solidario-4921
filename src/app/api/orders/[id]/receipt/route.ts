@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puedeVer, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
 
 export async function GET(
   request: Request,
@@ -31,7 +31,7 @@ export async function GET(
    * Responde "no encontrada" y no "no autorizado": asi tampoco se puede
    * averiguar cuantas ordenes tiene la otra campaña.
    */
-  if (!order || !puedeVer(sesion, order.campania)) {
+  if (!order || !puede(sesion, "ventas.comprobante", order.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
 

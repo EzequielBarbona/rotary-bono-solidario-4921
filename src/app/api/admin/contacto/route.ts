@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 
 /**
@@ -22,11 +23,19 @@ function limpiar(valor: unknown): string | null {
   return t ? t : null;
 }
 
+/*
+ * El permiso se chequea **por club**, y por eso hace falta saber de que
+ * club es la operacion antes de contestar. Para editar y borrar, el club
+ * sale del contacto que ya existe; para crear, del cuerpo del pedido. Es
+ * mas vueltas que pedir una sola clave, y es lo que va a permitir que un
+ * dia un presidente corrija los datos de su club sin tocar los demas.
+ */
+const negado = () =>
+  NextResponse.json({ error: "No autorizado." }, { status: 401 });
+
 export async function POST(request: Request) {
-  // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  }
+  const sesion = await sesionDePedido(request);
+  if (!sesion || sesion.debeCambiarClave) return negado();
 
   const body = await request.json().catch(() => null);
   const op = body?.op;
@@ -36,7 +45,23 @@ export async function POST(request: Request) {
     if (!Number.isInteger(id)) {
       return NextResponse.json({ error: "Contacto inválido." }, { status: 400 });
     }
+    const contacto = await prisma.clubContacto.findUnique({
+      where: { id },
+      select: { club: true },
+    });
+    // Un contacto que no existe se contesta igual que uno ajeno: si no,
+    // probando ids se puede ir sabiendo cuales existen.
+    if (!contacto || !puede(sesion, "socios.editar", contacto.club)) return negado();
+
     await prisma.clubContacto.deleteMany({ where: { id } });
+    await registrar({
+      actor: sesion.actor,
+      accion: ACCION.contactoEditado,
+      objeto: "contacto",
+      objetoId: id,
+      detalle: { op: "borrar", club: contacto.club },
+      ip: ipDePedido(request),
+    });
     return NextResponse.json({ ok: true });
   }
 
@@ -62,11 +87,21 @@ export async function POST(request: Request) {
     if (!Number.isInteger(id)) {
       return NextResponse.json({ error: "Contacto inválido." }, { status: 400 });
     }
-    const existe = await prisma.clubContacto.findUnique({ where: { id }, select: { id: true } });
-    if (!existe) {
-      return NextResponse.json({ error: "Contacto no encontrado." }, { status: 404 });
-    }
+    const existe = await prisma.clubContacto.findUnique({
+      where: { id },
+      select: { id: true, club: true },
+    });
+    if (!existe || !puede(sesion, "socios.editar", existe.club)) return negado();
+
     await prisma.clubContacto.update({ where: { id }, data: datos });
+    await registrar({
+      actor: sesion.actor,
+      accion: ACCION.contactoEditado,
+      objeto: "contacto",
+      objetoId: id,
+      detalle: { op: "editar", club: existe.club, ...datos },
+      ip: ipDePedido(request),
+    });
     return NextResponse.json({ ok: true });
   }
 
@@ -75,6 +110,8 @@ export async function POST(request: Request) {
     if (!club || !DISTRICT_CLUBS.includes(club)) {
       return NextResponse.json({ error: "Club desconocido." }, { status: 400 });
     }
+    if (!puede(sesion, "socios.editar", club)) return negado();
+
     // Los Rotaract y los satelites no vienen en el padron, asi que no
     // tienen fila en ClubDatos y la clave foranea rechazaria el contacto.
     await prisma.clubDatos.upsert({
@@ -82,7 +119,15 @@ export async function POST(request: Request) {
       update: {},
       create: { club },
     });
-    await prisma.clubContacto.create({ data: { club, ...datos } });
+    const creado = await prisma.clubContacto.create({ data: { club, ...datos } });
+    await registrar({
+      actor: sesion.actor,
+      accion: ACCION.contactoEditado,
+      objeto: "contacto",
+      objetoId: creado.id,
+      detalle: { op: "crear", club, ...datos },
+      ip: ipDePedido(request),
+    });
     return NextResponse.json({ ok: true });
   }
 

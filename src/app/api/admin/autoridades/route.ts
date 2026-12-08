@@ -1,4 +1,4 @@
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { sesionConPermisoSinAcotar } from "@/lib/admin-auth";
 import { clubesParaDifusion } from "@/lib/difusion";
 import { pdfDeAutoridades } from "@/lib/pdf-autoridades";
 
@@ -15,7 +15,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
+  // Es el padron de los 119 clubes: hace falta el permiso sin acotar a
+  // un club, porque la respuesta no se puede recortar a uno.
+  if (!(await sesionConPermisoSinAcotar(request, "socios.ver"))) {
     return new Response("No autorizado.", { status: 401 });
   }
 

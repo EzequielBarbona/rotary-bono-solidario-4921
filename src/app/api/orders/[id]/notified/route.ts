@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puedeVer, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 
 /**
  * Marca (o desmarca) que un admin ya le aviso al comprador que su pago
@@ -37,7 +38,7 @@ export async function POST(
    * Responde "no encontrada" y no "no autorizado": asi tampoco se puede
    * averiguar cuantas ordenes tiene la otra campaña.
    */
-  if (!order || !puedeVer(sesion, order.campania)) {
+  if (!order || !puede(sesion, "ventas.avisar", order.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
 
@@ -47,6 +48,18 @@ export async function POST(
     where: { id: order.id },
     data: { confirmationSentAt: order.confirmationSentAt ? null : new Date() },
     select: { confirmationSentAt: true },
+  });
+
+  await registrar({
+    actor: sesion.actor,
+    accion: ACCION.ordenAvisada,
+    objeto: "orden",
+    objetoId: order.id,
+    detalle: {
+      campania: order.campania,
+      avisado: updated.confirmationSentAt !== null,
+    },
+    ip: ipDePedido(request),
   });
 
   return NextResponse.json({

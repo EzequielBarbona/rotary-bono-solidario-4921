@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { sesionConPermisoSinAcotar } from "@/lib/admin-auth";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 import { SOCIO_ACTUAL } from "@/lib/socios-actuales";
 
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
+  if (!(await sesionConPermisoSinAcotar(request, "socios.ver"))) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 
