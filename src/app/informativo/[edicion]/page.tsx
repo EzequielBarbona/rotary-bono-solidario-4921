@@ -182,8 +182,32 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
         </p>
       )}
 
-      <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
-        <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-4">
+      <header className="relative bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
+        {e.fotoTapa && (
+          /*
+           * La foto de tapa va de fondo, no arriba del titulo: en un
+           * celular una foto apaisada entera deja el titulo abajo de todo
+           * y la pantalla abre mostrando nada mas que la foto.
+           *
+           * El degrade encima no es decoracion. Es lo que mantiene el
+           * texto legible sobre una foto cualquiera, que es lo que va a
+           * subir la gente: sin el, una foto clara deja el titulo blanco
+           * sobre blanco.
+           */
+          <>
+            <img
+              src={e.fotoTapa}
+              alt={e.fotoTapaPie ?? ""}
+              aria-hidden={!e.fotoTapaPie}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-br from-rotary-azure/90 to-rotary-azure-dark/95"
+            />
+          </>
+        )}
+        <div className="relative max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-rotary-gold uppercase tracking-widest text-xs sm:text-sm font-semibold">
             <span>Informativo n.º {e.numero}</span>
             <span aria-hidden className="opacity-50">·</span>
@@ -199,6 +223,21 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
             Datos del informe de La Fundación Rotaria al {fechaLarga(e.informe.corte)}.
           </p>
 
+          {e.enEstaEdicion && e.enEstaEdicion.length > 0 && (
+            <div className="rounded-2xl bg-white/10 border border-white/20 px-5 py-4 max-w-md">
+              <p className="text-rotary-gold font-bold uppercase tracking-wide text-xs">
+                En esta edición
+              </p>
+              <ul className="mt-1.5 flex flex-col gap-0.5">
+                {e.enEstaEdicion.map((linea) => (
+                  <li key={linea} className="text-sm sm:text-base">
+                    {linea}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <nav aria-label="Secciones de esta edición" className="flex flex-wrap gap-2 pt-2">
             {[
               ["#numeros", `El ${e.lapso} en números`],
@@ -210,6 +249,9 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
               // WhatsApp puede apuntar a un proyecto en particular.
               ...e.notas.map((n) => [`#${n.slug}`, n.titulo] as [string, string]),
               ...e.proyectos.map((p) => [`#${p.slug}`, p.titulo] as [string, string]),
+              e.subvenciones.length > 0
+                ? (["#subvenciones", "Subvenciones aprobadas"] as [string, string])
+                : null,
             ]
               .filter((x): x is [string, string] => x !== null)
               .map(([href, texto]) => (
@@ -333,10 +375,14 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
                   {p}
                 </p>
               ))}
-              {nota.firma && (
-                <footer className="pt-2 border-t border-rotary-ink/10">
-                  <p className="font-bold text-rotary-azure-dark">{nota.firma}</p>
-                  {nota.cargo && <p className="text-sm text-foreground/70">{nota.cargo}</p>}
+              {nota.firmas.length > 0 && (
+                <footer className="pt-2 border-t border-rotary-ink/10 flex flex-wrap gap-x-8 gap-y-3">
+                  {nota.firmas.map((f) => (
+                    <div key={f.nombre}>
+                      <p className="font-bold text-rotary-azure-dark">{f.nombre}</p>
+                      {f.cargo && <p className="text-sm text-foreground/70">{f.cargo}</p>}
+                    </div>
+                  ))}
                 </footer>
               )}
             </article>
@@ -351,27 +397,49 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
             bajada={proyecto.bajada}
           >
             <article className="rounded-2xl overflow-hidden bg-white border border-rotary-ink/10">
-              {proyecto.foto && (
-                <figure className="flex flex-col">
-                  {/*
-                   * La foto la sube una persona desde el formulario y
-                   * queda en Vercel Blob, asi que no se sabe de antemano
-                   * que tamanio tiene. Con `aspect-video` y `object-cover`
-                   * la tarjeta mide siempre lo mismo y la foto apaisada o
-                   * vertical se recorta en vez de desarmar la pagina.
-                   */}
-                  <img
-                    src={proyecto.foto}
-                    alt={proyecto.fotoPie ?? `Proyecto: ${proyecto.titulo}`}
-                    className="w-full aspect-video object-cover bg-rotary-ink/5"
-                    loading="lazy"
-                  />
-                  {proyecto.fotoPie && (
-                    <figcaption className="px-5 py-2.5 text-sm text-foreground/70 border-b border-rotary-ink/10">
-                      {proyecto.fotoPie}
-                    </figcaption>
+              {proyecto.fotos.length > 0 && (
+                /*
+                 * La primera foto va grande y las demas en una tira
+                 * abajo. La revista de referencia publica entre dos y
+                 * cinco por proyecto, y ponerlas todas del mismo tamanio
+                 * deja una pagina que no se sabe por donde empezar a
+                 * mirar.
+                 *
+                 * Las sube una persona desde el formulario, asi que no se
+                 * sabe de antemano que tamanio tienen: con `object-cover`
+                 * la apaisada y la vertical se recortan en vez de
+                 * desarmar la tarjeta.
+                 */
+                <div className="flex flex-col">
+                  <figure className="flex flex-col">
+                    <img
+                      src={proyecto.fotos[0].url}
+                      alt={proyecto.fotos[0].pie ?? `Proyecto: ${proyecto.titulo}`}
+                      className="w-full aspect-video object-cover bg-rotary-ink/5"
+                      loading="lazy"
+                    />
+                    {proyecto.fotos[0].pie && (
+                      <figcaption className="px-5 py-2.5 text-sm text-foreground/70">
+                        {proyecto.fotos[0].pie}
+                      </figcaption>
+                    )}
+                  </figure>
+                  {proyecto.fotos.length > 1 && (
+                    <ul className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-rotary-ink/10">
+                      {proyecto.fotos.slice(1).map((f) => (
+                        <li key={f.url}>
+                          <img
+                            src={f.url}
+                            alt={f.pie ?? `Proyecto: ${proyecto.titulo}`}
+                            title={f.pie}
+                            className="w-full aspect-square object-cover bg-rotary-ink/5"
+                            loading="lazy"
+                          />
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </figure>
+                </div>
               )}
               <dl className="grid gap-px bg-rotary-ink/10 sm:grid-cols-3">
                 {[
@@ -402,6 +470,68 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
             </article>
           </Seccion>
         ))}
+
+        {e.subvenciones.length > 0 && (
+          <Seccion
+            id="subvenciones"
+            titulo={`Subvenciones aprobadas este ${e.lapso}`}
+            bajada="Las que Rotary aprobó en el período. Cada una se cuenta en detalle cuando esté terminada."
+          >
+            <ul className="flex flex-col gap-px bg-rotary-ink/10 rounded-2xl overflow-hidden border border-rotary-ink/10">
+              {e.subvenciones.map((s) => (
+                <li
+                  key={s.numero}
+                  className="bg-white px-5 py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+                >
+                  <span className="font-bold text-rotary-azure-dark">{s.numero}</span>
+                  <span className="flex-1 min-w-[12ch]">{s.club}</span>
+                  {s.montoUsd !== undefined && (
+                    <span className="font-semibold tabular-nums">{usd(s.montoUsd)}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Seccion>
+        )}
+
+        {e.placas.length > 0 && (
+          /*
+           * El arte de campania que manda Rotary o la Fundacion. No se
+           * escribe: llega hecho y se publica tal cual. Por eso el texto
+           * alternativo es obligatorio en el formulario: una imagen con
+           * las palabras adentro no existe para un lector de pantalla.
+           */
+          <Seccion id="campanias" titulo="Campañas">
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {e.placas.map((placa) => {
+                const imagen = (
+                  <img
+                    src={placa.imagen}
+                    alt={placa.texto}
+                    className="w-full rounded-2xl border border-rotary-ink/10 bg-white"
+                    loading="lazy"
+                  />
+                );
+                return (
+                  <li key={placa.imagen}>
+                    {placa.enlace ? (
+                      <a
+                        href={placa.enlace}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rotary-azure"
+                      >
+                        {imagen}
+                      </a>
+                    ) : (
+                      imagen
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Seccion>
+        )}
 
         {otras.length > 0 && (
           <Seccion id="anteriores" titulo="Otras ediciones">

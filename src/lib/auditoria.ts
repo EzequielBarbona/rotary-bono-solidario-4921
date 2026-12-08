@@ -84,7 +84,13 @@ export const ACCION = {
   rankingPublicado: "ranking.publicar",
 
   informeImportado: "informe.importar",
+  edicionCreada: "edicion.crear",
+  edicionEditada: "edicion.editar",
   edicionPublicada: "edicion.publicar",
+  edicionDespublicada: "edicion.despublicar",
+  edicionBorrada: "edicion.borrar",
+  informativoFotoSubida: "informativo.foto",
+  comiteEditado: "comite.editar",
 } as const;
 
 /** Los datos de la fila, armados igual para las dos formas de anotar. */

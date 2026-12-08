@@ -136,6 +136,12 @@ export const PERMISOS = {
     detalle: "Leer una edición antes de que esté publicada.",
     alcance: null,
   },
+  "informativo.editar": {
+    etiqueta: "Escribir el Informativo",
+    detalle:
+      "Crear una edición, cargar los textos y subir las fotos. No alcanza para publicarla.",
+    alcance: null,
+  },
   "informativo.importar": {
     etiqueta: "Subir el informe mensual",
     detalle: "Cargar el archivo de contribuciones de La Fundación Rotaria.",
@@ -213,7 +219,12 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "informativo",
     titulo: "Informativo",
-    permisos: ["informativo.ver", "informativo.importar", "informativo.publicar"],
+    permisos: [
+      "informativo.ver",
+      "informativo.editar",
+      "informativo.importar",
+      "informativo.publicar",
+    ],
   },
   {
     id: "usuarios",
@@ -275,7 +286,12 @@ export const PLANTILLAS: {
     nombre: "Escribe el Informativo",
     detalle: "Sube el informe mensual y publica las ediciones. No toca ventas.",
     pideAlcance: null,
-    permisos: ["informativo.ver", "informativo.importar", "informativo.publicar"],
+    permisos: [
+      "informativo.ver",
+      "informativo.editar",
+      "informativo.importar",
+      "informativo.publicar",
+    ],
   },
   {
     id: "solo-lectura",

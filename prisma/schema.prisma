@@ -309,6 +309,13 @@ model InformativoEdicion {
   lapso String
   titulo String
   bajada String
+  /// La foto grande de la tapa, en Vercel Blob.
+  fotoTapa String?
+  /// Que se ve en la foto de tapa: epigrafe y texto alternativo.
+  fotoTapaPie String?
+  /// Las dos o tres lineas del recuadro "En esta edicion", una por
+  /// renglon. Es lo unico de la tapa que se escribe.
+  enEstaEdicion String?
 
   /// "borrador" o "publicada". Un borrador solo se ve desde el panel y
   /// con el link de vista previa; no sale en el indice ni en la portada.
@@ -332,6 +339,8 @@ model InformativoEdicion {
   filas InformativoFila[]
   notas InformativoNota[]
   proyectos InformativoProyecto[]
+  subvenciones InformativoSubvencion[]
+  placas InformativoPlaca[]
 
   @@index([estado])
 }
@@ -380,9 +389,6 @@ model InformativoNota {
   orden Int @default(0)
   titulo String
   bajada String?
-  /// Quien la firma y con que cargo.
-  firma String?
-  cargo String?
   /// El texto como lo escribio la persona. Un renglon en blanco separa
   /// parrafos: es lo que ya hace al tipear en un cuadro de texto, y
   /// guardarlo igual evita que lo que ve mientras escribe no sea lo que
@@ -390,9 +396,30 @@ model InformativoNota {
   cuerpo String
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+  firmas InformativoFirma[]
 
   @@unique([edicionId, slug])
   @@index([edicionId])
+}
+
+/**
+ * Quien firma una nota.
+ *
+ * Es una tabla y no dos columnas en la nota porque la carta del comite la
+ * firma mas de una persona: en el Informativo que usamos de referencia la
+ * firman los dos coordinadores regionales. Con columnas fijas, la tercera
+ * firma obliga a migrar la base.
+ */
+model InformativoFirma {
+  id Int @id @default(autoincrement())
+  notaId Int
+  orden Int @default(0)
+  nombre String
+  cargo String?
+
+  nota InformativoNota @relation(fields: [notaId], references: [id], onDelete: Cascade)
+
+  @@index([notaId])
 }
 
 /**
@@ -411,21 +438,116 @@ model InformativoProyecto {
   /// Numero de subvencion (GG, DG, CS) si lo tiene.
   subvencion String?
   montoUsd Decimal? @db.Decimal(14, 2)
+  /// Como lo clasifica Rotary: "Subvencion Global", "Proyecto de
+  /// Responsabilidad Social Corporativa", lo que corresponda.
+  tipo String?
   club String
   localidad String?
   /// Clubes y distritos que acompaniaron, uno por renglon.
   socios String?
+  /// Empresa o donante corporativo que lo acompanio, si hubo.
+  donante String?
+  /// Quienes integran la comision de la subvencion, uno por renglon.
+  comision String?
   cuerpo String
-  /// URL de la foto en Vercel Blob. El repo es publico y Vercel no deja
-  /// escribir en el disco, asi que la foto que sube una persona no puede
-  /// ir a public/.
-  foto String?
-  /// Que se ve en la foto, para el epigrafe y para el texto alternativo.
-  fotoPie String?
   contacto String?
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+  fotos InformativoFoto[]
 
   @@unique([edicionId, slug])
   @@index([edicionId])
+}
+
+/**
+ * Una foto de un proyecto.
+ *
+ * Son varias por proyecto: la revista de referencia publica entre dos y
+ * cinco de cada uno, y con una sola hay que elegir entre la foto del
+ * equipo y la de lo que se compro.
+ *
+ * Vive en Vercel Blob. El repo es publico y Vercel no deja escribir en el
+ * disco, asi que una foto que sube una persona no puede ir a public/.
+ */
+model InformativoFoto {
+  id Int @id @default(autoincrement())
+  proyectoId Int
+  orden Int @default(0)
+  /// La URL que devolvio Blob al subirla.
+  url String
+  /// Que se ve: epigrafe y texto alternativo. Sin esto la foto no existe
+  /// para quien usa un lector de pantalla.
+  pie String?
+
+  proyecto InformativoProyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+
+  @@index([proyectoId])
+}
+
+/**
+ * Una subvencion aprobada en el mes.
+ *
+ * Es la lista corta —numero, club y monto— que la revista publica aparte
+ * de los proyectos desarrollados. No es un proyecto a medias: es el aviso
+ * de que se aprobo, y el desarrollo viene en otra edicion.
+ */
+model InformativoSubvencion {
+  id Int @id @default(autoincrement())
+  edicionId Int
+  orden Int @default(0)
+  /// "GG2580215", "DG2702177".
+  numero String
+  club String
+  montoUsd Decimal? @db.Decimal(14, 2)
+
+  edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+
+  @@index([edicionId])
+}
+
+/**
+ * Una placa de campania: arte que llega hecho y se intercala.
+ *
+ * No se escribe, se sube. Son las piezas que manda Rotary o la Fundacion
+ * para una campania del mes, y la revista las publica tal cual.
+ */
+model InformativoPlaca {
+  id Int @id @default(autoincrement())
+  edicionId Int
+  orden Int @default(0)
+  /// URL de la imagen en Vercel Blob.
+  imagen String
+  /// Que dice la placa, para el texto alternativo. Una imagen con texto
+  /// adentro es invisible para un lector de pantalla sin esto.
+  texto String
+  /// A donde lleva, si lleva a algun lado.
+  enlace String?
+
+  edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
+
+  @@index([edicionId])
+}
+
+/**
+ * Quien integra el comite, para la pagina de "quienes somos".
+ *
+ * No cuelga de una edicion a proposito: cambia una vez por anio rotario y
+ * aparece en todas. Atarlo a la edicion obligaria a cargar las mismas
+ * ocho personas todos los meses.
+ */
+model ComiteIntegrante {
+  id Int @id @default(autoincrement())
+  /// 2027 es el anio rotario 2026-27.
+  anioRotario Int
+  orden Int @default(0)
+  nombre String
+  cargo String
+  /// Club al que pertenece.
+  club String?
+  /// Foto de perfil, en Vercel Blob.
+  foto String?
+  /// Una linea mas: a que clubes acompania, o de que se ocupa.
+  detalle String?
+
+  @@index([anioRotario])
 }

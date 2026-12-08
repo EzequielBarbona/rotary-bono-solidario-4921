@@ -90,8 +90,12 @@ const ENERO = informeDe("2027-01-31", 1);
 const CARTA = {
   slug: "carta-del-comite",
   titulo: "Lo que hacemos con lo que damos",
-  firma: "Nombre del presidente",
-  cargo: "Presidente del Comité de La Fundación Rotaria · Distrito 4921",
+  firmas: [
+    {
+      nombre: "Nombre del presidente",
+      cargo: "Presidente del Comité de La Fundación Rotaria · Distrito 4921",
+    },
+  ],
   cuerpo: [
     "Este es el texto de muestra de la carta. Cuando el Informativo esté en marcha, acá va el único texto largo que el comité escribe cada edición: media carilla, firmada, sobre lo que el distrito está haciendo con su Fundación.",
     "Todo lo demás de esta edición —las tablas, los podios, los clubes que todavía no aportaron, las comparaciones contra el corte anterior— se arma solo con el informe que La Fundación Rotaria le manda al distrito. Nadie lo escribe ni lo copia a mano.",
@@ -107,7 +111,11 @@ const PROYECTO = {
   montoUsd: 42000,
   club: "Club patrocinador",
   localidad: "Localidad, provincia",
+  tipo: "Subvención Global",
   socios: ["Club socio internacional", "Distrito socio"],
+  comision: ["Nombre y apellido", "Nombre y apellido", "Nombre y apellido"],
+  // Sin fotos: la muestra se dibuja sola y no hay nada que subir todavia.
+  fotos: [],
   cuerpo: [
     "Texto de muestra. En esta sección va una subvención global o distrital del 4921: qué se compró o qué se hizo, a cuánta gente alcanza, qué clubes la acompañaron y a quién preguntarle para sumarse.",
     "Es la segunda y última cosa que se escribe a mano en cada edición.",
@@ -128,8 +136,11 @@ export const EDICIONES_DE_MUESTRA: Edicion[] = [
     publicadaAt: "2027-01-10",
     esMuestra: true,
     informe: DICIEMBRE,
+    enEstaEdicion: ["Cómo viene la recaudación", "El proyecto del mes"],
     notas: [{ ...CARTA, bajada: "La primera edición del Informativo: de dónde partimos." }],
     proyectos: [PROYECTO],
+    subvenciones: [],
+    placas: [],
   },
   {
     slug: "2027-01",
@@ -144,7 +155,10 @@ export const EDICIONES_DE_MUESTRA: Edicion[] = [
     esMuestra: true,
     informe: ENERO,
     anterior: DICIEMBRE,
+    enEstaEdicion: ["Cómo viene la recaudación", "El proyecto del mes"],
     notas: [{ ...CARTA, bajada: "La segunda edición, ya mensual." }],
     proyectos: [PROYECTO],
+    subvenciones: [],
+    placas: [],
   },
 ];

@@ -16,7 +16,16 @@ import { prisma } from "@/lib/prisma";
 import { conLimite } from "@/lib/con-limite";
 import { conMemoriaCorta } from "@/lib/memoria-corta";
 import { EDICIONES_DE_MUESTRA } from "@/lib/informativo-muestra";
-import type { Edicion, FilaClub, Informe, Nota, Proyecto } from "@/lib/informativo";
+import type {
+  Edicion,
+  FilaClub,
+  Informe,
+  Integrante,
+  Nota,
+  Placa,
+  Proyecto,
+  Subvencion,
+} from "@/lib/informativo";
 
 /**
  * Lo que se pide de una edicion para poder armarla entera.
@@ -27,8 +36,10 @@ import type { Edicion, FilaClub, Informe, Nota, Proyecto } from "@/lib/informati
  */
 const COMPLETA = {
   filas: { orderBy: { club: "asc" } },
-  notas: { orderBy: { orden: "asc" } },
-  proyectos: { orderBy: { orden: "asc" } },
+  notas: { orderBy: { orden: "asc" }, include: { firmas: { orderBy: { orden: "asc" } } } },
+  proyectos: { orderBy: { orden: "asc" }, include: { fotos: { orderBy: { orden: "asc" } } } },
+  subvenciones: { orderBy: { orden: "asc" } },
+  placas: { orderBy: { orden: "asc" } },
 } as const;
 
 type EdicionDeLaBase = NonNullable<
@@ -92,8 +103,7 @@ function notaDe(n: EdicionDeLaBase["notas"][number]): Nota {
     slug: n.slug,
     titulo: n.titulo,
     bajada: n.bajada ?? undefined,
-    firma: n.firma ?? undefined,
-    cargo: n.cargo ?? undefined,
+    firmas: n.firmas.map((f) => ({ nombre: f.nombre, cargo: f.cargo ?? undefined })),
     cuerpo: parrafos(n.cuerpo),
   };
 }
@@ -105,14 +115,28 @@ function proyectoDe(p: EdicionDeLaBase["proyectos"][number]): Proyecto {
     bajada: p.bajada ?? undefined,
     subvencion: p.subvencion ?? undefined,
     montoUsd: p.montoUsd ? aNumero(p.montoUsd) : undefined,
+    tipo: p.tipo ?? undefined,
     club: p.club,
     localidad: p.localidad ?? undefined,
     socios: renglones(p.socios),
+    donante: p.donante ?? undefined,
+    comision: renglones(p.comision),
     cuerpo: parrafos(p.cuerpo),
-    foto: p.foto ?? undefined,
-    fotoPie: p.fotoPie ?? undefined,
+    fotos: p.fotos.map((f) => ({ url: f.url, pie: f.pie ?? undefined })),
     contacto: p.contacto ?? undefined,
   };
+}
+
+function subvencionDe(s: EdicionDeLaBase["subvenciones"][number]): Subvencion {
+  return {
+    numero: s.numero,
+    club: s.club,
+    montoUsd: s.montoUsd ? aNumero(s.montoUsd) : undefined,
+  };
+}
+
+function placaDe(p: EdicionDeLaBase["placas"][number]): Placa {
+  return { imagen: p.imagen, texto: p.texto, enlace: p.enlace ?? undefined };
 }
 
 /**
@@ -131,13 +155,43 @@ function armar(e: EdicionDeLaBase, anterior?: EdicionDeLaBase): Edicion {
     lapso: e.lapso,
     titulo: e.titulo,
     bajada: e.bajada,
+    fotoTapa: e.fotoTapa ?? undefined,
+    fotoTapaPie: e.fotoTapaPie ?? undefined,
+    enEstaEdicion: renglones(e.enEstaEdicion),
     estado: e.estado === "publicada" ? "publicada" : "borrador",
     publicadaAt: e.publicadaAt?.toISOString().slice(0, 10),
     informe: informeDe(e),
     anterior: anterior ? informeDe(anterior) : undefined,
     notas: e.notas.map(notaDe),
     proyectos: e.proyectos.map(proyectoDe),
+    subvenciones: e.subvenciones.map(subvencionDe),
+    placas: e.placas.map(placaDe),
   };
+}
+
+/**
+ * Quienes integran el comite este anio rotario.
+ *
+ * No cuelga de una edicion: cambia una vez por anio y aparece en todas.
+ * Atarlo a la edicion obligaria a cargar las mismas ocho personas todos
+ * los meses.
+ */
+export async function integrantesDelComite(anioRotario: number): Promise<Integrante[]> {
+  const filas = await conLimite(
+    conMemoriaCorta(`comite:${anioRotario}`, () =>
+      prisma.comiteIntegrante.findMany({
+        where: { anioRotario },
+        orderBy: { orden: "asc" },
+      }), 300),
+    [] as Awaited<ReturnType<typeof prisma.comiteIntegrante.findMany>>
+  );
+  return filas.map((i) => ({
+    nombre: i.nombre,
+    cargo: i.cargo,
+    club: i.club ?? undefined,
+    foto: i.foto ?? undefined,
+    detalle: i.detalle ?? undefined,
+  }));
 }
 
 /**

@@ -98,15 +98,34 @@ export type Informe = {
 
 // ---------------------------------------------------------------- la revista
 
+/** Quien firma una nota. La carta del comite la firma mas de uno. */
+export type Firma = { nombre: string; cargo?: string };
+
 export type Nota = {
   slug: string;
   titulo: string;
   bajada?: string;
-  /** Quien la firma. */
-  firma?: string;
-  cargo?: string;
+  firmas: Firma[];
   /** Texto en parrafos. Sin HTML: cada string es un parrafo. */
   cuerpo: string[];
+};
+
+/** Una foto de un proyecto. `pie` es el epigrafe y el texto alternativo. */
+export type Foto = { url: string; pie?: string };
+
+/** Una subvencion aprobada en el mes: el aviso, no el proyecto contado. */
+export type Subvencion = { numero: string; club: string; montoUsd?: number };
+
+/** Arte de campania que llega hecho y se intercala. */
+export type Placa = { imagen: string; texto: string; enlace?: string };
+
+/** Quien integra el comite. Cambia una vez por anio rotario. */
+export type Integrante = {
+  nombre: string;
+  cargo: string;
+  club?: string;
+  foto?: string;
+  detalle?: string;
 };
 
 export type Proyecto = {
@@ -116,14 +135,18 @@ export type Proyecto = {
   /** Numero de subvencion (GG, DG, CS) si lo tiene. */
   subvencion?: string;
   montoUsd?: number;
+  /** Como lo clasifica Rotary: "Subvención Global", y similares. */
+  tipo?: string;
   club: string;
   localidad?: string;
   /** Clubes y distritos que acompañaron. */
   socios?: string[];
+  /** Empresa o donante corporativo que lo acompañó. */
+  donante?: string;
+  /** Quienes integran la comision de la subvencion. */
+  comision?: string[];
   cuerpo: string[];
-  foto?: string;
-  /** Que se ve en la foto: va de epigrafe y de texto alternativo. */
-  fotoPie?: string;
+  fotos: Foto[];
   contacto?: string;
 };
 
@@ -147,6 +170,11 @@ export type Edicion = {
   lapso: string;
   titulo: string;
   bajada: string;
+  /** La foto grande de la tapa. */
+  fotoTapa?: string;
+  fotoTapaPie?: string;
+  /** Las lineas del recuadro "En esta edición". */
+  enEstaEdicion?: string[];
   estado: "borrador" | "publicada";
   publicadaAt?: string;
   /**
@@ -170,6 +198,10 @@ export type Edicion = {
    * cualquier otra que la edicion lleve.
    */
   notas: Nota[];
+  /** Las subvenciones aprobadas en el mes. */
+  subvenciones: Subvencion[];
+  /** El arte de campania que se intercala. */
+  placas: Placa[];
   /**
    * Los proyectos que la edicion publicita.
    *
