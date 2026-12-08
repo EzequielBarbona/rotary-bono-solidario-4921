@@ -145,3 +145,139 @@ model ClubSocio {
 
   @@index([club])
 }
+
+/// Una persona con acceso al panel.
+///
+/// Hasta noviembre de 2026 no habia usuarios: la clave *era* la identidad
+/// —una clave maestra y una por campaña, en variables de entorno—. Eso
+/// alcanzaba para un subcomite de cinco personas administrando una rifa,
+/// y dejo de alcanzar por tres motivos: la clave compartida obliga a
+/// cambiarsela a todos cuando se va uno, no se puede saber quien confirmo
+/// un pago, y rotar una clave pide un deploy.
+///
+/// Se entra con el `usuario` o con el `email`, los dos sirven: el que
+/// entra una vez por mes no se acuerda de su nombre de usuario pero si de
+/// su correo.
+model Usuario {
+  id       Int     @id @default(autoincrement())
+  /// Con lo que entra, en minuscula y sin espacios. Se normaliza antes de
+  /// guardar, asi que "JPerez" y "jperez" son la misma cuenta y nadie
+  /// queda afuera por el teclado del celular, que gusta de la mayuscula
+  /// inicial.
+  usuario  String  @unique
+  /// Como se lo nombra en las pantallas y en el registro de acciones.
+  nombre   String
+  /// Tambien sirve para entrar. Opcional porque no todos los rotarios
+  /// tienen un correo que usen, y obligar a inventar uno es peor.
+  email    String? @unique
+  /// scrypt, con la sal y los parametros adentro. Ver src/lib/clave.ts.
+  claveHash String
+  /// Obliga a cambiarla en el proximo ingreso. Se prende en el alta y en
+  /// cada reseteo: la clave que alguien le dicta por telefono a otro no
+  /// puede ser la definitiva.
+  debeCambiarClave Boolean @default(false)
+  /// Dar de baja en vez de borrar: si se borrara, el registro de acciones
+  /// perderia a quien lo hizo. Una cuenta inactiva no entra.
+  activo   Boolean @default(true)
+  creadoAt DateTime @default(now())
+  /// Quien la dio de alta, por nombre en el momento.
+  creadoPor String?
+  ultimoIngresoAt DateTime?
+  /// Intentos fallidos seguidos. Se limpia con el primer ingreso bueno.
+  intentosFallidos Int @default(0)
+  /// Mientras no pase, la cuenta no abre ni con la clave correcta. Es el
+  /// freno a la fuerza bruta: el panel es publico en internet.
+  bloqueadoHasta DateTime?
+
+  permisos UsuarioPermiso[]
+  sesiones SesionUsuario[]
+
+  @@index([activo])
+}
+
+/// Un permiso concedido a una persona, con su alcance.
+///
+/// El permiso es el texto que chequea el codigo ("ventas.confirmar"); el
+/// catalogo esta en src/lib/permisos.ts y no en una tabla, porque un
+/// permiso que nadie chequea no hace nada. Lo que se guarda aca es a
+/// quien se le dio y sobre que.
+model UsuarioPermiso {
+  id        Int    @id @default(autoincrement())
+  usuarioId Int
+  permiso   String
+  /// "campania:camiseta-solidaria", "club:cipolletti", o "*" para todo el
+  /// distrito.
+  ///
+  /// Es "*" y no NULL a proposito: en Postgres dos filas con NULL en una
+  /// columna del indice unico no chocan, asi que con NULL se podria
+  /// guardar el mismo permiso dos veces y la lista mostraria duplicados.
+  alcance   String @default("*")
+  otorgadoAt DateTime @default(now())
+  /// Quien lo dio, por nombre en el momento. Para poder preguntar despues.
+  otorgadoPor String?
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, permiso, alcance])
+  @@index([usuarioId])
+}
+
+/// Una sesion abierta en un navegador.
+///
+/// Antes la cookie guardaba la clave en texto plano: iba httpOnly, pero
+/// si se filtraba era la contraseña misma y valia hasta que alguien
+/// cambiara la variable en Vercel. Ahora la cookie lleva un token al azar
+/// y aca queda solo su huella: con el token no se puede reconstruir nada,
+/// y una sesion se puede cerrar a distancia sin tocarle la clave a nadie.
+model SesionUsuario {
+  id        Int      @id @default(autoincrement())
+  /// SHA-256 del token que viaja en la cookie. El token no se guarda:
+  /// si esta tabla se filtra, no sirve para entrar.
+  tokenHash String   @unique
+  usuarioId Int
+  creadaAt  DateTime @default(now())
+  expiraAt  DateTime
+  /// Se actualiza mientras se usa, para poder mostrar "activa hace un rato"
+  /// y para cerrar sola la que quedo abierta en un locutorio.
+  ultimoUsoAt DateTime @default(now())
+  /// El navegador, recortado. Sirve para que la persona reconozca cual de
+  /// sus sesiones esta cerrando.
+  agente    String?
+  /// Cuando se cerro a mano. Se marca en vez de borrar para que quede
+  /// constancia de un cierre forzado.
+  revocadaAt DateTime?
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([expiraAt])
+}
+
+/// Quien hizo que.
+///
+/// **No tiene relacion con Usuario a proposito.** Un registro de acciones
+/// que una baja en cascada puede vaciar no es un registro de acciones: por
+/// eso guarda `usuarioNombre` como copia del momento y `usuarioId` como
+/// numero suelto. Si mañana la cuenta se borra o se renombra, el registro
+/// sigue diciendo quien confirmo ese pago.
+model RegistroAuditoria {
+  id       Int      @id @default(autoincrement())
+  creadoAt DateTime @default(now())
+  /// Null cuando entro con la llave de emergencia (ADMIN_SECRET), que no
+  /// es una persona. En ese caso `usuarioNombre` lo deja dicho.
+  usuarioId Int?
+  usuarioNombre String
+  /// Que se hizo: "orden.confirmar", "usuario.crear", "padron.importar".
+  accion   String
+  /// Sobre que tipo de cosa, y cual. Separados para poder listar todo lo
+  /// que le paso a una orden.
+  objeto   String?
+  objetoId String?
+  /// Lo que haga falta para entender la accion sin ir a adivinar a la
+  /// base: el monto, los numeros, que permisos se cambiaron.
+  detalle  Json?
+  /// Desde donde. Sirve el dia que haya que explicar un ingreso raro.
+  ip       String?
+
+  @@index([creadoAt])
+  @@index([objeto, objetoId])
+  @@index([usuarioId])
+}

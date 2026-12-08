@@ -1,0 +1,296 @@
+/*
+ * Que puede hacer cada persona en el panel.
+ *
+ * El catalogo de permisos vive **en codigo y no en la base**. La razon es
+ * simple: un permiso solo existe si hay una linea que lo chequea. Si la
+ * lista viviera en una tabla, alguien podria crear "informativo.borrar"
+ * desde el panel, asignarlo, y no pasaria absolutamente nada —ni para
+ * bien ni para mal—. Teniendolo aca, agregar una seccion al sitio es
+ * agregar sus permisos a este archivo y los chequeos donde corresponda,
+ * en el mismo commit.
+ *
+ * El sitio va camino a ser el del distrito entero, no el de una rifa, asi
+ * que el modelo tiene que aguantar casos que todavia no existen: el que
+ * organiza una rifa y no tiene que ver las otras, el que solo necesita
+ * datos de los socios de su club, el que escribe el Informativo y no
+ * toca la plata. De ahi las dos ideas que siguen.
+ *
+ * **Uno: el permiso puede tener alcance.** "ventas.confirmar" a secas es
+ * todas las campañas; con alcance "campania:camiseta-solidaria" es esa y
+ * ninguna otra. Asi el que organiza su rifa recibe los permisos de
+ * ventas acotados a lo suyo, sin que haya que inventar un permiso nuevo
+ * por cada campaña que aparezca. Lo mismo vale para los clubes.
+ *
+ * **Dos: los roles son plantillas, no una tabla.** Lo que se guarda de
+ * una persona es siempre su lista de permisos. Las plantillas de abajo
+ * solo premarcan casillas en el formulario de alta, porque nadie quiere
+ * tildar dieciocho cosas para dar de alta a un tesorero. Si los roles
+ * fueran una tabla de verdad, cada necesidad nueva seria una migracion;
+ * asi, cambiarle el nivel de acceso a alguien es tildar una casilla.
+ */
+
+/** El tipo de cosa a la que un permiso puede quedar acotado. */
+export type TipoAlcance = "campania" | "club";
+
+type Declaracion = {
+  /** Lo que lee la persona que asigna el permiso. */
+  etiqueta: string;
+  /** Que habilita, en una linea, para el que no escribio el codigo. */
+  detalle: string;
+  /**
+   * A que puede acotarse, o null si solo tiene sentido para todo el
+   * distrito. Importar el padron de My Rotary, por ejemplo, es una sola
+   * operacion que entra clubes de todo el distrito: acotarla a un club
+   * no querria decir nada.
+   */
+  alcance: TipoAlcance | null;
+  /**
+   * Marca el permiso como delicado en el panel: da acceso a datos
+   * personales de terceros o mueve plata. No cambia lo que hace; cambia
+   * lo que ve el que lo asigna, para que no lo tilde de corrido.
+   */
+  delicado?: boolean;
+};
+
+/*
+ * El catalogo. La clave es el permiso tal cual se escribe en los
+ * chequeos: "seccion.accion", siempre en minuscula.
+ */
+export const PERMISOS = {
+  // ---------------------------------------------------------- ventas
+  "ventas.ver": {
+    etiqueta: "Ver las compras",
+    detalle: "La lista de ordenes, los numeros vendidos y los totales.",
+    alcance: "campania",
+  },
+  "ventas.comprobante": {
+    etiqueta: "Ver los comprobantes",
+    detalle:
+      "La foto de la transferencia que subio el comprador. Es un dato bancario de un tercero.",
+    alcance: "campania",
+    delicado: true,
+  },
+  "ventas.confirmar": {
+    etiqueta: "Confirmar pagos",
+    detalle: "Dar por pagada una orden, que es lo que entrega los numeros.",
+    alcance: "campania",
+    delicado: true,
+  },
+  "ventas.cancelar": {
+    etiqueta: "Cancelar ordenes",
+    detalle: "Dar de baja una orden y devolver sus numeros a la venta.",
+    alcance: "campania",
+    delicado: true,
+  },
+  "ventas.avisar": {
+    etiqueta: "Marcar avisos al comprador",
+    detalle: "Tildar que ya se le aviso por WhatsApp que el pago entro.",
+    alcance: "campania",
+  },
+  "ventas.exportar": {
+    etiqueta: "Descargar las ventas",
+    detalle: "Bajar la planilla con los datos de contacto de los compradores.",
+    alcance: "campania",
+    delicado: true,
+  },
+
+  // ---------------------------------------------------------- socios
+  "socios.ver": {
+    etiqueta: "Ver socios y autoridades",
+    detalle: "El padron del distrito: nombres, cargos, correos y telefonos.",
+    alcance: "club",
+    delicado: true,
+  },
+  "socios.importar": {
+    etiqueta: "Importar el padron",
+    detalle: "Subir el padron de My Rotary y cruzarlo con las compras.",
+    alcance: null,
+    delicado: true,
+  },
+  "socios.editar": {
+    etiqueta: "Corregir datos de contacto",
+    detalle: "Arreglar el telefono, el correo o el cargo de una autoridad.",
+    alcance: "club",
+  },
+
+  // ---------------------------------------------------------- difusion
+  "difusion.ver": {
+    etiqueta: "Ver la difusion",
+    detalle: "A que clubes se les mando el material y a cuales falta.",
+    alcance: null,
+  },
+  "difusion.avisar": {
+    etiqueta: "Marcar clubes avisados",
+    detalle: "Tildar que a un club ya se le mando el material.",
+    alcance: null,
+  },
+  "ranking.publicar": {
+    etiqueta: "Publicar el ranking de clubes",
+    detalle: "Prender o apagar la tabla de clubes que se ve en el sitio.",
+    alcance: null,
+  },
+
+  // ---------------------------------------------------------- informativo
+  "informativo.ver": {
+    etiqueta: "Ver los borradores del Informativo",
+    detalle: "Leer una edicion antes de que este publicada.",
+    alcance: null,
+  },
+  "informativo.importar": {
+    etiqueta: "Subir el informe mensual",
+    detalle: "Cargar el archivo de contribuciones de La Fundacion Rotaria.",
+    alcance: null,
+  },
+  "informativo.publicar": {
+    etiqueta: "Publicar una edicion",
+    detalle: "Dejar una edicion del Informativo a la vista de todos.",
+    alcance: null,
+  },
+
+  // ---------------------------------------------------------- usuarios
+  "usuarios.ver": {
+    etiqueta: "Ver los usuarios",
+    detalle: "Quienes tienen cuenta y que puede hacer cada uno.",
+    alcance: null,
+  },
+  "usuarios.administrar": {
+    etiqueta: "Administrar usuarios",
+    detalle:
+      "Crear cuentas, cambiar permisos, resetear claves y dar de baja. Incluye poder darse permisos a si mismo.",
+    alcance: null,
+    delicado: true,
+  },
+  "auditoria.ver": {
+    etiqueta: "Ver el registro de acciones",
+    detalle: "Quien confirmo cada pago, quien cancelo, quien importo un padron.",
+    alcance: null,
+    delicado: true,
+  },
+} as const satisfies Record<string, Declaracion>;
+
+export type Permiso = keyof typeof PERMISOS;
+
+export const TODOS_LOS_PERMISOS = Object.keys(PERMISOS) as Permiso[];
+
+/** Si el texto es un permiso del catalogo. Lo que vino de la base puede no serlo. */
+export const esPermiso = (texto: string): texto is Permiso => texto in PERMISOS;
+
+export const declaracionDe = (permiso: Permiso): Declaracion => PERMISOS[permiso];
+
+/** El tipo de alcance que admite un permiso, o null si es solo del distrito. */
+export const alcanceDe = (permiso: Permiso): TipoAlcance | null =>
+  PERMISOS[permiso].alcance;
+
+/*
+ * Las secciones, para dibujar el formulario de permisos agrupado.
+ *
+ * El orden es el del panel, no el alfabetico: quien asigna permisos va a
+ * buscarlos donde los vio en la barra de arriba.
+ */
+export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = [
+  {
+    id: "ventas",
+    titulo: "Ventas de una rifa",
+    permisos: [
+      "ventas.ver",
+      "ventas.comprobante",
+      "ventas.confirmar",
+      "ventas.cancelar",
+      "ventas.avisar",
+      "ventas.exportar",
+    ],
+  },
+  {
+    id: "socios",
+    titulo: "Socios y autoridades",
+    permisos: ["socios.ver", "socios.importar", "socios.editar"],
+  },
+  {
+    id: "difusion",
+    titulo: "Difusion",
+    permisos: ["difusion.ver", "difusion.avisar", "ranking.publicar"],
+  },
+  {
+    id: "informativo",
+    titulo: "Informativo",
+    permisos: ["informativo.ver", "informativo.importar", "informativo.publicar"],
+  },
+  {
+    id: "usuarios",
+    titulo: "Usuarios del panel",
+    permisos: ["usuarios.ver", "usuarios.administrar", "auditoria.ver"],
+  },
+];
+
+/*
+ * Las plantillas de alta.
+ *
+ * No son roles guardados: son atajos del formulario. Al elegir una se
+ * premarcan sus casillas y despues se corrigen a mano, y lo que queda
+ * guardado es la lista de permisos resultante. Por eso cambiar una
+ * plantilla aca no le cambia los permisos a nadie que ya exista: el que
+ * esta dado de alta tiene su propia lista, y es la unica verdad.
+ */
+export const PLANTILLAS: {
+  id: string;
+  nombre: string;
+  detalle: string;
+  /** Si conviene acotarla: el formulario pide a que campaña o club. */
+  pideAlcance: TipoAlcance | null;
+  permisos: Permiso[];
+}[] = [
+  {
+    id: "organiza-rifa",
+    nombre: "Organiza una rifa",
+    detalle:
+      "Todo lo de su campaña: ve las compras, confirma los pagos y avisa. No ve las otras campañas ni el padron del distrito.",
+    pideAlcance: "campania",
+    permisos: [
+      "ventas.ver",
+      "ventas.comprobante",
+      "ventas.confirmar",
+      "ventas.cancelar",
+      "ventas.avisar",
+      "ventas.exportar",
+    ],
+  },
+  {
+    id: "tesoreria",
+    nombre: "Controla los pagos",
+    detalle:
+      "Mira los comprobantes y confirma los pagos, pero no cancela ordenes ni descarga datos de contacto.",
+    pideAlcance: "campania",
+    permisos: ["ventas.ver", "ventas.comprobante", "ventas.confirmar", "ventas.avisar"],
+  },
+  {
+    id: "difusion",
+    nombre: "Difusion del distrito",
+    detalle:
+      "Contacta a los clubes y lleva el seguimiento de a quien se le mando el material.",
+    pideAlcance: null,
+    permisos: ["difusion.ver", "difusion.avisar", "socios.ver", "socios.editar"],
+  },
+  {
+    id: "informativo",
+    nombre: "Escribe el Informativo",
+    detalle: "Sube el informe mensual y publica las ediciones. No toca ventas.",
+    pideAlcance: null,
+    permisos: ["informativo.ver", "informativo.importar", "informativo.publicar"],
+  },
+  {
+    id: "solo-lectura",
+    nombre: "Solo mira numeros",
+    detalle:
+      "Ve las compras y la difusion sin poder cambiar nada. Para quien necesita el dato y no la responsabilidad.",
+    pideAlcance: null,
+    permisos: ["ventas.ver", "difusion.ver"],
+  },
+  {
+    id: "distrito",
+    nombre: "Administra todo el distrito",
+    detalle:
+      "Todos los permisos, incluido dar de alta a otras personas. Que haya pocas cuentas asi.",
+    pideAlcance: null,
+    permisos: TODOS_LOS_PERMISOS,
+  },
+];
