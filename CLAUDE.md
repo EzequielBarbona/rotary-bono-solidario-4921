@@ -9,12 +9,23 @@ que un admin confirme el pago— y **publica el Informativo** mensual del
 comité.
 
 - Producción: https://rotary-bono-solidario-4921.vercel.app
-- Panel: `/admin` (entra con una clave, no con usuario)
+- Panel: `/admin` (usuario y contraseña; en producción todavía con una
+  clave suelta, ver más abajo)
 - Repo: `EzequielBarbona/rotary-bono-solidario-4921` — **es público**
 
 Lo usan rotarios voluntarios desde el celular, no gente técnica. Cuando
 hay que elegir entre una pantalla prolija y una que se entienda sola, gana
 la segunda.
+
+**A dónde va esto.** El objetivo es que el sitio pase a ser la página
+oficial del Distrito 4921, no solo el lugar donde se venden bonos. Se va
+de a poco, pero cada cosa que se agrega se piensa para que aguante eso:
+cualquiera que necesite editar algo o mirar datos va a tener cuenta —quien
+organiza una rifa, quien maneja el padrón de socios, quien escribe el
+Informativo— y lo único que cambia entre ellos son los permisos. Por eso
+los permisos son finos por sección y no roles cerrados: cuando aparezca
+una sección nueva, se le agregan sus permisos al catálogo y las cuentas
+que existen no se tocan.
 
 ## Cómo se trabaja acá
 
@@ -60,8 +71,12 @@ PowerShell. Si pasa, llamá al binario directo:
 - El trabajo en curso va en su rama. Si un cambio chico tiene que salir
   ya y la rama está a medias, se hace `cherry-pick` del commit a master
   en vez de arrastrar la rama entera.
-- Hay una rama `comite-y-revista` con la portada del Comité y el
-  Informativo a medio terminar.
+- `comite-y-revista` es la rama donde se trabaja hoy: trae la portada del
+  Comité, el Informativo y el sistema de usuarios. Va adelante de `master`
+  sin divergir, así que la unión va a ser limpia.
+- **A `master` no se toca hasta que se sortee la camiseta (19/12/2026).**
+  Hay una venta en curso y una sola base de datos para las dos ramas: los
+  cambios de esta rama son aditivos justamente por eso.
 
 ## El mapa
 
@@ -77,7 +92,12 @@ Otros lugares que conviene conocer antes de tocar:
 | Archivo | Para qué |
 | --- | --- |
 | `lib/cierre.ts` | Cuándo cierra la venta. Hay 30 minutos de gracia: ya no se ofrece, pero se deja terminar lo empezado. |
-| `lib/admin-auth.ts` | Quién entró al panel y qué puede ver. La clave *es* la identidad. |
+| `lib/admin-auth.ts` | Quién entró al panel y qué puede hacer. Todo pasa por `puede(sesion, permiso, sobre?)`. |
+| `lib/permisos.ts` | **El catálogo de permisos.** Una sección nueva empieza acá. |
+| `lib/usuarios.ts` | Alta, baja, cambio de clave, intentos fallidos. |
+| `lib/clave.ts` | Hash de contraseñas con scrypt. |
+| `lib/sesion-usuario.ts` | Las sesiones, que viven en la base. |
+| `lib/auditoria.ts` | Quién hizo cada cosa. |
 | `lib/panel-sesion.ts` | Qué campaña mira el panel. |
 | `lib/tickets.ts` | La grilla y las reservas. **Las reservas no vencen solas**: solo las libera un admin. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
@@ -107,20 +127,63 @@ El PolioPlus tiene cosas propias que las demás campañas no comparten:
 textos en `lib/copy.ts`, su tarjeta en `lib/tarjeta.tsx`, el impacto en
 vacunas, el ranking por club y el padrón del distrito.
 
-## El panel y las claves
+## El panel: cuentas y permisos
 
-No hay usuarios: la clave con la que alguien entra decide qué ve.
+En producción todavía rige lo viejo: no hay usuarios y la clave con la que
+alguien entra decide qué ve. En esta rama hay cuentas.
 
-- `ADMIN_SECRET` es la **clave maestra**: todas las campañas más las
-  secciones del distrito (padrón de clubes, ranking, difusión).
-- `ADMIN_SECRET_<SLUG>` es la clave de **una** campaña: ve las compras de
-  esa campaña y nada más. El nombre sale del slug en mayúsculas con
-  guiones bajos (`camiseta-solidaria` → `ADMIN_SECRET_CAMISETA_SOLIDARIA`).
-  El `?campania=` de la URL no la deja espiar otra.
+**Una cuenta por persona.** Usuario (o correo) y contraseña propia.
+Contraseña con scrypt, mínimo 12 caracteres, y se rechaza la que se parece
+al nombre o al usuario. A los 5 intentos fallidos la cuenta se bloquea un
+rato que va creciendo. La sesión vive en la base —no en un JWT— así que se
+puede cortar de verdad: `/admin/usuarios` tiene "cerrar las sesiones".
+Toda cuenta nueva arranca con clave provisoria y el panel no deja hacer
+nada hasta cambiarla.
+
+**Permisos, no roles.** Lo que se guarda es una lista de permisos
+(`ventas.confirmar`, `socios.editar`, …), no un rol. Las plantillas del
+editor solo tildan casilleros y no quedan guardadas: un rol cerrado obliga
+a inventar uno nuevo cada vez que alguien necesita algo apenas distinto, y
+con 119 clubes eso pasa siempre.
+
+Un permiso puede estar **acotado**: los de ventas a campañas, los de
+socios a clubes. Sin acotar significa todas. Un permiso que se chequea con
+`puede(sesion, "socios.editar", club)` es lo que va a dejar que el
+presidente de un club corrija sus datos sin ver los de los demás.
+
+**Lo importante queda anotado** en `RegistroAuditoria`: quién entró, quién
+confirmó o canceló un pago, quién tocó una cuenta. Las anotaciones de
+plata van *dentro* de la transacción: si no se puede guardar quién lo
+hizo, la confirmación no pasa.
+
+### Las dos claves viejas, que siguen ahí
+
+- `ADMIN_SECRET` pasó a ser la **llave de emergencia**. Abre todo, pero lo
+  que hace se anota como "llave de emergencia" y no con nombre de persona.
+  Hace falta para entrar cuando no hay ninguna cuenta todavía, y la usa la
+  importación del padrón de My Rotary, que llega desde otro dominio y no
+  puede mandar cookie.
+- `ADMIN_SECRET_<SLUG>` da los permisos de ventas de esa campaña
+  (`camiseta-solidaria` → `ADMIN_SECRET_CAMISETA_SOLIDARIA`).
+
+Cuando todos los que las usan tengan cuenta, se borran esas variables de
+Vercel y dejan de funcionar solas, sin tocar código.
 
 Las claves viven en Vercel y en `.env.local`. **Nunca en el repo ni en un
 commit.** Si hay que cambiar una, se cambia en Vercel (`vercel env rm` +
 `vercel env add`) y se redeploya: la sesión vieja deja de valer sola.
+
+### Poner esto en marcha
+
+```bash
+node ./scripts/respaldo.mjs            # siempre primero
+node ./scripts/migrar-usuarios.mjs     # crea las 4 tablas, en una transaccion
+npx tsx ./scripts/crear-usuario.ts --primero --usuario <usuario> --nombre "<nombre>"
+```
+
+El último imprime una contraseña provisoria una sola vez. De ahí en
+adelante las cuentas se dan de alta en `/admin/usuarios`, que es donde
+queda anotado quién las creó.
 
 ## La base
 
@@ -155,6 +218,17 @@ Para dar de alta los números de una campaña nueva:
 - **Las fechas son con huso argentino.** `cierreAt` va en ISO con
   `-03:00` y los textos se arman con los helpers de `lib/dates.ts`, no con
   `toLocaleString` suelto.
+- **En una ruta de la API se pide `sesionUsableDePedido`, no
+  `sesionDePedido`.** La segunda no mira si la clave sigue siendo
+  provisoria. Estuvo así un rato y con la clave que te dictan por teléfono
+  se podía confirmar una transferencia. Lo encontró una prueba en el
+  navegador, no una lectura del código.
+- **Probar el panel con Playwright: `waitUntil: "load"`, no
+  `"domcontentloaded"`.** React hidrata después, pisa con su estado vacío
+  lo que se escribió en el campo, y el `required` del formulario bloquea el
+  envío sin que salga ningún pedido. El síntoma es desconcertante: el click
+  no hace nada y el servidor no registra nada. Conviene escribir y
+  verificar con `inputValue()` que el texto quedó.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.
