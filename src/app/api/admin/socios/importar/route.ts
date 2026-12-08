@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
+import { igualesEnTiempoConstante } from "@/lib/sesion-usuario";
 
 /**
  * Recibe el padrón de socios de un club tal como lo devuelve My Rotary.
@@ -64,7 +65,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Cuerpo inválido." }, { status: 400 });
   }
 
-  if (!process.env.ADMIN_SECRET || cuerpo.secreto !== process.env.ADMIN_SECRET) {
+  /*
+   * Esta ruta es la unica que sigue autenticando con la clave maestra en
+   * el cuerpo del pedido, y no con una cuenta: la llama una pestaña de My
+   * Rotary, o sea otro dominio, y una cabecera propia dispararia un
+   * preflight de CORS que el navegador corta. Es la razon principal por la
+   * que ADMIN_SECRET no se puede borrar todavia.
+   *
+   * La comparacion es de tiempo constante. Con !== se puede ir sacando la
+   * clave de a un caracter midiendo cuanto tarda en contestar, y esta es
+   * justo la ruta que acepta la clave de cualquiera sin cookie de por
+   * medio.
+   */
+  if (
+    !process.env.ADMIN_SECRET ||
+    typeof cuerpo.secreto !== "string" ||
+    !igualesEnTiempoConstante(cuerpo.secreto, process.env.ADMIN_SECRET)
+  ) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 

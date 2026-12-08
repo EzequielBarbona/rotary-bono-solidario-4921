@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrarEn } from "@/lib/auditoria";
 
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const sesion = await sesionDePedido(request);
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }

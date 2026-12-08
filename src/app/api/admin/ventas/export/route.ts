@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { prisma } from "@/lib/prisma";
-import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { campaniaDelPanel } from "@/lib/panel-sesion";
 import { DOCUMENTOS } from "@/lib/campanias";
@@ -31,7 +31,7 @@ function fechaHoraArt(date: Date) {
 }
 
 export async function GET(request: Request) {
-  const sesion = await sesionDePedido(request);
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion) {
     return new Response("No autorizado.", { status: 401 });
   }

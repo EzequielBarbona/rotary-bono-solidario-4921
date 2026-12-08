@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 
@@ -34,7 +34,7 @@ const negado = () =>
   NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
 export async function POST(request: Request) {
-  const sesion = await sesionDePedido(request);
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion || sesion.debeCambiarClave) return negado();
 
   const body = await request.json().catch(() => null);

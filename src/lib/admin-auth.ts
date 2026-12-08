@@ -191,16 +191,41 @@ export async function sesionActiva(): Promise<SesionAdmin | null> {
 }
 
 /**
- * La sesion de un pedido a la API.
+ * La sesion de un pedido a la API, **sin mirar si la clave es provisoria**.
  *
  * La cabecera `x-admin-secret` sigue andando para los scripts del
  * subcomite, que corren desde una terminal y no tienen navegador donde
  * guardar una cookie.
+ *
+ * Casi ninguna ruta quiere esta: quiere `sesionUsableDePedido`. Esta es
+ * solo para las dos cosas que si se pueden hacer con una clave provisoria
+ * —cambiarla y salir del panel—, porque si pasaran por la otra no habria
+ * forma de cumplir el cambio obligatorio.
  */
 export async function sesionDePedido(request: Request): Promise<SesionAdmin | null> {
   const porCabecera = sesionDeClave(request.headers.get("x-admin-secret"));
   if (porCabecera) return porCabecera;
   return sesionActiva();
+}
+
+/**
+ * La sesion de un pedido, ya descartada si la clave sigue siendo
+ * provisoria.
+ *
+ * Es la que va en cualquier ruta que haga algo. Existe aparte porque la
+ * primera version de esto chequeaba la clave provisoria solo adentro de
+ * `sesionConPermiso`, y las rutas que resuelven el permiso por su cuenta
+ * —confirmar un pago, cancelar, ver un comprobante— llamaban a
+ * `sesionDePedido` y se saltaban el control: con la clave que te dictaron
+ * por telefono se podia confirmar un pago. Lo encontro la prueba del
+ * panel, no una lectura del codigo.
+ */
+export async function sesionUsableDePedido(
+  request: Request
+): Promise<SesionAdmin | null> {
+  const sesion = await sesionDePedido(request);
+  if (!sesion || sesion.debeCambiarClave) return null;
+  return sesion;
 }
 
 /**
@@ -273,14 +298,10 @@ export async function sesionConPermiso(
   permiso: Permiso,
   sobre?: string
 ): Promise<SesionAdmin | null> {
-  const sesion = await sesionDePedido(request);
+  // La clave provisoria la descarta sesionUsableDePedido: la regla vive en
+  // un solo lugar para que no vuelva a quedar una ruta por fuera.
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion) return null;
-  /*
-   * Con la clave provisoria sin cambiar no se hace nada mas que cambiarla.
-   * Si no, la clave que se dicta por telefono alcanza para confirmar pagos
-   * y el cambio obligatorio no obliga a nada.
-   */
-  if (sesion.debeCambiarClave) return null;
   return puede(sesion, permiso, sobre) ? sesion : null;
 }
 
@@ -294,8 +315,8 @@ export async function sesionConPermisoSinAcotar(
   request: Request,
   permiso: Permiso
 ): Promise<SesionAdmin | null> {
-  const sesion = await sesionDePedido(request);
-  if (!sesion || sesion.debeCambiarClave) return null;
+  const sesion = await sesionUsableDePedido(request);
+  if (!sesion) return null;
   return puedeSinAcotar(sesion, permiso) ? sesion : null;
 }
 

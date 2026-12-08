@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puede, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const sesion = await sesionDePedido(request);
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
