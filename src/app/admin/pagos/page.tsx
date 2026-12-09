@@ -2,6 +2,7 @@ import { puede, sesionActiva } from "@/lib/admin-auth";
 import { CAMPANIAS } from "@/lib/campanias";
 import { cuentasConectadas, hayAplicacion } from "@/lib/mercadopago";
 import { hayClaveDePagos } from "@/lib/secreto";
+import { titularDeCampania } from "@/lib/titular";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
 import { PanelDePagos, type RifaEnPagos } from "@/components/admin/PanelDePagos";
@@ -33,7 +34,7 @@ export default async function PagosPanel() {
   const rifas: RifaEnPagos[] = CAMPANIAS.filter((c) =>
     puede(sesion, "pagos.ver", c.slug)
   ).map((c) => {
-    const cuenta = conectadas.find((x) => x.campania === c.slug);
+    const cuenta = conectadas.find((x) => x.titular === titularDeCampania(c.slug));
     return {
       slug: c.slug,
       nombre: c.nombreCorto,

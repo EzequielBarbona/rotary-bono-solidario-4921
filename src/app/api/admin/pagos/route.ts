@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { sesionConPermiso } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { campaniaDeSlug } from "@/lib/campanias";
+import { titularDeCampania } from "@/lib/titular";
 import { hayClaveDePagos } from "@/lib/secreto";
 import { armarEstado, hayAplicacion, urlDeAutorizacion } from "@/lib/mercadopago";
 
@@ -19,6 +20,10 @@ export async function POST(request: Request) {
 
   const sesion = await sesionConPermiso(request, "pagos.conectar", campania.slug);
   if (!sesion) return malo("No autorizado.", 401);
+
+  // La cuenta se guarda por titular, no por campaña: la misma tabla
+  // sirve despues para lo que venda un club en la tienda.
+  const titular = titularDeCampania(campania.slug);
 
   // ------------------------------------------------------------ empezar
   if (op === "empezar") {
@@ -41,14 +46,14 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json({
-      irA: urlDeAutorizacion(armarEstado(campania.slug, sesion.usuarioId ?? null)),
+      irA: urlDeAutorizacion(armarEstado(titular, sesion.usuarioId ?? null)),
     });
   }
 
   // -------------------------------------------------------- desconectar
   if (op === "desconectar") {
     const borradas = await prisma.cuentaMercadoPago.deleteMany({
-      where: { campania: campania.slug },
+      where: { titular },
     });
     if (borradas.count === 0) return malo("Esa rifa no tenía cuenta conectada.", 404);
 
@@ -83,13 +88,13 @@ export async function POST(request: Request) {
     if (!leido.success) return malo(leido.error.issues[0]?.message ?? "Recargo inválido.");
 
     const cuenta = await prisma.cuentaMercadoPago.findUnique({
-      where: { campania: campania.slug },
+      where: { titular },
       select: { recargoPorciento: true },
     });
     if (!cuenta) return malo("Esa rifa no tiene cuenta conectada.", 404);
 
     await prisma.cuentaMercadoPago.update({
-      where: { campania: campania.slug },
+      where: { titular },
       data: {
         recargoPorciento: leido.data,
         editadaPor: sesion.actor.nombre,

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { CadenaTitular } from "@/lib/titular";
 import { cifrar, descifrar } from "@/lib/secreto";
 import { raffleConfig } from "@/lib/config";
 
@@ -88,20 +89,20 @@ export function urlDeAutorizacion(state: string): string {
  * abrir a un admin una URL de vuelta con *su* codigo de autorizacion y
  * quedarse con el cobro de una campaña del distrito.
  */
-export function armarEstado(campania: string, usuarioId: number | null): string {
+export function armarEstado(titular: CadenaTitular, usuarioId: number | null): string {
   return cifrar(
-    JSON.stringify({ campania, usuarioId, vence: Date.now() + 15 * 60 * 1000 })
+    JSON.stringify({ titular, usuarioId, vence: Date.now() + 15 * 60 * 1000 })
   );
 }
 
 export function leerEstado(
   state: string
-): { campania: string; usuarioId: number | null } | null {
+): { titular: CadenaTitular; usuarioId: number | null } | null {
   try {
     const d = JSON.parse(descifrar(state));
-    if (typeof d?.campania !== "string" || typeof d?.vence !== "number") return null;
+    if (typeof d?.titular !== "string" || typeof d?.vence !== "number") return null;
     if (d.vence < Date.now()) return null;
-    return { campania: d.campania, usuarioId: d.usuarioId ?? null };
+    return { titular: d.titular, usuarioId: d.usuarioId ?? null };
   } catch {
     return null;
   }
@@ -158,7 +159,7 @@ export async function apodoDeCuenta(accessToken: string): Promise<string | null>
 }
 
 export type CuentaDeCobro = {
-  campania: string;
+  titular: CadenaTitular;
   mpUserId: string;
   apodo: string | null;
   accessToken: string;
@@ -173,8 +174,8 @@ export type CuentaDeCobro = {
  * que se cae porque el token vencio es una venta perdida y nadie se
  * enteraria hasta que alguien revise por que no entro la plata.
  */
-export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | null> {
-  const fila = await prisma.cuentaMercadoPago.findUnique({ where: { campania } });
+export async function cuentaDeCobro(titular: CadenaTitular): Promise<CuentaDeCobro | null> {
+  const fila = await prisma.cuentaMercadoPago.findUnique({ where: { titular } });
   if (!fila) return null;
 
   let accessToken = descifrar(fila.accessToken);
@@ -183,7 +184,7 @@ export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | n
   if (fila.vencimientoToken < limite) {
     const token = await renovar(descifrar(fila.refreshToken));
     await prisma.cuentaMercadoPago.update({
-      where: { campania },
+      where: { titular },
       data: {
         accessToken: cifrar(token.accessToken),
         refreshToken: cifrar(token.refreshToken),
@@ -194,7 +195,8 @@ export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | n
   }
 
   return {
-    campania: fila.campania,
+    // El cast es seguro: la fila se busco por este mismo titular.
+    titular: fila.titular as CadenaTitular,
     mpUserId: fila.mpUserId,
     apodo: fila.apodo,
     accessToken,
@@ -210,10 +212,10 @@ export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | n
  * renovar el token, y eso no puede pasar en una pagina que abre cualquiera.
  */
 export async function comoCobra(
-  campania: string
+  titular: CadenaTitular
 ): Promise<{ aceptaMercadoPago: boolean; recargoPorciento: number }> {
   const fila = await prisma.cuentaMercadoPago.findUnique({
-    where: { campania },
+    where: { titular },
     select: { recargoPorciento: true },
   });
   return {
@@ -224,9 +226,9 @@ export async function comoCobra(
 
 /** Lo que el panel necesita saber sin tener que descifrar ningun token. */
 export async function cuentasConectadas() {
-  const filas = await prisma.cuentaMercadoPago.findMany({ orderBy: { campania: "asc" } });
+  const filas = await prisma.cuentaMercadoPago.findMany({ orderBy: { titular: "asc" } });
   return filas.map((c) => ({
-    campania: c.campania,
+    titular: c.titular,
     mpUserId: c.mpUserId,
     apodo: c.apodo,
     recargoPorciento: Number(c.recargoPorciento),
@@ -237,12 +239,12 @@ export async function cuentasConectadas() {
 }
 
 export async function guardarCuenta(opciones: {
-  campania: string;
+  titular: CadenaTitular;
   token: Token;
   apodo: string | null;
   quien: string;
 }) {
-  const { campania, token, apodo, quien } = opciones;
+  const { titular, token, apodo, quien } = opciones;
   const datos = {
     mpUserId: token.mpUserId,
     apodo,
@@ -251,11 +253,11 @@ export async function guardarCuenta(opciones: {
     vencimientoToken: token.vence,
   };
   await prisma.cuentaMercadoPago.upsert({
-    where: { campania },
+    where: { titular },
     // Al reconectar se deja el recargo como estaba: es una decision de
     // quien arma la rifa y no tiene nada que ver con el token.
     update: { ...datos, editadaPor: quien, editadaAt: new Date() },
-    create: { campania, ...datos, conectadaPor: quien },
+    create: { titular, ...datos, conectadaPor: quien },
   });
 }
 

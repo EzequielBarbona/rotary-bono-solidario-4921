@@ -4,6 +4,7 @@ import { campaniaDeSlug, DOCUMENTOS } from "@/lib/campanias";
 import { CLUB_COOKIE, clubDeSlug } from "@/lib/clubs";
 import { BuyerForm } from "@/components/BuyerForm";
 import { StepHeader } from "@/components/StepHeader";
+import { titularDeCampania } from "@/lib/titular";
 import { comoCobra } from "@/lib/mercadopago";
 import { conRecargo } from "@/lib/recargo";
 import { conLimite } from "@/lib/con-limite";
@@ -30,7 +31,7 @@ export default async function DatosPage({
    * paso de la compra: si la base tarda, se ofrece la transferencia —que
    * siempre funciona— antes que dejar la pantalla colgada.
    */
-  const cobro = await conLimite(comoCobra(campania.slug), {
+  const cobro = await conLimite(comoCobra(titularDeCampania(campania.slug)), {
     aceptaMercadoPago: false,
     recargoPorciento: 0,
   });

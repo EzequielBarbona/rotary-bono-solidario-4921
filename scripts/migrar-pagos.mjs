@@ -19,6 +19,9 @@
 //     orden pagada por Mercado Pago no tiene captura que subir. Sacar un
 //     NOT NULL no toca ni una fila y la version vieja sigue mandando el
 //     comprobante igual, asi que nada cambia para la venta en curso.
+//   - Renombra CuentaMercadoPago.campania a titular, si la version
+//     anterior de este script ya la habia creado. Esa tabla no tiene
+//     datos de nadie: la escribe un club cuando conecta su cuenta.
 //   - Crea un indice unico sobre mpPagoId. "Order" tiene cientos de
 //     filas, no millones: el indice se construye en un parpadeo.
 //
@@ -46,6 +49,30 @@ if (!cadena) {
 }
 
 const SENTENCIAS = [
+  /*
+   * La columna se llamo "campania" en la primera version de este script.
+   * Paso a llamarse "titular" cuando la misma tabla empezo a guardar
+   * tambien la cuenta de un club para la tienda, que no es una campaña.
+   * El bloque esta para las bases donde la version vieja ya corrio: si la
+   * tabla todavia no existe, no hace nada y la crea el CREATE de abajo con
+   * el nombre nuevo.
+   */
+  `DO $$ BEGIN
+    IF EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'CuentaMercadoPago'
+         AND column_name = 'campania'
+    ) THEN
+      ALTER TABLE "CuentaMercadoPago" RENAME COLUMN "campania" TO "titular";
+      ALTER INDEX IF EXISTS "CuentaMercadoPago_campania_key"
+        RENAME TO "CuentaMercadoPago_titular_key";
+      -- Lo que antes era un slug suelto ahora se escribe "campania:<slug>",
+      -- porque el mismo campo tiene que poder decir "club:<nombre>".
+      UPDATE "CuentaMercadoPago" SET "titular" = 'campania:' || "titular"
+       WHERE "titular" NOT LIKE '%:%' AND "titular" <> 'distrito';
+    END IF;
+  END $$`,
+
   // CREATE TYPE no tiene IF NOT EXISTS, de ahi el bloque.
   `DO $$ BEGIN
     CREATE TYPE "MedioPago" AS ENUM ('TRANSFERENCIA', 'MERCADO_PAGO');
@@ -63,7 +90,7 @@ const SENTENCIAS = [
 
   `CREATE TABLE IF NOT EXISTS "CuentaMercadoPago" (
     "id" SERIAL NOT NULL,
-    "campania" TEXT NOT NULL,
+    "titular" TEXT NOT NULL,
     "mpUserId" TEXT NOT NULL,
     "apodo" TEXT,
     "accessToken" TEXT NOT NULL,
@@ -77,8 +104,8 @@ const SENTENCIAS = [
     CONSTRAINT "CuentaMercadoPago_pkey" PRIMARY KEY ("id")
   )`,
 
-  `CREATE UNIQUE INDEX IF NOT EXISTS "CuentaMercadoPago_campania_key"
-    ON "CuentaMercadoPago"("campania")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "CuentaMercadoPago_titular_key"
+    ON "CuentaMercadoPago"("titular")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Order_mpPagoId_key" ON "Order"("mpPagoId")`,
   `CREATE INDEX IF NOT EXISTS "Order_status_medioPago_expiresAt_idx"
     ON "Order"("status", "medioPago", "expiresAt")`,
@@ -142,6 +169,12 @@ async function main() {
     }
     if (!(await existe("CuentaMercadoPago"))) {
       throw new Error("la tabla CuentaMercadoPago no quedo creada");
+    }
+    if (!(await columna("CuentaMercadoPago", "titular"))) {
+      throw new Error("CuentaMercadoPago.titular no quedo creada");
+    }
+    if (await columna("CuentaMercadoPago", "campania")) {
+      throw new Error("CuentaMercadoPago.campania sigue ahi: el renombre no paso");
     }
 
     const despues = {

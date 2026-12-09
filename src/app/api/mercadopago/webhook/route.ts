@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { confirmarOrden } from "@/lib/confirmar-orden";
+import { comoTitular, titularDeCampania } from "@/lib/titular";
 import { ACCION, registrar } from "@/lib/auditoria";
 import { cuentaDeCobro, traerPago } from "@/lib/mercadopago";
 
@@ -93,14 +94,18 @@ export async function POST(request: Request) {
   }
 
   /*
-   * De que campaña es este pago. No lo dice el aviso, asi que se prueba
-   * con la cuenta de cada campaña conectada: la que reconoce el pago es
-   * la que cobro. Son una o dos cuentas, no cien.
+   * De quien es este pago. No lo dice el aviso, asi que se prueba con la
+   * cuenta de cada titular conectado: el que reconoce el pago es el que
+   * cobro. Son una o dos cuentas, no cien.
    */
-  const conectadas = await prisma.cuentaMercadoPago.findMany({ select: { campania: true } });
+  const conectadas = await prisma.cuentaMercadoPago.findMany({ select: { titular: true } });
 
-  for (const { campania } of conectadas) {
-    const cuenta = await cuentaDeCobro(campania);
+  for (const fila of conectadas) {
+    // Viene de la base: puede ser cualquier cosa si alguien la edito a mano.
+    const titular = comoTitular(fila.titular);
+    if (!titular) continue;
+
+    const cuenta = await cuentaDeCobro(titular);
     if (!cuenta) continue;
 
     const pago = await traerPago(cuenta.accessToken, pagoId);
@@ -126,11 +131,15 @@ export async function POST(request: Request) {
       console.warn(`[mercadopago] pago ${pagoId} apunta a la orden ${pago.ordenId}, que no existe`);
       return NextResponse.json({ ok: true, aviso: "orden inexistente" });
     }
-    if (orden.campania !== campania) {
+    /*
+     * Que la orden sea de quien cobro. Una rifa cobra con la cuenta de su
+     * campaña: si el pago entro por otra cuenta, no se acredita.
+     */
+    if (titular !== titularDeCampania(orden.campania)) {
       console.warn(
-        `[mercadopago] pago ${pagoId} de ${campania} apunta a una orden de ${orden.campania}`
+        `[mercadopago] pago ${pagoId} de ${titular} apunta a una orden de ${orden.campania}`
       );
-      return NextResponse.json({ ok: true, aviso: "la orden es de otra campaña" });
+      return NextResponse.json({ ok: true, aviso: "la orden es de otro titular" });
     }
     if (orden.mpPagoId === pagoId) {
       // Ya estaba acreditado: es el mismo aviso otra vez.

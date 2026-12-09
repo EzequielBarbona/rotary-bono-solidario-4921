@@ -4,6 +4,7 @@ import { raffleConfig } from "@/lib/config";
 import { ReservationConflictError, reserveTickets } from "@/lib/tickets";
 import { prisma } from "@/lib/prisma";
 import { cuentaDeCobro, crearPreferencia } from "@/lib/mercadopago";
+import { titularDeCampania } from "@/lib/titular";
 import { conRecargo } from "@/lib/recargo";
 import { estadoDeVenta } from "@/lib/cierre";
 import {
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
      * nada. Al reves, el comprador se quedaria con numeros tomados y una
      * pantalla que no lo lleva a ningun lado.
      */
-    cuenta = await cuentaDeCobro(campania.slug).catch((err) => {
+    cuenta = await cuentaDeCobro(titularDeCampania(campania.slug)).catch((err) => {
       console.error("[reserve] no se pudo leer la cuenta de MP", err);
       return null;
     });

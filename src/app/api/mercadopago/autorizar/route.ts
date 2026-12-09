@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sesionUsableDePedido, puede } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { campaniaDeSlug } from "@/lib/campanias";
+import { leerTitular } from "@/lib/titular";
 import {
   apodoDeCuenta,
   canjearCodigo,
@@ -49,7 +50,16 @@ export async function GET(request: Request) {
     );
   }
 
-  const campania = campaniaDeSlug(estado.campania);
+  /*
+   * Por ahora el unico titular que se conecta desde aca es una campaña.
+   * Cuando la tienda cobre, este bloque va a resolver tambien
+   * "club:<nombre>" y "distrito".
+   */
+  const leido = leerTitular(estado.titular);
+  if (leido?.tipo !== "campania") {
+    return volver("Ese pedido no corresponde a una rifa.", false);
+  }
+  const campania = campaniaDeSlug(leido.valor);
   if (!campania) return volver("Esa rifa no existe.", false);
 
   const sesion = await sesionUsableDePedido(request);
@@ -70,7 +80,7 @@ export async function GET(request: Request) {
     const token = await canjearCodigo(code);
     const apodo = await apodoDeCuenta(token.accessToken);
     await guardarCuenta({
-      campania: campania.slug,
+      titular: estado.titular,
       token,
       apodo,
       quien: sesion.actor.nombre,

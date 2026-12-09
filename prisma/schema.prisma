@@ -102,9 +102,9 @@ model Order {
   @@index([status, medioPago, expiresAt])
 }
 
-/// La cuenta de Mercado Pago donde cobra cada rifa.
+/// La cuenta de Mercado Pago donde cobra cada vendedor.
 ///
-/// Una por campaña: en una rifa de club va la cuenta del club y en una
+/// Una por titular: en una rifa de club va la cuenta del club y en una
 /// del distrito la del distrito, y las dos pueden estar vendiendo el
 /// mismo dia. La plata nunca pasa por una cuenta intermedia.
 ///
@@ -114,8 +114,12 @@ model Order {
 /// cuenta de un club.
 model CuentaMercadoPago {
   id               Int       @id @default(autoincrement())
-  /// El slug de la campaña, como en src/lib/campanias.ts.
-  campania         String    @unique
+  /// Quien cobra: "campania:<slug>", "club:<nombre>" o "distrito".
+  /// Ver src/lib/titular.ts. Es una cadena con tipo y no el slug de la
+  /// campaña a secas porque la tienda la vende un club, que no es una
+  /// campaña, y armar una segunda tabla de cuentas para eso significaria
+  /// que el mismo club se conecta dos veces.
+  titular          String    @unique
   /// El id del usuario de MP que autorizo. Sirve para chequear que el
   /// pago que avisa el webhook cayo en la cuenta que esperabamos.
   mpUserId         String
