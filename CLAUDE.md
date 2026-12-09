@@ -229,6 +229,14 @@ Para dar de alta los números de una campaña nueva:
   envío sin que salga ningún pedido. El síntoma es desconcertante: el click
   no hace nada y el servidor no registra nada. Conviene escribir y
   verificar con `inputValue()` que el texto quedó.
+- **`revalidatePath` no vacía `memoria-corta`.** Son dos cachés
+  distintos: uno es de Next y el otro es un `Map` del proceso. Una página
+  que se revalida al publicar no puede llevar memoria corta encima, porque
+  vuelve a leer el `Map` viejo; y en Vercel la función que publica casi
+  nunca es la misma instancia que la que dibuja, así que limpiarlo desde
+  la API tampoco alcanza. La edición recién publicada daba 404 hasta dos
+  minutos. La memoria corta es para pantallas dinámicas (la portada), no
+  para las que tienen `revalidate`.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.

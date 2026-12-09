@@ -232,12 +232,20 @@ async function leer(conBorradores: boolean): Promise<Edicion[]> {
   return filas.map((e, i) => ({ ...armar(e, filas[i + 1]), padron }));
 }
 
-/** Las publicadas, con las de muestra como respaldo si no hay ninguna. */
+/**
+ * Las publicadas, con las de muestra como respaldo si no hay ninguna.
+ *
+ * No pasa por la memoria corta y no es un olvido. Las dos paginas que la
+ * usan son ISR (`revalidate = 600`), asi que la base se consulta una vez
+ * cada diez minutos y no una vez por visita: el cache de Next ya hace el
+ * trabajo. Agregarle memoria del proceso encima solo rompia la
+ * publicacion, porque `revalidatePath` rearma la pagina pero no puede
+ * vaciar un Map que vive en otra instancia, y la edicion recien publicada
+ * seguia dando 404 un rato largo. Si una pantalla nueva necesita esto sin
+ * cache de Next, que se cuide ella, como hace `ultimaEdicion`.
+ */
 export async function edicionesPublicadas(): Promise<Edicion[]> {
-  const deLaBase = await conLimite(
-    conMemoriaCorta("informativo:publicadas", () => leer(false), 120),
-    [] as Edicion[]
-  );
+  const deLaBase = await conLimite(leer(false), [] as Edicion[]);
   return deLaBase.length > 0 ? deLaBase : EDICIONES_DE_MUESTRA;
 }
 
@@ -254,9 +262,16 @@ export async function edicionPorSlug(
   return publicadas.find((e) => e.slug === slug) ?? null;
 }
 
-/** La ultima publicada: es la que abre el indice y la que linkea la portada. */
+/**
+ * La ultima publicada: es la que abre el indice y la que linkea la portada.
+ *
+ * Esta si lleva memoria corta, porque la portada es dinamica y la consulta
+ * en cada visita. Lo unico que cuesta es que el link de la portada tarde
+ * hasta un minuto en apuntar a la edicion nueva; las paginas del
+ * Informativo la muestran al instante.
+ */
 export async function ultimaEdicion(): Promise<Edicion | null> {
-  const todas = await edicionesPublicadas();
+  const todas = await conMemoriaCorta("informativo:ultima", edicionesPublicadas, 60);
   return todas[0] ?? null;
 }
 

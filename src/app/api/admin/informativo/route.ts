@@ -31,7 +31,9 @@ const malo = (motivo: string, estado = 400) =>
 function refrescar(slug: string) {
   revalidatePath("/informativo");
   revalidatePath(`/informativo/${slug}`);
-  revalidatePath("/");
+  // La portada no se revalida porque es dinamica: el link a la ultima
+  // edicion lo cuida la memoria corta de `ultimaEdicion`, y se acomoda
+  // solo en menos de un minuto.
 }
 
 export async function POST(request: Request) {
