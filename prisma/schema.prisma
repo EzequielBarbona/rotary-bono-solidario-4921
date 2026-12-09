@@ -661,47 +661,47 @@ enum TipoEvento {
 /// Por eso el calendario se carga primero aunque la pantalla publica venga
 /// despues.
 model EventoDistrito {
-  id           Int       @id @default(autoincrement())
+  id             Int        @id @default(autoincrement())
   /// Para la URL del evento: "conferencia-2027".
-  slug         String    @unique
-  titulo       String
+  slug           String     @unique
+  titulo         String
   /// Markdown liviano, igual que las notas del Informativo.
-  descripcion  String?
+  descripcion    String?
   /// Con huso argentino, como todas las fechas del sitio.
-  inicioAt     DateTime
+  inicioAt       DateTime
   /// Vacio en un evento de un solo dia que no tiene hora de cierre.
-  finAt        DateTime?
+  finAt          DateTime?
   /// Un evento de todo el dia no muestra hora. No alcanza con mirar
   /// inicioAt: las 00:00 tambien son una hora valida.
-  todoElDia    Boolean   @default(false)
+  todoElDia      Boolean    @default(false)
   /// Para quien es. Vacio quiere decir que es de todos: un evento abierto
   /// no tiene por que llevar las tres marcas tildadas para decir lo mismo.
-  ramas        Rama[]
-  tipo         TipoEvento @default(EVENTO)
-  modalidad    Modalidad  @default(PRESENCIAL)
+  ramas          Rama[]
+  tipo           TipoEvento @default(EVENTO)
+  modalidad      Modalidad  @default(PRESENCIAL)
   /// Por donde se entra, cuando es virtual o mixta. Tambien sirve para la
   /// inscripcion de uno presencial.
-  enlace       String?
-  lugar        String?
-  direccion    String?
-  localidad    String?
-  provincia    String?
+  enlace         String?
+  lugar          String?
+  direccion      String?
+  localidad      String?
+  provincia      String?
   /// Si en este evento se puede retirar lo que se compro en la tienda. Es
   /// una propiedad del evento y no del producto: hay eventos a los que el
   /// distrito no quiere que se lleven cajas.
-  habilitaRetiro Boolean @default(false)
+  habilitaRetiro Boolean    @default(false)
   /// Hasta cuando se acepta comprar para retirar aca. Se corta antes del
   /// evento para que el club llegue a preparar los pedidos.
   retiroHastaAt  DateTime?
-  publicado    Boolean   @default(false)
-  creadoPor    String
-  creadoAt     DateTime  @default(now())
-  editadoPor   String?
-  editadoAt    DateTime?
+  publicado      Boolean    @default(false)
+  creadoPor      String
+  creadoAt       DateTime   @default(now())
+  editadoPor     String?
+  editadoAt      DateTime?
 
-  cronograma   EventoCronograma[]
-  retiros      ProductoEvento[]
-  pedidos      PedidoTienda[]
+  cronograma EventoCronograma[]
+  retiros    ProductoEvento[]
+  pedidos    PedidoTienda[]
 
   @@index([publicado, inicioAt])
   @@index([habilitaRetiro, inicioAt])
@@ -716,19 +716,19 @@ model EventoDistrito {
 /// semanas antes. Con un cuadro de texto, cada agregado es volver a
 /// escribir todo y pisarse con el de al lado.
 model EventoCronograma {
-  id        Int            @id @default(autoincrement())
-  eventoId  Int
-  evento    EventoDistrito @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  id       Int            @id @default(autoincrement())
+  eventoId Int
+  evento   EventoDistrito @relation(fields: [eventoId], references: [id], onDelete: Cascade)
   /// El instante en que empieza, con dia y todo: una conferencia de dos
   /// dias tiene renglones de los dos, y "09:00" solo no dice cual.
-  desdeAt   DateTime
+  desdeAt  DateTime
   /// Cuando termina, si se sabe. Muchos renglones no tienen hora de fin.
-  hastaAt   DateTime?
-  titulo    String
-  detalle   String?
+  hastaAt  DateTime?
+  titulo   String
+  detalle  String?
   /// Para desempatar dos renglones a la misma hora (dos talleres en
   /// paralelo), que es justo donde ordenar por hora no alcanza.
-  orden     Int            @default(0)
+  orden    Int            @default(0)
 
   @@index([eventoId, desdeAt, orden])
 }
@@ -768,36 +768,37 @@ enum EstadoPedido {
 /// ("club:<nombre>", "distrito"), asi un club conecta Mercado Pago una sola
 /// vez y le sirve para la rifa y para la tienda.
 model TiendaVendedor {
-  id              Int      @id @default(autoincrement())
-  titular         String   @unique
+  id               Int       @id @default(autoincrement())
+  titular          String    @unique
   /// Como se muestra: "Rotary Club de Neuquen".
-  nombre          String
+  nombre           String
   /// Razon social, CUIT y domicilio: la Ley de Defensa del Consumidor exige
   /// que el comprador sepa a quien le esta comprando antes de pagar. La
   /// factura la hace cada club por fuera de la pagina, pero el dato tiene
   /// que estar a la vista igual.
-  razonSocial     String?
-  cuit            String?
-  domicilio       String?
+  razonSocial      String?
+  cuit             String?
+  domicilio        String?
   /// Desde donde sale lo que vende. Es el punto de partida del calculo de
   /// envio; cada producto puede pisarlo si esta guardado en otro lado.
-  localidad       String
-  provincia       String
-  codigoPostal    String
+  localidad        String
+  provincia        String
+  codigoPostal     String
   /// Por donde reclama el comprador. Tambien es obligatorio publicarlo.
-  contactoEmail   String
+  contactoEmail    String
   contactoTelefono String
   /// Lo que el club quiera agregar sobre cambios y devoluciones, arriba de
   /// lo que ya dice la ley.
-  politicaCambios String?
-  activo          Boolean  @default(true)
-  creadoPor       String
-  creadoAt        DateTime @default(now())
-  editadoPor      String?
-  editadoAt       DateTime?
+  politicaCambios  String?
+  activo           Boolean   @default(true)
+  creadoPor        String
+  creadoAt         DateTime  @default(now())
+  editadoPor       String?
+  editadoAt        DateTime?
 
-  productos       Producto[]
-  pedidos         PedidoTienda[]
+  productos Producto[]
+  pedidos   PedidoTienda[]
+  subastas  Subasta[]
 }
 
 model Producto {
@@ -816,24 +817,24 @@ model Producto {
 
   /// Si hay algo fisico que mover. En falso, no pide domicilio ni calcula
   /// envio (una inscripcion, una donacion con contraprestacion).
-  esFisico    Boolean        @default(true)
+  esFisico Boolean @default(true)
 
   // --- lo que hace falta para cotizar un envio ---
   /// Peso y medidas de la unidad empaquetada. Correo Argentino y Andreani
   /// cobran por el mayor entre el peso real y el volumetrico, asi que los
   /// dos datos hacen falta: sin medidas, una caja grande y liviana sale
   /// mas barata en la pantalla que en la ventanilla.
-  pesoGramos  Int?
-  largoCm     Int?
-  anchoCm     Int?
-  altoCm      Int?
+  pesoGramos         Int?
+  largoCm            Int?
+  anchoCm            Int?
+  altoCm             Int?
   /// Donde esta guardado, si no es el domicilio del vendedor.
   localidadOrigen    String?
   provinciaOrigen    String?
   codigoPostalOrigen String?
 
   // --- como se entrega ---
-  aceptaEnvio          Boolean @default(true)
+  aceptaEnvio           Boolean @default(true)
   aceptaRetiroEnEventos Boolean @default(false)
   aceptaRetiroAcordado  Boolean @default(false)
   /// Donde y cuando se retira, cuando el retiro es acordado.
@@ -845,15 +846,15 @@ model Producto {
   /// A partir de cuanto el envio es gratis. Vacio: nunca.
   envioGratisDesdeArs   Int?
 
-  creadoPor   String
-  creadoAt    DateTime  @default(now())
-  editadoPor  String?
-  editadoAt   DateTime?
+  creadoPor  String
+  creadoAt   DateTime  @default(now())
+  editadoPor String?
+  editadoAt  DateTime?
 
-  fotos       ProductoFoto[]
-  variantes   ProductoVariante[]
-  eventos     ProductoEvento[]
-  items       PedidoItem[]
+  fotos     ProductoFoto[]
+  variantes ProductoVariante[]
+  eventos   ProductoEvento[]
+  items     PedidoItem[]
 
   @@index([estado, titular])
   @@index([titular])
@@ -880,26 +881,26 @@ model ProductoFoto {
 /// carrito y el stock tienen siempre una sola forma, en vez de un camino
 /// para los productos con variantes y otro para los que no.
 model ProductoVariante {
-  id          Int      @id @default(autoincrement())
-  productoId  Int
-  producto    Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  id         Int      @id @default(autoincrement())
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
   /// "Talle M", "Azul", o "Unico" cuando no hay nada que elegir.
-  nombre      String
+  nombre     String
   /// El codigo que usa el club para encontrarlo, si usa alguno.
-  codigo      String?
-  stock       Int      @default(0)
+  codigo     String?
+  stock      Int      @default(0)
   /// Reservado por pedidos que todavia no se pagaron. El disponible es
   /// stock - reservado: asi una reserva que vence no necesita devolver
   /// nada, solo bajar este numero.
-  reservado   Int      @default(0)
+  reservado  Int      @default(0)
   /// Pisa el precio del producto. Vacio: vale el del producto.
-  precioArs   Int?
+  precioArs  Int?
   /// Pisa el peso del producto, cuando una variante pesa distinto.
-  pesoGramos  Int?
-  orden       Int      @default(0)
-  activa      Boolean  @default(true)
+  pesoGramos Int?
+  orden      Int      @default(0)
+  activa     Boolean  @default(true)
 
-  items       PedidoItem[]
+  items PedidoItem[]
 
   @@unique([productoId, nombre])
   @@index([productoId, orden])
@@ -929,23 +930,23 @@ model PedidoTienda {
   compradorTelefono  String
   compradorDocumento String
 
-  modoEntrega ModoEntrega
+  modoEntrega       ModoEntrega
   /// El evento donde lo retira, cuando el modo es RETIRO_EVENTO.
-  eventoId    Int?
-  evento      EventoDistrito? @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  eventoId          Int?
+  evento            EventoDistrito? @relation(fields: [eventoId], references: [id], onDelete: Restrict)
   /// El domicilio, cuando el modo es ENVIO_DOMICILIO. Suelto y no en otra
   /// tabla porque es una direccion congelada: si el comprador se muda, el
   /// pedido se envio al domicilio que estaba cuando compro.
-  envioCalle      String?
-  envioNumero     String?
-  envioPisoDepto  String?
-  envioLocalidad  String?
-  envioProvincia  String?
+  envioCalle        String?
+  envioNumero       String?
+  envioPisoDepto    String?
+  envioLocalidad    String?
+  envioProvincia    String?
   envioCodigoPostal String?
-  envioNotas      String?
+  envioNotas        String?
   /// Como se cotizo el envio: "fijo", "andreani", "correo-argentino". Sirve
   /// para entender un costo viejo cuando la tarifa ya cambio.
-  envioMetodo     String?
+  envioMetodo       String?
 
   subtotalArs Int
   envioArs    Int @default(0)
@@ -976,16 +977,16 @@ model PedidoTienda {
   /// que queda despues.
   aceptoTerminosAt DateTime?
 
-  seguimiento  String?
+  seguimiento   String?
   transportista String?
   notasInternas String?
 
-  creadoAt   DateTime  @default(now())
-  pagadoAt   DateTime?
-  enviadoAt  DateTime?
+  creadoAt    DateTime  @default(now())
+  pagadoAt    DateTime?
+  enviadoAt   DateTime?
   entregadoAt DateTime?
 
-  items    PedidoItem[]
+  items            PedidoItem[]
   arrepentimientos Arrepentimiento[]
 
   @@index([titular, estado, creadoAt])
@@ -1000,20 +1001,20 @@ model PedidoTienda {
 /// producto y el pedido de la semana pasada tiene que seguir diciendo lo que
 /// el comprador vio cuando pago.
 model PedidoItem {
-  id        Int          @id @default(autoincrement())
-  pedidoId  Int
-  pedido    PedidoTienda @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  id         Int              @id @default(autoincrement())
+  pedidoId   Int
+  pedido     PedidoTienda     @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   /// Restrict y no Cascade: un producto que se vendio no se borra.
   productoId Int
-  producto   Producto     @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  producto   Producto         @relation(fields: [productoId], references: [id], onDelete: Restrict)
   varianteId Int
   variante   ProductoVariante @relation(fields: [varianteId], references: [id], onDelete: Restrict)
 
-  nombreProducto String
-  nombreVariante String
+  nombreProducto    String
+  nombreVariante    String
   precioUnitarioArs Int
-  cantidad       Int
-  pesoGramos     Int?
+  cantidad          Int
+  pesoGramos        Int?
 
   @@index([pedidoId])
   @@index([productoId])
@@ -1025,17 +1026,170 @@ model PedidoItem {
 /// Queda anotado aca y no solo en un correo porque el que tiene que
 /// contestar es el club, y si no esta en el panel no se entera.
 model Arrepentimiento {
-  id       Int          @id @default(autoincrement())
-  pedidoId Int
-  pedido   PedidoTienda @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  id             Int          @id @default(autoincrement())
+  pedidoId       Int
+  pedido         PedidoTienda @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   /// Quien lo pidio: el correo con el que compro.
   pedidoPorEmail String
-  motivo   String?
-  creadoAt DateTime     @default(now())
-  atendidoPor String?
-  atendidoAt  DateTime?
-  resolucion  String?
+  motivo         String?
+  creadoAt       DateTime     @default(now())
+  atendidoPor    String?
+  atendidoAt     DateTime?
+  resolucion     String?
 
   @@index([pedidoId])
   @@index([atendidoAt])
+}
+
+/// Las cinco modalidades de subasta que puede elegir un club.
+///
+/// No son cinco nombres distintos para lo mismo: cambian que ve el que
+/// oferta, cuando se puede ofertar y como se decide quien gano. Las dos
+/// primeras son las que se usan en una subasta benefica; las otras tres
+/// estan porque alguna vez alguien va a querer justo esa.
+enum ModalidadSubasta {
+  /// Inglesa, la de toda la vida y la de los eventos a beneficio: se ve
+  /// cuanto va la mejor oferta y hay que superarla.
+  ABIERTA
+  /// Sobre cerrado: cada uno propone una vez y nadie ve nada hasta el
+  /// cierre. Gana la mas alta y paga lo que ofrecio.
+  CERRADA
+  /// Vickrey: gana la oferta mas alta pero paga lo que ofrecio la
+  /// segunda. Suena raro y tiene sentido: al que oferta le conviene poner
+  /// lo que de verdad esta dispuesto a pagar, no tantear.
+  SEGUNDO_PRECIO
+  /// Holandesa: el precio arranca arriba y baja solo cada tanto. El
+  /// primero que lo toma se lo lleva, asi que no hay puja.
+  HOLANDESA
+  /// Varias unidades iguales: ganan las N ofertas mas altas y cada uno
+  /// paga lo suyo. Para diez lugares en una cena, no para un cuadro.
+  MULTIPLE
+}
+
+enum EstadoSubasta {
+  BORRADOR
+  PUBLICADA
+  CERRADA
+  ADJUDICADA
+  CANCELADA
+}
+
+/// Una subasta a beneficio.
+///
+/// Es una tabla aparte de `Producto` y no un producto con un interruptor:
+/// no tiene stock, ni variantes, ni carrito, ni precio hasta que termina.
+/// Meterla adentro hubiera dejado la mitad de las columnas de `Producto`
+/// sin sentido y, peor, el codigo del carrito lleno de "si es subasta".
+///
+/// **El sitio no cobra la subasta.** Junta las ofertas, dice quien gano y
+/// le da al club el contacto del ganador; el club arregla el pago y la
+/// entrega por fuera. Es lo que se decidio: una subasta benefica termina
+/// en una charla, no en un checkout.
+model Subasta {
+  id       Int            @id @default(autoincrement())
+  /// Para la URL: /subastas/<slug>. No se recalcula al editar.
+  slug     String         @unique
+  titular  String
+  vendedor TiendaVendedor @relation(fields: [titular], references: [titular], onDelete: Restrict)
+
+  titulo      String
+  descripcion String?
+  /// A donde va lo que se recaude. Se muestra: es la razon por la que
+  /// alguien oferta de mas.
+  destino     String?
+
+  modalidad ModalidadSubasta @default(ABIERTA)
+  estado    EstadoSubasta    @default(BORRADOR)
+
+  /// Desde cuanto se puede ofertar. En la holandesa es el precio con el
+  /// que arranca, que despues baja.
+  baseArs       Int
+  /// El minimo real, y va oculto: si al cerrar nadie llego, no se
+  /// adjudica. Sirve para no regalar algo donado.
+  reservaArs    Int?
+  /// Quien pone esto se lo lleva ahi mismo y la subasta cierra.
+  compraYaArs   Int?
+  /// Cuanto hay que superar la mejor oferta. Sin esto, una subasta se
+  /// gana por un peso y se arma una guerra de centavos.
+  incrementoArs Int  @default(0)
+
+  // --- solo holandesa ---
+  /// Hasta donde baja el precio. Abajo de esto no sigue.
+  pisoArs     Int?
+  /// Cada cuantos minutos baja, y cuanto.
+  bajaCadaMin Int?
+  bajaArs     Int?
+
+  /// Cuantas unidades iguales hay (modalidad MULTIPLE).
+  unidades Int @default(1)
+
+  abreAt   DateTime
+  cierraAt DateTime
+
+  /// Como se entrega lo que se gano. Texto libre: lo arregla el club.
+  comoSeEntrega String?
+
+  creadoPor     String
+  creadoAt      DateTime  @default(now())
+  editadoPor    String?
+  editadoAt     DateTime?
+  /// Cuando se cerro de verdad y quien la adjudico.
+  cerradaAt     DateTime?
+  adjudicadaPor String?
+
+  fotos   SubastaFoto[]
+  ofertas OfertaSubasta[]
+
+  @@index([estado, cierraAt])
+  @@index([titular])
+}
+
+model SubastaFoto {
+  id        Int      @id @default(autoincrement())
+  subastaId Int
+  subasta   Subasta  @relation(fields: [subastaId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  orden     Int      @default(0)
+  subidaPor String
+  subidaAt  DateTime @default(now())
+
+  @@index([subastaId, orden])
+}
+
+/// Lo que ofrecio una persona.
+///
+/// Los datos de quien oferta son datos personales y no salen nunca a la
+/// pantalla publica: lo unico que se muestra es el monto. El club los ve
+/// en el panel, que es el que tiene que llamarlo.
+model OfertaSubasta {
+  id        Int     @id @default(autoincrement())
+  subastaId Int
+  subasta   Subasta @relation(fields: [subastaId], references: [id], onDelete: Cascade)
+
+  montoArs  Int
+  nombre    String
+  email     String
+  telefono  String
+  /// DNI. No evita una oferta falsa, pero deja con que reclamar.
+  documento String
+  mensaje   String?
+
+  /// Una oferta no se borra: se anula, con el motivo. Si alguien ofertara
+  /// cien millones en broma y se borrara la fila, la subasta quedaria
+  /// contando una historia que no paso.
+  anulada       Boolean @default(false)
+  anuladaPor    String?
+  motivoAnulada String?
+
+  ganadora  Boolean @default(false)
+  /// Lo que le toca pagar. No siempre es lo que ofrecio: en la de segundo
+  /// precio es lo que ofrecio el que salio segundo.
+  aPagarArs Int?
+
+  creadaAt DateTime @default(now())
+  ip       String?
+
+  @@index([subastaId, montoArs])
+  @@index([subastaId, creadaAt])
 }

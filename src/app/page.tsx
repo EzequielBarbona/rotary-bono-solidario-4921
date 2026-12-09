@@ -13,7 +13,8 @@ import {
 } from "@/lib/informativo";
 import { ultimaEdicion } from "@/lib/informativo-datos";
 import { eventosPublicados, yaPaso } from "@/lib/calendario";
-import { formatArtDiaLargo, paraInputHora } from "@/lib/dates";
+import { estaAbierta, modalidad, reglasDe, subastasPublicas } from "@/lib/subastas";
+import { formatArtDayTime, formatArtDiaLargo, paraInputHora } from "@/lib/dates";
 
 /*
  * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
@@ -28,8 +29,9 @@ import { formatArtDiaLargo, paraInputHora } from "@/lib/dates";
  *   1. que es el comite y para que esta,
  *   2. el ultimo Informativo, que es lo que cambia todos los meses,
  *   3. las campañas abiertas, que es lo que se puede hacer hoy,
- *   4. lo que viene en el calendario, que es donde hay que estar,
- *   5. los fondos, para el que llego sin saber que es la Fundacion.
+ *   4. las subastas abiertas, que son lo mismo pero con fecha propia,
+ *   5. lo que viene en el calendario, que es donde hay que estar,
+ *   6. los fondos, para el que llego sin saber que es la Fundacion.
  *
  * Las campañas que cerraron no desaparecen: viven en /bonos.
  */
@@ -83,6 +85,12 @@ export default async function Portada() {
   const anioActual = ahora.getUTCFullYear();
   const proximos = (await eventosPublicados())
     .filter((e) => !yaPaso(e, ahora))
+    .slice(0, 3);
+
+  // Las que cierran primero: una subasta que cierra el viernes le gana en
+  // urgencia a una que cierra el mes que viene.
+  const subastas = (await subastasPublicas())
+    .filter((s) => estaAbierta(reglasDe(s), ahora))
     .slice(0, 3);
 
   return (
@@ -213,6 +221,42 @@ export default async function Portada() {
             <p className="text-sm">
               <Link href="/bonos" className="font-semibold text-rotary-azure hover:underline">
                 Ver las campañas anteriores ›
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {subastas.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <Titulo chico="A beneficio" grande="Subastas abiertas" />
+            <p className="text-foreground/75 text-pretty max-w-3xl">
+              Los clubes del distrito ponen cosas en subasta para juntar fondos. Se
+              oferta desde el sitio y el club se contacta con el ganador: acá no se
+              paga nada.
+            </p>
+            <ul className="flex flex-col gap-3">
+              {subastas.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    href={`/subastas/${s.slug}`}
+                    className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
+                  >
+                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
+                      Cierra el {formatArtDayTime(s.cierraAt)}
+                    </span>
+                    <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
+                      {s.titulo}
+                    </span>
+                    <span className="text-sm text-foreground/70">
+                      {modalidad(s.modalidad).nombre}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">
+              <Link href="/subastas" className="font-semibold text-rotary-azure hover:underline">
+                Ver todas las subastas ›
               </Link>
             </p>
           </section>

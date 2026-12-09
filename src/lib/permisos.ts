@@ -216,6 +216,24 @@ export const PERMISOS = {
     detalle: "Dejar un producto a la venta, o sacarlo de la tienda.",
     alcance: "club",
   },
+  /*
+   * Una sola llave para toda la subasta: cargarla, publicarla, ver los
+   * datos de quien oferto y adjudicar. Partirla en cuatro suena mas
+   * prolijo y en la practica la subasta la lleva una persona de punta a
+   * punta; lo que se gana con la division es que a alguien le falte el
+   * permiso de adjudicar el dia que cierra.
+   *
+   * Incluye ver nombre, telefono, correo y DNI de los que ofertaron, que
+   * es dato personal: por eso esta marcado como delicado aunque este
+   * acotado al club.
+   */
+  "tienda.subastas": {
+    etiqueta: "Llevar las subastas",
+    detalle:
+      "Cargar y publicar subastas del club, ver quién ofertó y con qué datos, anular una oferta y adjudicar.",
+    alcance: "club",
+    delicado: true,
+  },
   "tienda.pedidos": {
     etiqueta: "Atender los pedidos",
     detalle:
@@ -299,6 +317,7 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
       "tienda.vendedores",
       "tienda.productos",
       "tienda.publicar",
+      "tienda.subastas",
       "tienda.pedidos",
     ],
   },
@@ -394,7 +413,13 @@ export const PLANTILLAS: {
     detalle:
       "Carga y publica los productos de su club y atiende sus pedidos. No ve los de los demás clubes ni cambia los datos del vendedor.",
     pideAlcance: "club",
-    permisos: ["tienda.ver", "tienda.productos", "tienda.publicar", "tienda.pedidos"],
+    permisos: [
+      "tienda.ver",
+      "tienda.productos",
+      "tienda.publicar",
+      "tienda.subastas",
+      "tienda.pedidos",
+    ],
   },
   {
     id: "tienda-del-distrito",
@@ -402,7 +427,14 @@ export const PLANTILLAS: {
     detalle:
       "Da de alta a los clubes que venden y ve la tienda entera. Para quien la coordina desde el distrito.",
     pideAlcance: null,
-    permisos: ["tienda.ver", "tienda.vendedores", "tienda.productos", "tienda.publicar", "tienda.pedidos"],
+    permisos: [
+      "tienda.ver",
+      "tienda.vendedores",
+      "tienda.productos",
+      "tienda.publicar",
+      "tienda.subastas",
+      "tienda.pedidos",
+    ],
   },
   {
     id: "informativo",

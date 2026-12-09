@@ -108,6 +108,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/cuit.ts` | El dígito verificador del CUIT, **sin tocar la base**: lo usa el formulario. |
 | `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
 | `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
+| `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
+| `lib/subastas-tipos.ts` | **Las reglas de las 5 modalidades**, en funciones puras y **sin Prisma**: cuánto hay que ofertar, quién gana y cuánto paga. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -117,7 +119,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
-campañas, `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
+campañas, `/subastas` las subastas a beneficio,
+`/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
 `/orden/[id]` el comprobante, `/admin/*` el panel, `/flyer/*` los
 volantes.
 
@@ -398,6 +401,67 @@ Las cuatro reglas que tiene adentro, con su por que:
 ```bash
 node ./scripts/respaldo.mjs           # siempre primero
 node ./scripts/migrar-tienda.mjs      # solo crea tablas nuevas
+```
+
+## Las subastas
+
+Un club pone algo a subasta a beneficio, la gente oferta desde el sitio y
+el club se queda con los datos del ganador. **Acá no se paga nada**: el
+pago y la entrega los arregla el club con el ganador, igual que la
+factura. Por eso una subasta no es un producto con un flag, es su propia
+tabla: no tiene stock, no tiene variantes, no va al carrito y **no tiene
+precio hasta que cierra**.
+
+Hay **cinco modalidades**, en `MODALIDADES` (`lib/subastas-tipos.ts`):
+puja abierta, a sobre cerrado, a sobre cerrado con segundo precio
+(Vickrey), precio que baja (holandesa) y varias unidades. Cada una trae
+escrito en una línea cómo funciona y para qué sirve, y eso es lo que lee
+el club en el panel y lo que lee el que oferta: una modalidad que hay que
+explicar aparte es una modalidad que nadie elige. Las tres cosas que se
+cruzan con cualquiera de ellas son el **precio de reserva** (no se
+muestra: si la mejor oferta no llega, queda desierta), el **"lo compro
+ya"** y el **incremento mínimo**.
+
+Las decisiones que no son obvias:
+
+- **Los datos de quien oferta no salen nunca a la pantalla pública.** Se
+  muestran los montos y la hora, nada más, y solo en las modalidades
+  donde la regla es que las ofertas se vean. Eso no está sostenido por
+  acordarse de no mostrarlos: la función que usa la pantalla pública
+  (`ofertasSinDatos()`) **no sabe leerlos**, así que un `select` de más
+  no alcanza para filtrarlos.
+- **Las reglas viven en un archivo sin Prisma.** El formulario público es
+  un componente de cliente y no puede importar nada que toque la base
+  (la trampa de siempre), y además son las cuentas que no pueden estar
+  mal: así se prueban sin levantar Postgres. La pantalla y la ruta corren
+  **la misma función** (`porQueNoEntra()`): la pantalla para avisar antes
+  de mandar, la ruta porque el formulario se puede saltear y porque entre
+  que se dibujó la página y el click alguien pudo ofertar más.
+- **Una subasta se cierra sola al leerla** (`cerrarVencidas()`), igual
+  que las reservas de Mercado Pago y por el mismo motivo: no hay cron en
+  Vercel. **Pero no se adjudica sola.** Decidir quién ganó lo hace una
+  persona desde el panel, porque una subasta que adjudica sola le avisa a
+  alguien antes de que el club haya podido mirar si hubo una oferta en
+  broma.
+- **Una oferta no se borra: se anula, con motivo.** Queda guardada, igual
+  que una venta.
+- **Con ofertas entradas no se cambian las reglas.** Se corrigen el
+  texto y las fotos; la modalidad, los montos y las fechas no, porque la
+  gente ya ofertó sabiendo otra cosa.
+- **Sin hora de cierre, cierra a las 23:59 de ese día.** Con 00:00, "la
+  subasta cierra el 16" terminaría cuando termina el 15.
+- **El reloj del servidor y el del navegador no son el mismo.** En la
+  holandesa el precio baja con el tiempo, así que la pantalla se dibuja
+  con la hora en que la subasta abrió —que es igual en los dos lados— y
+  recién al montar el navegador la corrige. Calcularla al dibujar hace
+  que React descarte la página entera.
+- **Se pide DNI** además de nombre, teléfono y correo. No evita una
+  oferta falsa, pero deja con qué reclamar. Y dos envíos del mismo DNI en
+  30 segundos cuentan como uno: es el mismo dedo apretando dos veces.
+
+```bash
+node ./scripts/respaldo.mjs           # siempre primero
+node ./scripts/migrar-subastas.mjs    # solo crea tablas nuevas
 ```
 
 ## El panel: cuentas y permisos

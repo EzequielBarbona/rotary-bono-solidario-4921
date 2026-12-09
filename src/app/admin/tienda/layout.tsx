@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
+import { alcancesDe, puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
 
 /**
- * Las dos pantallas de la tienda, una al lado de la otra.
+ * Las pantallas de la tienda, una al lado de la otra.
  *
  * Los productos son el trabajo de todos los días y las fichas de los
  * clubes se tocan una vez por club, así que los productos son la pantalla
@@ -17,6 +17,16 @@ export default async function TiendaLayout({ children }: LayoutProps<"/admin/tie
 
   const links = [
     { href: "/admin/tienda", texto: "Productos" },
+    {
+      href: "/admin/tienda/subastas",
+      texto: "Subastas",
+      // El permiso esta acotado al club, asi que alcanza con tenerlo
+      // sobre uno: la pantalla despues muestra solo los suyos.
+      visible: (() => {
+        const alcance = alcancesDe(sesion, "tienda.subastas");
+        return alcance.todo || alcance.valores.length > 0;
+      })(),
+    },
     {
       href: "/admin/tienda/vendedores",
       texto: "Quiénes venden",
