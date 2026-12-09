@@ -6,6 +6,7 @@ import { sesionConPermisoSinAcotar } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { cuitValido, soloDigitos } from "@/lib/cuit";
 import { titularDeTienda } from "@/lib/tienda";
+import { ENVIO_FIJO, setNumero } from "@/lib/settings";
 
 const malo = (error: string, estado = 400) =>
   NextResponse.json({ error }, { status: estado });
@@ -146,6 +147,35 @@ export async function POST(request: Request) {
       accion: activo ? ACCION.vendedorActivado : ACCION.vendedorDesactivado,
       objeto: "vendedor",
       objetoId: titular.data,
+      ip: ipDePedido(request),
+    });
+    refrescar();
+    return NextResponse.json({ ok: true });
+  }
+
+  // --------------------------------------------- la tarifa de envio
+  if (op === "envio") {
+    const ars = z
+      .number()
+      .int()
+      .min(0)
+      .max(100_000_000)
+      .nullable()
+      .safeParse(cuerpo?.ars ?? null);
+    if (!ars.success) return malo("Ese monto no se entiende.");
+
+    /*
+     * Se guarda -1 para decir "no hay tarifa", que no es lo mismo que
+     * cero: cero es envio gratis y es una decision; vacio es que nadie la
+     * configuro, y entonces la tienda ofrece solo retiro en vez de
+     * regalar envios que el club despues tiene que pagar.
+     */
+    await setNumero(ENVIO_FIJO, ars.data === null ? -1 : ars.data);
+    await registrar({
+      actor: sesion.actor,
+      accion: ACCION.envioTarifaEditada,
+      objeto: "tienda",
+      detalle: { ars: ars.data },
       ip: ipDePedido(request),
     });
     refrescar();

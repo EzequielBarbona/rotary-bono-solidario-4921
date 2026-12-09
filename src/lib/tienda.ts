@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
+import { ENVIO_FIJO, getNumero } from "@/lib/settings";
 import {
   TITULAR_DISTRITO,
   leerTitular,
@@ -260,4 +261,16 @@ export async function slugLibreDeProducto(base: string, exceptoId?: number): Pro
     if (!tomado || tomado.id === exceptoId) return candidato;
   }
   return `${base}-${Date.now()}`;
+}
+
+/**
+ * La tarifa de envio del distrito, o null si nadie la configuro.
+ *
+ * Se guarda en `Setting` y no en el codigo porque el correo aumenta mas
+ * seguido de lo que se despliega este repositorio, y el que sabe cuanto
+ * cobra no es quien programa.
+ */
+export async function tarifaBaseDeEnvio(): Promise<number | null> {
+  const n = await getNumero(ENVIO_FIJO, -1);
+  return n < 0 ? null : n;
 }

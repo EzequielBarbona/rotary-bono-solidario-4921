@@ -105,6 +105,7 @@ export const ACCION = {
   productoBorrado: "producto.borrar",
   productoFotoSubida: "producto.foto",
 
+  envioTarifaEditada: "tienda.envio",
   vendedorCreado: "vendedor.crear",
   vendedorEditado: "vendedor.editar",
   vendedorActivado: "vendedor.activar",

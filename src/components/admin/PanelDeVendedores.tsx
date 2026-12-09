@@ -80,14 +80,18 @@ export function PanelDeVendedores({
   vendedores,
   libres,
   puedeEditar,
+  tarifaEnvio,
 }: {
   vendedores: VendedorEnPanel[];
   /** Los clubes (y el distrito) que todavía no tienen ficha. */
   libres: { titular: string; nombre: string }[];
   puedeEditar: boolean;
+  /** Lo que cobra el envío cuando el producto no trae tarifa propia. */
+  tarifaEnvio: number | null;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
+  const [envio, setEnvio] = useState(tarifaEnvio === null ? "" : String(tarifaEnvio));
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
 
@@ -155,6 +159,21 @@ export function PanelDeVendedores({
         texto: v.activo
           ? "Sacado de la tienda. Los datos quedan cargados."
           : "Vuelve a vender.",
+        bien: true,
+      });
+      router.refresh();
+    }
+  }
+
+  async function guardarEnvio() {
+    const limpio = envio.replace(/[^\d]/g, "");
+    const datos = await pedir({ op: "envio", ars: limpio === "" ? null : Number(limpio) });
+    if (datos?.ok) {
+      setAviso({
+        texto:
+          limpio === ""
+            ? "Sin tarifa de envío: la tienda va a ofrecer solo retiro."
+            : "Tarifa de envío guardada.",
         bien: true,
       });
       router.refresh();
@@ -420,6 +439,38 @@ export function PanelDeVendedores({
             </button>
           </div>
         </form>
+      )}
+
+      {puedeEditar && !form && (
+        <section className="flex flex-col gap-3 rounded-2xl border border-rotary-ink/15 bg-white p-4">
+          <h2 className="text-lg font-bold text-rotary-ink">Cuánto sale el envío</h2>
+          <p className="text-sm text-rotary-ink/70 text-pretty">
+            Es lo que se cobra cuando el producto no trae su propia tarifa.
+            Vacío quiere decir que todavía no hay: mientras tanto, la tienda
+            ofrece solo retiro. Cero es otra cosa: es envío gratis, y lo paga
+            el club.
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className={etiqueta}>
+              Tarifa en pesos
+              <input
+                className={`${campo} max-w-40`}
+                value={envio}
+                onChange={(e) => setEnvio(e.target.value)}
+                placeholder="8000"
+                inputMode="numeric"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={guardarEnvio}
+              disabled={trabajando}
+              className="rounded-full bg-rotary-azure px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
+            >
+              Guardar
+            </button>
+          </div>
+        </section>
       )}
 
       <section className="flex flex-col gap-3">

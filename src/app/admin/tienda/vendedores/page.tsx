@@ -1,6 +1,11 @@
 import { puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
-import { faltaParaVender, titularesLibres, vendedoresDelPanel } from "@/lib/tienda";
+import {
+  faltaParaVender,
+  tarifaBaseDeEnvio,
+  titularesLibres,
+  vendedoresDelPanel,
+} from "@/lib/tienda";
 import { formatArtDate } from "@/lib/dates";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
@@ -79,12 +84,14 @@ export default async function TiendaPanel() {
 
   // Solo hace falta si va a dar de alta a alguien: son 121 nombres.
   const libres = puedeEditar ? await titularesLibres() : [];
+  const tarifaEnvio = await tarifaBaseDeEnvio();
 
   return (
     <PanelDeVendedores
       vendedores={paraElPanel}
       libres={libres}
       puedeEditar={puedeEditar}
+      tarifaEnvio={tarifaEnvio}
     />
   );
 }

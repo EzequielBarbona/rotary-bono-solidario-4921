@@ -107,6 +107,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/tienda.ts` | La ficha de cada club que vende y qué le falta para poder publicar. |
 | `lib/cuit.ts` | El dígito verificador del CUIT, **sin tocar la base**: lo usa el formulario. |
 | `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
+| `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -363,13 +364,36 @@ pagina principal y resolverse en 10 dias corridos: lo que se pide queda en
 club y por correo no se entera. **La factura la hace cada club por fuera
 del sitio.**
 
-**El envio se cotiza en un solo lugar.** Por ahora es una tarifa fija por
-producto, configurable desde el panel. Andreani y Correo Argentino cobran
-por el mayor entre el peso real y el volumetrico, de ahi que el producto
-pida peso **y** medidas: sin medidas, una caja grande y liviana sale mas
-barata en la pantalla que en la ventanilla. Cuando haya credenciales de
-Andreani se enchufa detras de la misma funcion y la tarifa fija queda como
-respaldo para cuando su API no contesta.
+**El envio se cotiza en un solo lugar**: `calcularEnvio()` en
+`lib/envio.ts`. Ninguna pantalla sabe como se calcula. La firma ya pide el
+destino aunque la tarifa plana de hoy no lo mire, porque agregarlo
+despues significaria tocar el carrito, el checkout y la pagina del
+producto para pasarles un dato que ya tenian a mano. Y la tarifa base
+llega como argumento en vez de leerse de la base ahi adentro: asi la
+cuenta se prueba sin levantar Postgres y el archivo no arrastra Prisma al
+navegador. Cuando haya credenciales de Andreani se enchufa detras de la
+misma funcion y la tarifa fija queda como respaldo para cuando su API no
+contesta.
+
+Las cuatro reglas que tiene adentro, con su por que:
+
+- **Se cobra el mayor entre el peso real y el volumetrico** (las tres
+  medidas en centimetros divididas por 4000, que es el numero del correo
+  y no nuestro), y sobre el total del pedido, no item por item: lo que se
+  despacha es un bulto. Por eso el producto pide peso **y** medidas: sin
+  medidas, una caja grande y liviana sale mas barata en la pantalla que
+  en la ventanilla.
+- **Un pedido paga un solo envio**, el mas caro de las tarifas propias de
+  sus productos. Sumarlas haria que llevar tres cosas del mismo club
+  cueste tres envios.
+- **Si un producto viaja gratis a partir de cierto monto, el pedido
+  entero viaja gratis.** Va todo en la misma caja, y cobrar el envio
+  igual porque el comprador sumo un llavero es la clase de detalle por el
+  que se abandona un carrito.
+- **Vacio no es cero.** Sin tarifa configurada la tienda dice que no
+  puede mandar y ofrece solo retiro; cero es envio gratis, y es una
+  decision que alguien toma. Por eso en `Setting` se guarda -1 para "no
+  hay".
 
 ```bash
 node ./scripts/respaldo.mjs           # siempre primero
