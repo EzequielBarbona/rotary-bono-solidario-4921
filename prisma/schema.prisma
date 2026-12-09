@@ -19,6 +19,16 @@ enum OrderStatus {
   CANCELADO
 }
 
+/// Como pago el comprador.
+///
+/// Decide dos cosas que no son cosmeticas: si hay comprobante que mirar y
+/// si la reserva vence sola. El default es TRANSFERENCIA porque todas las
+/// ordenes anteriores a Mercado Pago se pagaron asi.
+enum MedioPago {
+  TRANSFERENCIA
+  MERCADO_PAGO
+}
+
 model Ticket {
   id         Int          @id @default(autoincrement())
   /// A que campaña pertenece el numero, por slug (ver src/lib/campanias.ts).
@@ -40,37 +50,98 @@ model Ticket {
 }
 
 model Order {
-  id               Int         @id @default(autoincrement())
+  id                 Int         @id @default(autoincrement())
   /// La campaña en la que se compro, por slug. Con el default, las ordenes
   /// anteriores a la segunda campaña quedan donde corresponde: el PolioPlus.
-  campania         String      @default("polioplus")
-  buyerName        String
-  buyerEmail       String
-  buyerPhone       String
-  buyerCuit        String
-  buyerClub        String?
-  ticketCount      Int
-  totalAmount      Int
-  status           OrderStatus @default(PENDIENTE)
-  paymentRef       String?
-  receiptImage     Bytes
-  receiptMimeType  String
+  campania           String      @default("polioplus")
+  buyerName          String
+  buyerEmail         String
+  buyerPhone         String
+  buyerCuit          String
+  buyerClub          String?
+  ticketCount        Int
+  totalAmount        Int
+  status             OrderStatus @default(PENDIENTE)
+  paymentRef         String?
+  medioPago          MedioPago   @default(TRANSFERENCIA)
+  // Nullables desde que se paga con Mercado Pago: en ese caso no hay
+  // captura que subir, el comprobante es el pago que MP confirma. En una
+  // orden por transferencia siguen siendo obligatorios, pero eso lo
+  // controla la API y no la base, que tiene que admitir las dos.
+  receiptImage       Bytes?
+  receiptMimeType    String?
   // Huella SHA-256 de la imagen del comprobante. Sirve para avisarle al
   // subcomite cuando dos ordenes suben exactamente el mismo archivo, que
   // es la forma mas comun de intentar pagar dos bonos con una sola
   // transferencia. Nullable por las ordenes anteriores a esta columna.
-  receiptHash      String?
-  createdAt        DateTime    @default(now())
+  receiptHash        String?
+  createdAt          DateTime    @default(now())
   // Se sigue guardando como referencia de cuando se hizo la reserva, pero
   // ya no vence sola: una reserva solo se libera si un admin la da de baja.
-  expiresAt        DateTime
+  expiresAt          DateTime
   // Cuando un admin marca que ya le aviso al comprador que el pago entro.
   // Es un checklist manual: el aviso se manda por WhatsApp a mano.
   confirmationSentAt DateTime?
-  tickets          Ticket[]
+  /// El id del pago en Mercado Pago, cuando se pago por ahi.
+  ///
+  /// Es unico a proposito: la misma notificacion del webhook llega varias
+  /// veces, y asi la base es la que impide acreditar un pago dos veces,
+  /// sin depender de que el codigo se acuerde de chequear.
+  mpPagoId           String?     @unique
+  /// La preferencia que se le creo en MP. Guardarla sirve para rastrear
+  /// un checkout que el comprador abandono.
+  mpPreferenciaId    String?
+  /// El estado tal cual lo dice MP (approved, rejected, in_process...).
+  /// No se traduce: cuando hay que escribirle al soporte de MP, lo que
+  /// sirve es su palabra y no nuestra interpretacion.
+  mpEstado           String?
+  tickets            Ticket[]
 
   @@index([campania, status])
   @@index([receiptHash])
+  @@index([status, medioPago, expiresAt])
+}
+
+/// La cuenta de Mercado Pago donde cobra cada rifa.
+///
+/// Una por campaña: en una rifa de club va la cuenta del club y en una
+/// del distrito la del distrito, y las dos pueden estar vendiendo el
+/// mismo dia. La plata nunca pasa por una cuenta intermedia.
+///
+/// Los tokens los da el club al autorizar la aplicacion (OAuth), no se
+/// piden por telefono ni se pegan a mano. Se guardan cifrados: un
+/// respaldo de la base que se filtre no puede alcanzar para operar la
+/// cuenta de un club.
+model CuentaMercadoPago {
+  id               Int       @id @default(autoincrement())
+  /// El slug de la campaña, como en src/lib/campanias.ts.
+  campania         String    @unique
+  /// El id del usuario de MP que autorizo. Sirve para chequear que el
+  /// pago que avisa el webhook cayo en la cuenta que esperabamos.
+  mpUserId         String
+  /// El apodo de la cuenta, como lo muestra MP. Esta para que quien
+  /// conecta vea en el panel que conecto la cuenta que queria y no otra.
+  apodo            String?
+  accessToken      String
+  refreshToken     String
+  /// Cuando vence el access token. Se renueva antes de usarlo, no cuando
+  /// ya fallo: un cobro que se cae porque el token vencio es una venta
+  /// perdida y nadie se enteraria.
+  vencimientoToken DateTime
+  /// Cuanto se le suma al precio cuando se paga por Mercado Pago, en por
+  /// ciento. Lo elige quien arma la rifa, por eso vive aca y no en el
+  /// codigo de la campaña.
+  ///
+  /// En 0 la rifa absorbe la comision y el numero sale lo mismo por los
+  /// dos medios. No es un si/no porque MP no cobra un numero fijo: cobra
+  /// segun como pague la persona, y eso se sabe despues del pago. Lo que
+  /// se carga aca es una estimacion y conviene que se pueda ajustar sin
+  /// tocar codigo.
+  recargoPorciento Decimal   @default(0) @db.Decimal(5, 2)
+  conectadaPor     String
+  conectadaAt      DateTime  @default(now())
+  editadaPor       String?
+  editadaAt        DateTime?
 }
 
 /// Interruptores que el subcomite prende y apaga desde el panel. Van a la
@@ -117,31 +188,31 @@ model ClubContacto {
 /// esos campos se completan cruzando por nombre contra las ordenes del
 /// bono: si Juan de Cipolletti compro, su telefono ya lo tenemos.
 model ClubSocio {
-  id       Int     @id @default(autoincrement())
-  club     String
-  nombre   String
+  id             Int       @id @default(autoincrement())
+  club           String
+  nombre         String
   /// Id de la persona en My Rotary: evita duplicar en cargas sucesivas.
-  rotaryId String? @unique
+  rotaryId       String?   @unique
   /// Correo con el que entra a My Rotary. A veces es el unico contacto que hay.
-  onlineId String?
-  email    String?
-  telefono String?
+  onlineId       String?
+  email          String?
+  telefono       String?
   /// Cargo que My Rotary le reconoce, si tiene alguno ademas de socio.
-  rol      String?
+  rol            String?
   /// De donde salieron correo y telefono. Vacio: de My Rotary. "orden": de una
   /// compra, con identidad segura (coincide correo o telefono de My Rotary).
   /// "orden-nombre": de una compra que coincide por nombre, a confirmar.
   origenContacto String?
   /// Numero de orden con la que se completaron los datos, para poder revisarlo.
-  ordenId  Int?
+  ordenId        Int?
   /// Cuando lo vimos por ultima vez en el padron de My Rotary.
   ///
   /// La importacion agrega y actualiza, pero nunca borra: sin esta marca, el
   /// que se dio de baja queda como socio para siempre y no hay forma de
   /// distinguirlo. Con ella, los que quedaron viejos despues de una carga son
   /// exactamente los que ya no figuran.
-  vistoAt  DateTime?
-  datos    ClubDatos @relation(fields: [club], references: [club], onDelete: Cascade)
+  vistoAt        DateTime?
+  datos          ClubDatos @relation(fields: [club], references: [club], onDelete: Cascade)
 
   @@index([club])
 }
@@ -159,35 +230,35 @@ model ClubSocio {
 /// entra una vez por mes no se acuerda de su nombre de usuario pero si de
 /// su correo.
 model Usuario {
-  id       Int     @id @default(autoincrement())
+  id               Int       @id @default(autoincrement())
   /// Con lo que entra, en minuscula y sin espacios. Se normaliza antes de
   /// guardar, asi que "JPerez" y "jperez" son la misma cuenta y nadie
   /// queda afuera por el teclado del celular, que gusta de la mayuscula
   /// inicial.
-  usuario  String  @unique
+  usuario          String    @unique
   /// Como se lo nombra en las pantallas y en el registro de acciones.
-  nombre   String
+  nombre           String
   /// Tambien sirve para entrar. Opcional porque no todos los rotarios
   /// tienen un correo que usen, y obligar a inventar uno es peor.
-  email    String? @unique
+  email            String?   @unique
   /// scrypt, con la sal y los parametros adentro. Ver src/lib/clave.ts.
-  claveHash String
+  claveHash        String
   /// Obliga a cambiarla en el proximo ingreso. Se prende en el alta y en
   /// cada reseteo: la clave que alguien le dicta por telefono a otro no
   /// puede ser la definitiva.
-  debeCambiarClave Boolean @default(false)
+  debeCambiarClave Boolean   @default(false)
   /// Dar de baja en vez de borrar: si se borrara, el registro de acciones
   /// perderia a quien lo hizo. Una cuenta inactiva no entra.
-  activo   Boolean @default(true)
-  creadoAt DateTime @default(now())
+  activo           Boolean   @default(true)
+  creadoAt         DateTime  @default(now())
   /// Quien la dio de alta, por nombre en el momento.
-  creadoPor String?
-  ultimoIngresoAt DateTime?
+  creadoPor        String?
+  ultimoIngresoAt  DateTime?
   /// Intentos fallidos seguidos. Se limpia con el primer ingreso bueno.
-  intentosFallidos Int @default(0)
+  intentosFallidos Int       @default(0)
   /// Mientras no pase, la cuenta no abre ni con la clave correcta. Es el
   /// freno a la fuerza bruta: el panel es publico en internet.
-  bloqueadoHasta DateTime?
+  bloqueadoHasta   DateTime?
 
   permisos UsuarioPermiso[]
   sesiones SesionUsuario[]
@@ -202,20 +273,20 @@ model Usuario {
 /// permiso que nadie chequea no hace nada. Lo que se guarda aca es a
 /// quien se le dio y sobre que.
 model UsuarioPermiso {
-  id        Int    @id @default(autoincrement())
-  usuarioId Int
-  permiso   String
+  id          Int      @id @default(autoincrement())
+  usuarioId   Int
+  permiso     String
   /// "campania:camiseta-solidaria", "club:cipolletti", o "*" para todo el
   /// distrito.
   ///
   /// Es "*" y no NULL a proposito: en Postgres dos filas con NULL en una
   /// columna del indice unico no chocan, asi que con NULL se podria
   /// guardar el mismo permiso dos veces y la lista mostraria duplicados.
-  alcance   String @default("*")
-  otorgadoAt DateTime @default(now())
+  alcance     String   @default("*")
+  otorgadoAt  DateTime @default(now())
   /// Quien lo dio, por nombre en el momento. Para poder preguntar despues.
   otorgadoPor String?
-  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, permiso, alcance])
   @@index([usuarioId])
@@ -229,23 +300,23 @@ model UsuarioPermiso {
 /// y aca queda solo su huella: con el token no se puede reconstruir nada,
 /// y una sesion se puede cerrar a distancia sin tocarle la clave a nadie.
 model SesionUsuario {
-  id        Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   /// SHA-256 del token que viaja en la cookie. El token no se guarda:
   /// si esta tabla se filtra, no sirve para entrar.
-  tokenHash String   @unique
-  usuarioId Int
-  creadaAt  DateTime @default(now())
-  expiraAt  DateTime
+  tokenHash   String    @unique
+  usuarioId   Int
+  creadaAt    DateTime  @default(now())
+  expiraAt    DateTime
   /// Se actualiza mientras se usa, para poder mostrar "activa hace un rato"
   /// y para cerrar sola la que quedo abierta en un locutorio.
-  ultimoUsoAt DateTime @default(now())
+  ultimoUsoAt DateTime  @default(now())
   /// El navegador, recortado. Sirve para que la persona reconozca cual de
   /// sus sesiones esta cerrando.
-  agente    String?
+  agente      String?
   /// Cuando se cerro a mano. Se marca en vez de borrar para que quede
   /// constancia de un cierre forzado.
-  revocadaAt DateTime?
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  revocadaAt  DateTime?
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
   @@index([expiraAt])
@@ -259,23 +330,23 @@ model SesionUsuario {
 /// numero suelto. Si mañana la cuenta se borra o se renombra, el registro
 /// sigue diciendo quien confirmo ese pago.
 model RegistroAuditoria {
-  id       Int      @id @default(autoincrement())
-  creadoAt DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  creadoAt      DateTime @default(now())
   /// Null cuando entro con la llave de emergencia (ADMIN_SECRET), que no
   /// es una persona. En ese caso `usuarioNombre` lo deja dicho.
-  usuarioId Int?
+  usuarioId     Int?
   usuarioNombre String
   /// Que se hizo: "orden.confirmar", "usuario.crear", "padron.importar".
-  accion   String
+  accion        String
   /// Sobre que tipo de cosa, y cual. Separados para poder listar todo lo
   /// que le paso a una orden.
-  objeto   String?
-  objetoId String?
+  objeto        String?
+  objetoId      String?
   /// Lo que haga falta para entender la accion sin ir a adivinar a la
   /// base: el monto, los numeros, que permisos se cambiaron.
-  detalle  Json?
+  detalle       Json?
   /// Desde donde. Sirve el dia que haya que explicar un ingreso raro.
-  ip       String?
+  ip            String?
 
   @@index([creadoAt])
   @@index([objeto, objetoId])
@@ -286,89 +357,85 @@ model RegistroAuditoria {
 
 /**
  * Una edicion del Informativo.
- *
  * Hasta ahora las ediciones eran un arreglo en el codigo, con numeros
  * inventados, porque no habia con que llenarlas. Estas tablas son para
  * que las cargue quien escribe la revista desde /admin/informativo, sin
  * pasar por un deploy.
- *
  * El informe de numeros vive aca adentro y no en una tabla aparte: no
  * existe un informe que no sea el de una edicion, y tenerlos juntos deja
  * borrar un borrador entero de una vez.
  */
 model InformativoEdicion {
-  id Int @id @default(autoincrement())
+  id            Int     @id @default(autoincrement())
   /// El corte del que habla, "2027-01". Es lo que va en la URL.
-  slug String @unique
+  slug          String  @unique
   /// Numero de edicion, como se lee en la tapa.
-  numero Int
+  numero        Int
   /// El lapso tal como se lee en la tapa: "Enero de 2027".
-  periodo String
+  periodo       String
   /// El sustantivo con que se lo nombra en el texto: "mes", "semestre".
   /// De aca salen todos los rotulos de la edicion.
-  lapso String
-  titulo String
-  bajada String
+  lapso         String
+  titulo        String
+  bajada        String
   /// La foto grande de la tapa, en Vercel Blob.
-  fotoTapa String?
+  fotoTapa      String?
   /// Que se ve en la foto de tapa: epigrafe y texto alternativo.
-  fotoTapaPie String?
+  fotoTapaPie   String?
   /// Las dos o tres lineas del recuadro "En esta edicion", una por
   /// renglon. Es lo unico de la tapa que se escribe.
   enEstaEdicion String?
 
   /// "borrador" o "publicada". Un borrador solo se ve desde el panel y
   /// con el link de vista previa; no sale en el indice ni en la portada.
-  estado String @default("borrador")
-  publicadaAt DateTime?
+  estado       String    @default("borrador")
+  publicadaAt  DateTime?
   /// Quien la publico, por nombre en el momento.
   publicadaPor String?
 
   /// 2027 es el anio rotario 2026-27.
   anioRotario Int
   /// Fecha de corte que declara el propio informe de La Fundacion.
-  corte DateTime
+  corte       DateTime
   /// Nombre del archivo del que salieron los numeros, para rastrearlo.
-  archivo String?
+  archivo     String?
 
-  creadoAt DateTime @default(now())
-  creadoPor String?
-  editadoAt DateTime @updatedAt
+  creadoAt   DateTime @default(now())
+  creadoPor  String?
+  editadoAt  DateTime @updatedAt
   editadoPor String?
 
-  filas InformativoFila[]
-  notas InformativoNota[]
-  proyectos InformativoProyecto[]
+  filas        InformativoFila[]
+  notas        InformativoNota[]
+  proyectos    InformativoProyecto[]
   subvenciones InformativoSubvencion[]
-  placas InformativoPlaca[]
+  placas       InformativoPlaca[]
 
   @@index([estado])
 }
 
 /**
  * Lo que aporto un club al corte de esa edicion, por fondo.
- *
  * Los montos son Decimal y no Float: es plata de otros y el numero tiene
  * que volver a salir igual que en la planilla de La Fundacion. Se pasan a
  * number una sola vez, al armar el tipo Edicion que miran las pantallas.
- *
  * Los montos son acumulados desde julio, no del mes: asi los manda
  * Rotary. Lo del periodo se calcula restandole el corte anterior.
  */
 model InformativoFila {
-  id Int @id @default(autoincrement())
-  edicionId Int
-  club String
+  id           Int     @id @default(autoincrement())
+  edicionId    Int
+  club         String
   /// El id de club en My Rotary, si la planilla lo trajo.
   numeroRotary String?
   /// Socios que declara la planilla. Si no viene, el per capita usa el
   /// padron de My Rotary que ya tenemos en ClubSocio.
-  socios Int?
+  socios       Int?
 
-  anual Decimal @default(0) @db.Decimal(14, 2)
+  anual     Decimal @default(0) @db.Decimal(14, 2)
   polioPlus Decimal @default(0) @db.Decimal(14, 2)
-  dotacion Decimal @default(0) @db.Decimal(14, 2)
-  otros Decimal @default(0) @db.Decimal(14, 2)
+  dotacion  Decimal @default(0) @db.Decimal(14, 2)
+  otros     Decimal @default(0) @db.Decimal(14, 2)
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
 
@@ -381,22 +448,22 @@ model InformativoFila {
  * que la edicion quiera llevar.
  */
 model InformativoNota {
-  id Int @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   edicionId Int
   /// Para el ancla en la pagina, derivado del titulo.
-  slug String
+  slug      String
   /// En que orden van cuando hay varias.
-  orden Int @default(0)
-  titulo String
-  bajada String?
+  orden     Int     @default(0)
+  titulo    String
+  bajada    String?
   /// El texto como lo escribio la persona. Un renglon en blanco separa
   /// parrafos: es lo que ya hace al tipear en un cuadro de texto, y
   /// guardarlo igual evita que lo que ve mientras escribe no sea lo que
   /// sale publicado.
-  cuerpo String
+  cuerpo    String
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
-  firmas InformativoFirma[]
+  firmas  InformativoFirma[]
 
   @@unique([edicionId, slug])
   @@index([edicionId])
@@ -404,18 +471,17 @@ model InformativoNota {
 
 /**
  * Quien firma una nota.
- *
  * Es una tabla y no dos columnas en la nota porque la carta del comite la
  * firma mas de una persona: en el Informativo que usamos de referencia la
  * firman los dos coordinadores regionales. Con columnas fijas, la tercera
  * firma obliga a migrar la base.
  */
 model InformativoFirma {
-  id Int @id @default(autoincrement())
+  id     Int     @id @default(autoincrement())
   notaId Int
-  orden Int @default(0)
+  orden  Int     @default(0)
   nombre String
-  cargo String?
+  cargo  String?
 
   nota InformativoNota @relation(fields: [notaId], references: [id], onDelete: Cascade)
 
@@ -424,36 +490,35 @@ model InformativoFirma {
 
 /**
  * Un proyecto o subvencion que la edicion publicita.
- *
  * Son varios por edicion a proposito: el tipo viejo admitia uno solo y
  * eso obligaba a elegir cual de los proyectos del mes se contaba.
  */
 model InformativoProyecto {
-  id Int @id @default(autoincrement())
-  edicionId Int
-  slug String
-  orden Int @default(0)
-  titulo String
-  bajada String?
+  id         Int      @id @default(autoincrement())
+  edicionId  Int
+  slug       String
+  orden      Int      @default(0)
+  titulo     String
+  bajada     String?
   /// Numero de subvencion (GG, DG, CS) si lo tiene.
   subvencion String?
-  montoUsd Decimal? @db.Decimal(14, 2)
+  montoUsd   Decimal? @db.Decimal(14, 2)
   /// Como lo clasifica Rotary: "Subvencion Global", "Proyecto de
   /// Responsabilidad Social Corporativa", lo que corresponda.
-  tipo String?
-  club String
-  localidad String?
+  tipo       String?
+  club       String
+  localidad  String?
   /// Clubes y distritos que acompaniaron, uno por renglon.
-  socios String?
+  socios     String?
   /// Empresa o donante corporativo que lo acompanio, si hubo.
-  donante String?
+  donante    String?
   /// Quienes integran la comision de la subvencion, uno por renglon.
-  comision String?
-  cuerpo String
-  contacto String?
+  comision   String?
+  cuerpo     String
+  contacto   String?
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
-  fotos InformativoFoto[]
+  fotos   InformativoFoto[]
 
   @@unique([edicionId, slug])
   @@index([edicionId])
@@ -461,23 +526,21 @@ model InformativoProyecto {
 
 /**
  * Una foto de un proyecto.
- *
  * Son varias por proyecto: la revista de referencia publica entre dos y
  * cinco de cada uno, y con una sola hay que elegir entre la foto del
  * equipo y la de lo que se compro.
- *
  * Vive en Vercel Blob. El repo es publico y Vercel no deja escribir en el
  * disco, asi que una foto que sube una persona no puede ir a public/.
  */
 model InformativoFoto {
-  id Int @id @default(autoincrement())
+  id         Int     @id @default(autoincrement())
   proyectoId Int
-  orden Int @default(0)
+  orden      Int     @default(0)
   /// La URL que devolvio Blob al subirla.
-  url String
+  url        String
   /// Que se ve: epigrafe y texto alternativo. Sin esto la foto no existe
   /// para quien usa un lector de pantalla.
-  pie String?
+  pie        String?
 
   proyecto InformativoProyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
 
@@ -486,19 +549,18 @@ model InformativoFoto {
 
 /**
  * Una subvencion aprobada en el mes.
- *
  * Es la lista corta —numero, club y monto— que la revista publica aparte
  * de los proyectos desarrollados. No es un proyecto a medias: es el aviso
  * de que se aprobo, y el desarrollo viene en otra edicion.
  */
 model InformativoSubvencion {
-  id Int @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   edicionId Int
-  orden Int @default(0)
+  orden     Int      @default(0)
   /// "GG2580215", "DG2702177".
-  numero String
-  club String
-  montoUsd Decimal? @db.Decimal(14, 2)
+  numero    String
+  club      String
+  montoUsd  Decimal? @db.Decimal(14, 2)
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
 
@@ -507,21 +569,20 @@ model InformativoSubvencion {
 
 /**
  * Una placa de campania: arte que llega hecho y se intercala.
- *
  * No se escribe, se sube. Son las piezas que manda Rotary o la Fundacion
  * para una campania del mes, y la revista las publica tal cual.
  */
 model InformativoPlaca {
-  id Int @id @default(autoincrement())
+  id        Int     @id @default(autoincrement())
   edicionId Int
-  orden Int @default(0)
+  orden     Int     @default(0)
   /// URL de la imagen en Vercel Blob.
-  imagen String
+  imagen    String
   /// Que dice la placa, para el texto alternativo. Una imagen con texto
   /// adentro es invisible para un lector de pantalla sin esto.
-  texto String
+  texto     String
   /// A donde lleva, si lleva a algun lado.
-  enlace String?
+  enlace    String?
 
   edicion InformativoEdicion @relation(fields: [edicionId], references: [id], onDelete: Cascade)
 
@@ -530,24 +591,23 @@ model InformativoPlaca {
 
 /**
  * Quien integra el comite, para la pagina de "quienes somos".
- *
  * No cuelga de una edicion a proposito: cambia una vez por anio rotario y
  * aparece en todas. Atarlo a la edicion obligaria a cargar las mismas
  * ocho personas todos los meses.
  */
 model ComiteIntegrante {
-  id Int @id @default(autoincrement())
+  id          Int     @id @default(autoincrement())
   /// 2027 es el anio rotario 2026-27.
   anioRotario Int
-  orden Int @default(0)
-  nombre String
-  cargo String
+  orden       Int     @default(0)
+  nombre      String
+  cargo       String
   /// Club al que pertenece.
-  club String?
+  club        String?
   /// Foto de perfil, en Vercel Blob.
-  foto String?
+  foto        String?
   /// Una linea mas: a que clubes acompania, o de que se ocupa.
-  detalle String?
+  detalle     String?
 
   @@index([anioRotario])
 }

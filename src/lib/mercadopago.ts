@@ -1,0 +1,314 @@
+import { prisma } from "@/lib/prisma";
+import { cifrar, descifrar } from "@/lib/secreto";
+import { raffleConfig } from "@/lib/config";
+
+/**
+ * Cobrar con Mercado Pago, con la cuenta de cada rifa.
+ *
+ * La idea de fondo: **la plata nunca pasa por una cuenta nuestra.** Cada
+ * club autoriza la aplicacion del distrito (OAuth) y desde ahi el sitio
+ * puede crear cobros *a nombre del club*, que caen en la cuenta del club.
+ * Dos rifas de dos clubes distintos pueden estar vendiendo el mismo dia y
+ * cada una cobra en su cuenta.
+ *
+ * La alternativa —cobrar todo en una cuenta del distrito y repartir
+ * despues— seria mucho mas facil de programar y un problema contable para
+ * el distrito, que pasaria a recibir plata que no es suya. Por eso no se
+ * hizo asi.
+ */
+
+const API = "https://api.mercadopago.com";
+
+/*
+ * El authorize es del dominio argentino a proposito. MP tiene uno por
+ * pais y si se usa el de otro, el club ve la pantalla de otro pais y la
+ * autorizacion no vale.
+ */
+const AUTORIZAR = "https://auth.mercadopago.com.ar/authorization";
+
+/** Cuanto antes de que venza el token se lo renueva. */
+const MARGEN_DIAS = 15;
+
+export function hayAplicacion(): boolean {
+  return Boolean(process.env.MP_CLIENT_ID && process.env.MP_CLIENT_SECRET);
+}
+
+function credenciales() {
+  const id = process.env.MP_CLIENT_ID;
+  const secreto = process.env.MP_CLIENT_SECRET;
+  if (!id || !secreto) {
+    throw new Error(
+      "Faltan MP_CLIENT_ID y MP_CLIENT_SECRET: hay que crear la aplicacion en el panel de desarrolladores de Mercado Pago."
+    );
+  }
+  return { id, secreto };
+}
+
+/** A donde vuelve MP despues de que el club autoriza. */
+export function urlDeVuelta(): string {
+  return `${raffleConfig.siteUrl}/api/mercadopago/autorizar`;
+}
+
+/**
+ * La pantalla de MP donde el club autoriza.
+ *
+ * El `state` no es decorativo: es lo que ata la vuelta de MP a la persona
+ * que apreto el boton. Sin el, cualquiera podria hacerle abrir a un admin
+ * un enlace de vuelta con *su* codigo y quedarse con la campaña.
+ */
+export function urlDeAutorizacion(state: string): string {
+  const { id } = credenciales();
+  const p = new URLSearchParams({
+    client_id: id,
+    response_type: "code",
+    platform_id: "mp",
+    state,
+    redirect_uri: urlDeVuelta(),
+  });
+  return `${AUTORIZAR}?${p}`;
+}
+
+type Token = {
+  accessToken: string;
+  refreshToken: string;
+  vence: Date;
+  mpUserId: string;
+};
+
+async function pedirToken(cuerpo: Record<string, string>): Promise<Token> {
+  const { id, secreto } = credenciales();
+  const respuesta = await fetch(`${API}/oauth/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ client_id: id, client_secret: secreto, ...cuerpo }),
+  });
+  const datos = await respuesta.json().catch(() => null);
+  if (!respuesta.ok || !datos?.access_token) {
+    // El mensaje de MP se pasa tal cual: cuando esto falla, lo que sirve
+    // es su palabra ("invalid_grant", "invalid_client") y no una
+    // traduccion nuestra.
+    throw new Error(
+      `Mercado Pago rechazo la autorizacion (${respuesta.status}): ${
+        datos?.message ?? datos?.error ?? "sin detalle"
+      }`
+    );
+  }
+  return {
+    accessToken: datos.access_token,
+    refreshToken: datos.refresh_token,
+    // expires_in viene en segundos.
+    vence: new Date(Date.now() + Number(datos.expires_in ?? 0) * 1000),
+    mpUserId: String(datos.user_id),
+  };
+}
+
+export const canjearCodigo = (code: string) =>
+  pedirToken({ grant_type: "authorization_code", code, redirect_uri: urlDeVuelta() });
+
+const renovar = (refreshToken: string) =>
+  pedirToken({ grant_type: "refresh_token", refresh_token: refreshToken });
+
+/** El apodo de la cuenta que autorizo, para mostrarlo en el panel. */
+export async function apodoDeCuenta(accessToken: string): Promise<string | null> {
+  const r = await fetch(`${API}/users/me`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!r.ok) return null;
+  const datos = await r.json().catch(() => null);
+  return datos?.nickname ?? datos?.email ?? null;
+}
+
+export type CuentaDeCobro = {
+  campania: string;
+  mpUserId: string;
+  apodo: string | null;
+  accessToken: string;
+  /** Lo que se le suma al precio al pagar por MP. 0 = la rifa lo absorbe. */
+  recargoPorciento: number;
+};
+
+/**
+ * La cuenta con la que cobra una campaña, con el token ya usable.
+ *
+ * Renueva el token **antes** de que venza, no cuando ya fallo: un cobro
+ * que se cae porque el token vencio es una venta perdida y nadie se
+ * enteraria hasta que alguien revise por que no entro la plata.
+ */
+export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | null> {
+  const fila = await prisma.cuentaMercadoPago.findUnique({ where: { campania } });
+  if (!fila) return null;
+
+  let accessToken = descifrar(fila.accessToken);
+  const limite = new Date(Date.now() + MARGEN_DIAS * 24 * 60 * 60 * 1000);
+
+  if (fila.vencimientoToken < limite) {
+    const token = await renovar(descifrar(fila.refreshToken));
+    await prisma.cuentaMercadoPago.update({
+      where: { campania },
+      data: {
+        accessToken: cifrar(token.accessToken),
+        refreshToken: cifrar(token.refreshToken),
+        vencimientoToken: token.vence,
+      },
+    });
+    accessToken = token.accessToken;
+  }
+
+  return {
+    campania: fila.campania,
+    mpUserId: fila.mpUserId,
+    apodo: fila.apodo,
+    accessToken,
+    recargoPorciento: Number(fila.recargoPorciento),
+  };
+}
+
+/** Lo que el panel necesita saber sin tener que descifrar ningun token. */
+export async function cuentasConectadas() {
+  const filas = await prisma.cuentaMercadoPago.findMany({ orderBy: { campania: "asc" } });
+  return filas.map((c) => ({
+    campania: c.campania,
+    mpUserId: c.mpUserId,
+    apodo: c.apodo,
+    recargoPorciento: Number(c.recargoPorciento),
+    conectadaPor: c.conectadaPor,
+    conectadaAt: c.conectadaAt,
+    vencimientoToken: c.vencimientoToken,
+  }));
+}
+
+export async function guardarCuenta(opciones: {
+  campania: string;
+  token: Token;
+  apodo: string | null;
+  quien: string;
+}) {
+  const { campania, token, apodo, quien } = opciones;
+  const datos = {
+    mpUserId: token.mpUserId,
+    apodo,
+    accessToken: cifrar(token.accessToken),
+    refreshToken: cifrar(token.refreshToken),
+    vencimientoToken: token.vence,
+  };
+  await prisma.cuentaMercadoPago.upsert({
+    where: { campania },
+    // Al reconectar se deja el recargo como estaba: es una decision de
+    // quien arma la rifa y no tiene nada que ver con el token.
+    update: { ...datos, editadaPor: quien, editadaAt: new Date() },
+    create: { campania, ...datos, conectadaPor: quien },
+  });
+}
+
+/** El precio que se le cobra por MP, con el recargo de la rifa aplicado. */
+export function conRecargo(monto: number, recargoPorciento: number): number {
+  if (recargoPorciento <= 0) return monto;
+  // Se redondea para arriba al peso: cobrar centavos en una rifa de bonos
+  // no tiene sentido y el redondeo para abajo lo pagaria el club.
+  return Math.ceil(monto * (1 + recargoPorciento / 100));
+}
+
+/**
+ * Crea el cobro en MP y devuelve a donde hay que mandar al comprador.
+ *
+ * Se excluyen los pagos en efectivo (Rapipago, Pago Facil) y los cajeros:
+ * quedan pendientes dias y mientras tanto los numeros estarian reservados
+ * sin que nadie sepa si se van a pagar. En una rifa con fecha de sorteo
+ * eso no sirve. Tambien se fija una sola cuota, que es lo que mantiene la
+ * comision en el piso.
+ */
+export async function crearPreferencia(opciones: {
+  cuenta: CuentaDeCobro;
+  ordenId: number;
+  titulo: string;
+  monto: number;
+  nombre: string;
+  email: string;
+  vence: Date;
+}): Promise<{ id: string; irA: string }> {
+  const { cuenta, ordenId, titulo, monto, nombre, email, vence } = opciones;
+  const base = raffleConfig.siteUrl;
+
+  const respuesta = await fetch(`${API}/checkout/preferences`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cuenta.accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      items: [
+        {
+          id: String(ordenId),
+          title: titulo,
+          quantity: 1,
+          unit_price: monto,
+          currency_id: "ARS",
+        },
+      ],
+      // Con esto el webhook sabe de que orden habla el pago. Es la unica
+      // forma de atarlos: el id de MP se conoce despues.
+      external_reference: String(ordenId),
+      payer: { name: nombre, email },
+      back_urls: {
+        success: `${base}/orden/${ordenId}`,
+        pending: `${base}/orden/${ordenId}`,
+        failure: `${base}/orden/${ordenId}`,
+      },
+      auto_return: "approved",
+      notification_url: `${base}/api/mercadopago/webhook`,
+      payment_methods: {
+        excluded_payment_types: [{ id: "ticket" }, { id: "atm" }],
+        installments: 1,
+      },
+      expires: true,
+      expiration_date_to: vence.toISOString(),
+    }),
+  });
+
+  const datos = await respuesta.json().catch(() => null);
+  if (!respuesta.ok || !datos?.id) {
+    throw new Error(
+      `Mercado Pago no acepto el cobro (${respuesta.status}): ${
+        datos?.message ?? "sin detalle"
+      }`
+    );
+  }
+  return { id: String(datos.id), irA: datos.init_point };
+}
+
+export type PagoDeMp = {
+  id: string;
+  estado: string;
+  monto: number;
+  ordenId: number | null;
+  cobradoPor: string | null;
+};
+
+/**
+ * Le pregunta a MP por un pago.
+ *
+ * **Este es el unico lugar del que sale la verdad sobre un pago.** La
+ * vuelta del comprador al sitio no sirve como prueba: es una URL que
+ * cualquiera puede escribir a mano con el numero de orden de otro.
+ */
+export async function traerPago(
+  accessToken: string,
+  pagoId: string
+): Promise<PagoDeMp | null> {
+  const r = await fetch(`${API}/v1/payments/${encodeURIComponent(pagoId)}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
+  });
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => null);
+  if (!d?.id) return null;
+
+  const referencia = Number(d.external_reference);
+  return {
+    id: String(d.id),
+    estado: String(d.status),
+    monto: Number(d.transaction_amount),
+    ordenId: Number.isInteger(referencia) ? referencia : null,
+    cobradoPor: d.collector_id != null ? String(d.collector_id) : null,
+  };
+}

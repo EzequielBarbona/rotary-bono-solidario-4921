@@ -35,6 +35,18 @@ export async function GET(
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
 
+  /*
+   * Una orden pagada por Mercado Pago no tiene comprobante que mostrar:
+   * el comprobante es el pago que MP confirmo. No es un error del panel,
+   * asi que tampoco tiene que verse como uno.
+   */
+  if (!order.receiptImage || !order.receiptMimeType) {
+    return NextResponse.json(
+      { error: "Esta orden se pago por Mercado Pago: no tiene comprobante subido." },
+      { status: 404 }
+    );
+  }
+
   return new NextResponse(new Uint8Array(order.receiptImage), {
     headers: {
       "Content-Type": order.receiptMimeType,
