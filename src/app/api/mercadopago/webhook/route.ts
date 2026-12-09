@@ -1,0 +1,182 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { confirmarOrden } from "@/lib/confirmar-orden";
+import { ACCION, registrar } from "@/lib/auditoria";
+import { cuentaDeCobro, traerPago } from "@/lib/mercadopago";
+
+/**
+ * El aviso de Mercado Pago cuando pasa algo con un pago.
+ *
+ * Dos reglas que ordenan todo lo de abajo:
+ *
+ * **Uno: el cuerpo del aviso no es prueba de nada.** Trae un id y nada
+ * mas que valga. El estado, el monto y de quien es el pago se le preguntan
+ * a MP con ese id (ver traerPago). Confiar en el cuerpo seria dejar que
+ * cualquiera que conozca la URL acredite la orden que quiera.
+ *
+ * **Dos: el mismo aviso llega varias veces.** MP reintenta si no
+ * contestamos rapido, y ademas manda un aviso por cada cambio de estado.
+ * La idempotencia no se apoya en que el codigo se acuerde de chequear: la
+ * columna Order.mpPagoId es unica, asi que la base misma impide acreditar
+ * dos veces el mismo pago.
+ *
+ * Se contesta 200 incluso cuando el pago no sirve (rechazado, de otra
+ * cuenta, de una orden que no existe). Un 500 hace que MP reintente el
+ * mismo aviso durante horas, y no hay reintento que arregle un pago
+ * rechazado.
+ */
+
+/*
+ * La firma, como la documenta MP: el manifiesto es
+ * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" —con los punto y coma
+ * del final— y la firma es su HMAC-SHA256 en hexadecimal con el secreto
+ * del panel de notificaciones.
+ *
+ * El `ts` se usa tal cual viene y no se convierte a numero: la
+ * documentacion lo llama milisegundos pero los ejemplos parecen segundos,
+ * y lo unico que importa es firmar la misma cadena que firmo MP.
+ */
+function firmaValida(request: Request, dataId: string): boolean {
+  const secreto = process.env.MP_WEBHOOK_SECRET;
+  // Sin secreto configurado no se puede validar. No se rechaza por eso:
+  // la confirmacion igual depende de preguntarle a MP por el pago, que es
+  // la defensa que de verdad sostiene todo. Queda el aviso en el log.
+  if (!secreto) {
+    console.warn("[mercadopago] sin MP_WEBHOOK_SECRET: el aviso no se puede validar");
+    return true;
+  }
+
+  const cabecera = request.headers.get("x-signature");
+  const pedidoId = request.headers.get("x-request-id");
+  if (!cabecera || !pedidoId) return false;
+
+  let ts = "";
+  let v1 = "";
+  for (const parte of cabecera.split(",")) {
+    const [clave, valor] = parte.split("=").map((x) => x?.trim());
+    if (clave === "ts") ts = valor ?? "";
+    if (clave === "v1") v1 = valor ?? "";
+  }
+  if (!ts || !v1) return false;
+
+  const esperada = createHmac("sha256", secreto)
+    .update(`id:${dataId};request-id:${pedidoId};ts:${ts};`)
+    .digest("hex");
+
+  const a = Buffer.from(esperada, "hex");
+  const b = Buffer.from(v1, "hex");
+  // timingSafeEqual tira si los largos no coinciden, de ahi el chequeo.
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export async function POST(request: Request) {
+  const url = new URL(request.url);
+  const cuerpo = await request.json().catch(() => null);
+
+  // El id del pago viene en la query ("data.id") o en el cuerpo, segun el
+  // tipo de aviso. La firma se arma con el de la query, que es el que MP
+  // usa para firmar.
+  const dataId = url.searchParams.get("data.id") ?? "";
+  const pagoId = dataId || String(cuerpo?.data?.id ?? "");
+
+  const tipo = url.searchParams.get("type") ?? cuerpo?.type ?? "";
+  if (tipo && tipo !== "payment") {
+    // Avisos de suscripciones y otras cosas que esta integracion no usa.
+    return NextResponse.json({ ok: true, ignorado: tipo });
+  }
+  if (!pagoId) return NextResponse.json({ ok: true, ignorado: "sin id" });
+
+  if (!firmaValida(request, dataId)) {
+    console.warn("[mercadopago] aviso con firma invalida", pagoId);
+    return NextResponse.json({ error: "Firma inválida." }, { status: 401 });
+  }
+
+  /*
+   * De que campaña es este pago. No lo dice el aviso, asi que se prueba
+   * con la cuenta de cada campaña conectada: la que reconoce el pago es
+   * la que cobro. Son una o dos cuentas, no cien.
+   */
+  const conectadas = await prisma.cuentaMercadoPago.findMany({ select: { campania: true } });
+
+  for (const { campania } of conectadas) {
+    const cuenta = await cuentaDeCobro(campania);
+    if (!cuenta) continue;
+
+    const pago = await traerPago(cuenta.accessToken, pagoId);
+    if (!pago) continue;
+
+    // Que el pago haya caido en la cuenta de esta campaña y no en otra.
+    if (pago.cobradoPor && pago.cobradoPor !== cuenta.mpUserId) continue;
+
+    if (pago.estado !== "approved") {
+      console.log(`[mercadopago] pago ${pagoId} en estado ${pago.estado}: no se acredita`);
+      return NextResponse.json({ ok: true, estado: pago.estado });
+    }
+    if (!pago.ordenId) {
+      console.warn(`[mercadopago] pago ${pagoId} aprobado sin orden asociada`);
+      return NextResponse.json({ ok: true, aviso: "sin external_reference" });
+    }
+
+    const orden = await prisma.order.findUnique({
+      where: { id: pago.ordenId },
+      select: { id: true, campania: true, totalAmount: true, mpPagoId: true },
+    });
+    if (!orden) {
+      console.warn(`[mercadopago] pago ${pagoId} apunta a la orden ${pago.ordenId}, que no existe`);
+      return NextResponse.json({ ok: true, aviso: "orden inexistente" });
+    }
+    if (orden.campania !== campania) {
+      console.warn(
+        `[mercadopago] pago ${pagoId} de ${campania} apunta a una orden de ${orden.campania}`
+      );
+      return NextResponse.json({ ok: true, aviso: "la orden es de otra campaña" });
+    }
+    if (orden.mpPagoId === pagoId) {
+      // Ya estaba acreditado: es el mismo aviso otra vez.
+      return NextResponse.json({ ok: true, repetido: true });
+    }
+
+    /*
+     * Que el monto alcance. Se compara contra el total de la orden y no
+     * contra el monto con recargo: si el recargo cambio entre que se creo
+     * el cobro y que se pago, lo que no puede pasar es acreditar una
+     * orden por menos de lo que vale.
+     */
+    if (pago.monto + 0.01 < orden.totalAmount) {
+      console.warn(
+        `[mercadopago] pago ${pagoId} por ${pago.monto} para una orden de ${orden.totalAmount}`
+      );
+      await registrar({
+        actor: { usuarioId: null, nombre: "Mercado Pago" },
+        accion: ACCION.pagoAcreditado,
+        objeto: "orden",
+        objetoId: orden.id,
+        detalle: {
+          rechazado: "el monto no alcanza",
+          pagoId,
+          pagado: pago.monto,
+          esperado: orden.totalAmount,
+        },
+      });
+      return NextResponse.json({ ok: true, aviso: "monto insuficiente" });
+    }
+
+    const resultado = await confirmarOrden({
+      ordenId: orden.id,
+      // Queda a nombre de MP y no de una persona: nadie apreto nada.
+      actor: { usuarioId: null, nombre: "Mercado Pago" },
+      detalle: { mpPagoId: pagoId, mpMonto: pago.monto, via: "mercadopago" },
+      mp: { pagoId, estado: pago.estado },
+    });
+
+    if (!resultado.ok) {
+      console.log(`[mercadopago] la orden ${orden.id} ya no estaba pendiente`, resultado);
+      return NextResponse.json({ ok: true, aviso: resultado.motivo });
+    }
+    return NextResponse.json({ ok: true, acreditada: orden.id });
+  }
+
+  console.warn(`[mercadopago] ninguna cuenta conectada reconoce el pago ${pagoId}`);
+  return NextResponse.json({ ok: true, aviso: "pago desconocido" });
+}

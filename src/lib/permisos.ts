@@ -130,6 +130,20 @@ export const PERMISOS = {
     alcance: null,
   },
 
+  // ---------------------------------------------------------- pagos
+  "pagos.ver": {
+    etiqueta: "Ver cómo cobra la rifa",
+    detalle: "Si acepta Mercado Pago, con qué cuenta y cuánto recarga.",
+    alcance: "campania",
+  },
+  "pagos.conectar": {
+    etiqueta: "Conectar la cuenta de Mercado Pago",
+    detalle:
+      "Autorizar la cuenta donde cae la plata de la rifa, cambiar el recargo y desconectarla.",
+    alcance: "campania",
+    delicado: true,
+  },
+
   // ---------------------------------------------------------- informativo
   "informativo.ver": {
     etiqueta: "Ver los borradores del Informativo",
@@ -217,6 +231,11 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
     permisos: ["difusion.ver", "difusion.avisar", "ranking.publicar"],
   },
   {
+    id: "pagos",
+    titulo: "Cómo cobra la rifa",
+    permisos: ["pagos.ver", "pagos.conectar"],
+  },
+  {
     id: "informativo",
     titulo: "Informativo",
     permisos: [
@@ -263,6 +282,8 @@ export const PLANTILLAS: {
       "ventas.cancelar",
       "ventas.avisar",
       "ventas.exportar",
+      "pagos.ver",
+      "pagos.conectar",
     ],
   },
   {
@@ -271,7 +292,13 @@ export const PLANTILLAS: {
     detalle:
       "Mira los comprobantes y confirma los pagos, pero no cancela órdenes ni descarga datos de contacto.",
     pideAlcance: "campania",
-    permisos: ["ventas.ver", "ventas.comprobante", "ventas.confirmar", "ventas.avisar"],
+    permisos: [
+      "ventas.ver",
+      "ventas.comprobante",
+      "ventas.confirmar",
+      "ventas.avisar",
+      "pagos.ver",
+    ],
   },
   {
     id: "difusion",

@@ -1,19 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendConfirmationEmail } from "@/lib/email";
 import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
-import { ACCION, ipDePedido, registrarEn } from "@/lib/auditoria";
-import { campaniaDeSlug, POLIOPLUS } from "@/lib/campanias";
+import { ipDePedido } from "@/lib/auditoria";
+import { confirmarOrden } from "@/lib/confirmar-orden";
 
 /**
- * Confirmacion manual de pago, para usar mientras Mercado Pago no esta
- * conectado (por ejemplo, alguien del subcomite revisa una transferencia y
- * confirma la orden a mano). Requiere sesion de admin (cookie o header
- * x-admin-secret).
+ * Confirmacion manual de un pago: alguien del subcomite miro el
+ * comprobante de la transferencia y lo da por bueno.
  *
- * Cuando este el checkout de Mercado Pago, esto se reemplaza por el webhook
- * de pagos, que va a llamar a esta misma logica de marcar la orden como
- * PAGADO en vez de depender de un humano.
+ * Sigue existiendo con Mercado Pago conectado, y no es un resto del
+ * pasado: la transferencia al alias es el medio que no cobra comision, y
+ * una orden que se pago asi la confirma una persona. Lo que cambio es que
+ * la logica de dar por pagada una orden vive en lib/confirmar-orden.ts,
+ * compartida con el webhook, para que los dos caminos hagan lo mismo.
  */
 export async function POST(
   request: Request,
@@ -30,78 +29,34 @@ export async function POST(
     return NextResponse.json({ error: "Orden inválida." }, { status: 400 });
   }
 
-  const order = await prisma.order.findUnique({
+  // El permiso se chequea antes de confirmar, y para eso hay que saber de
+  // que campaña es la orden. Una orden de otra campaña no existe para
+  // esta sesion: los numeros de orden son correlativos y estan a la vista
+  // en el panel. Lo mismo vale para quien puede ver las compras pero no
+  // confirmarlas.
+  const orden = await prisma.order.findUnique({
     where: { id: orderId },
-    select: {
-      id: true,
-      campania: true,
-      status: true,
-      buyerName: true,
-      buyerEmail: true,
-      totalAmount: true,
-      ticketCount: true,
-      tickets: { select: { number: true } },
-    },
+    select: { campania: true },
   });
-
-  // Una orden de otra campaña no existe para esta sesion: los numeros de
-  // orden son correlativos y estan a la vista en el panel. Lo mismo vale
-  // para quien puede ver las compras pero no confirmarlas.
-  if (!order || !puede(sesion, "ventas.confirmar", order.campania)) {
+  if (!orden || !puede(sesion, "ventas.confirmar", orden.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
   }
-  if (order.status !== "PENDIENTE") {
-    return NextResponse.json({ error: `La orden ya está en estado ${order.status}.` }, { status: 409 });
-  }
 
-  /*
-   * La anotacion de quien confirmo va **adentro de la transaccion**, y no
-   * despues y sin esperarla. Es plata: si no se puede guardar quien lo
-   * hizo, preferimos que la confirmacion no pase y que alguien tenga que
-   * apretar el boton de nuevo, antes que un pago confirmado por nadie.
-   * Hasta hoy la base guardaba cuando se confirmo y nunca quien, porque
-   * con una clave compartida no habia a quien anotar.
-   */
-  await prisma.$transaction(async (tx) => {
-    await tx.order.update({ where: { id: order.id }, data: { status: "PAGADO" } });
-    await tx.ticket.updateMany({
-      where: { orderId: order.id },
-      data: { status: "VENDIDO" },
-    });
-    await registrarEn(tx, {
-      actor: sesion.actor,
-      accion: ACCION.ordenConfirmada,
-      objeto: "orden",
-      objetoId: order.id,
-      detalle: {
-        campania: order.campania,
-        monto: order.totalAmount,
-        bonos: order.ticketCount,
-        numeros: order.tickets.map((t) => t.number),
-        comprador: order.buyerName,
-      },
-      ip: ipDePedido(request),
-    });
+  const resultado = await confirmarOrden({
+    ordenId: orderId,
+    actor: sesion.actor,
+    ip: ipDePedido(request),
   });
 
-  // El pago ya quedo confirmado arriba. Si el mail falla (clave de Resend
-  // vencida, dominio sin verificar, Resend caido) no podemos tirar la
-  // request abajo: la plata entro y la orden esta paga igual. Avisamos en
-  // la respuesta para que el admin sepa que tiene que escribirle a mano.
-  let emailSent = false;
-  try {
-    const result = await sendConfirmationEmail({
-      campania: campaniaDeSlug(order.campania) ?? POLIOPLUS,
-      buyerName: order.buyerName,
-      buyerEmail: order.buyerEmail,
-      ticketNumbers: order.tickets.map((t) => t.number),
-      totalAmount: order.totalAmount,
-      orderId: order.id,
-    });
-    emailSent = result.sent;
-  } catch (err) {
-    console.error("[confirm] no se pudo enviar el mail de confirmacion", err);
+  if (!resultado.ok) {
+    if (resultado.motivo === "no-existe") {
+      return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
+    }
+    return NextResponse.json(
+      { error: `La orden ya está en estado ${resultado.estado}.` },
+      { status: 409 }
+    );
   }
 
-  return NextResponse.json({ ok: true, emailSent });
+  return NextResponse.json({ ok: true, emailSent: resultado.emailEnviado });
 }

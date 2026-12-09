@@ -91,6 +91,11 @@ export const ACCION = {
   edicionBorrada: "edicion.borrar",
   informativoFotoSubida: "informativo.foto",
   comiteEditado: "comite.editar",
+
+  cuentaMpConectada: "pagos.conectar",
+  cuentaMpDesconectada: "pagos.desconectar",
+  recargoEditado: "pagos.recargo",
+  pagoAcreditado: "pago.acreditar",
 } as const;
 
 /** Los datos de la fila, armados igual para las dos formas de anotar. */

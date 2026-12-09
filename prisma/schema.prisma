@@ -133,11 +133,16 @@ model CuentaMercadoPago {
   /// codigo de la campaña.
   ///
   /// En 0 la rifa absorbe la comision y el numero sale lo mismo por los
-  /// dos medios. No es un si/no porque MP no cobra un numero fijo: cobra
-  /// segun como pague la persona, y eso se sabe despues del pago. Lo que
-  /// se carga aca es una estimacion y conviene que se pueda ajustar sin
-  /// tocar codigo.
-  recargoPorciento Decimal   @default(0) @db.Decimal(5, 2)
+  /// dos medios.
+  ///
+  /// No es un si/no porque MP no cobra un numero fijo: cobra segun como
+  /// pague la persona, y eso se sabe despues del pago. El default es el
+  /// costo de pagar con saldo en cuenta (0,80% + IVA), porque la decision
+  /// tomada fue suponer que todos pagan asi; a quien pague con credito el
+  /// club le absorbe la diferencia. Es una estimacion a proposito, y se
+  /// ajusta desde /admin/pagos sin tocar codigo, porque MP cambia sus
+  /// aranceles mas seguido que este codigo.
+  recargoPorciento Decimal   @default(0.97) @db.Decimal(5, 2)
   conectadaPor     String
   conectadaAt      DateTime  @default(now())
   editadaPor       String?

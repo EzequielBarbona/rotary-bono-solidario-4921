@@ -17,7 +17,16 @@ import { raffleConfig } from "@/lib/config";
  * hizo asi.
  */
 
-const API = "https://api.mercadopago.com";
+/*
+ * La API de MP. MP_API_BASE existe para poder probar el webhook contra un
+ * servidor de mentira, y **se ignora en produccion a proposito**: una
+ * variable mal puesta en Vercel mandaria los tokens de los clubes a otro
+ * lado, y eso no puede depender de que nadie se equivoque.
+ */
+const API =
+  process.env.NODE_ENV !== "production" && process.env.MP_API_BASE
+    ? process.env.MP_API_BASE
+    : "https://api.mercadopago.com";
 
 /*
  * El authorize es del dominio argentino a proposito. MP tiene uno por
@@ -66,6 +75,36 @@ export function urlDeAutorizacion(state: string): string {
     redirect_uri: urlDeVuelta(),
   });
   return `${AUTORIZAR}?${p}`;
+}
+
+/*
+ * El `state` que va y vuelve de Mercado Pago.
+ *
+ * Se cifra con la misma clave que los tokens, que ademas autentica: asi
+ * no hace falta guardarlo en ningun lado ni confiar en que vuelva
+ * intacto. Lleva la campaña, quien lo pidio y hasta cuando vale.
+ *
+ * Que lleve el usuario no es de mas. Sin eso, alguien podria hacerle
+ * abrir a un admin una URL de vuelta con *su* codigo de autorizacion y
+ * quedarse con el cobro de una campaña del distrito.
+ */
+export function armarEstado(campania: string, usuarioId: number | null): string {
+  return cifrar(
+    JSON.stringify({ campania, usuarioId, vence: Date.now() + 15 * 60 * 1000 })
+  );
+}
+
+export function leerEstado(
+  state: string
+): { campania: string; usuarioId: number | null } | null {
+  try {
+    const d = JSON.parse(descifrar(state));
+    if (typeof d?.campania !== "string" || typeof d?.vence !== "number") return null;
+    if (d.vence < Date.now()) return null;
+    return { campania: d.campania, usuarioId: d.usuarioId ?? null };
+  } catch {
+    return null;
+  }
 }
 
 type Token = {
@@ -198,14 +237,6 @@ export async function guardarCuenta(opciones: {
     update: { ...datos, editadaPor: quien, editadaAt: new Date() },
     create: { campania, ...datos, conectadaPor: quien },
   });
-}
-
-/** El precio que se le cobra por MP, con el recargo de la rifa aplicado. */
-export function conRecargo(monto: number, recargoPorciento: number): number {
-  if (recargoPorciento <= 0) return monto;
-  // Se redondea para arriba al peso: cobrar centavos en una rifa de bonos
-  // no tiene sentido y el redondeo para abajo lo pagaria el club.
-  return Math.ceil(monto * (1 + recargoPorciento / 100));
 }
 
 /**

@@ -69,7 +69,7 @@ const SENTENCIAS = [
     "accessToken" TEXT NOT NULL,
     "refreshToken" TEXT NOT NULL,
     "vencimientoToken" TIMESTAMP(3) NOT NULL,
-    "recargoPorciento" DECIMAL(5,2) NOT NULL DEFAULT 0,
+    "recargoPorciento" DECIMAL(5,2) NOT NULL DEFAULT 0.97,
     "conectadaPor" TEXT NOT NULL,
     "conectadaAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "editadaPor" TEXT,
