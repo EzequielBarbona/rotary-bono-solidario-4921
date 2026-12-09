@@ -112,6 +112,10 @@ export function BuyerForm({
   }
 
   const total = selectedNumbers.length * ticketPriceArs;
+  // Lo que de verdad va a pagar, segun el medio que eligio.
+  const totalAPagar = porMercadoPago
+    ? selectedNumbers.length * precioMercadoPago
+    : total;
   const kids = mostrarImpactoPolio ? childrenProtected(total) : 0;
   const pictogram = pictogramScale(kids, kids);
   const numbersText = [...selectedNumbers]
@@ -175,7 +179,16 @@ export function BuyerForm({
         </p>
         <p>
           <span className="font-semibold">Total:</span>{" "}
-          <span className="font-extrabold">{formatArs(total)}</span>
+          <span className="font-extrabold">{formatArs(totalAPagar)}</span>
+          {/* Si el de arriba dijera siempre el precio de transferencia,
+              el comprador veria un numero aca y otro distinto en el
+              boton: la forma mas corta de que desconfie y se vaya. */}
+          {porMercadoPago && totalAPagar !== total && (
+            <span className="text-sm text-rotary-ink/60">
+              {" "}
+              (con el recargo de Mercado Pago)
+            </span>
+          )}
         </p>
         {kids > 0 && (
           <>
@@ -261,7 +274,9 @@ export function BuyerForm({
 
       {porMercadoPago && (
         <div className="border border-rotary-azure/30 bg-rotary-azure/5 rounded-lg p-4 text-sm text-rotary-ink flex flex-col gap-1.5">
-          <p className="font-bold">Vas a pagar {formatArs(precioMercadoPago * quantity)}</p>
+          {/* El monto no se repite: ya esta arriba de todo. Repetirlo
+              invita a compararlos y a dudar de cual vale. */}
+          <p className="font-bold">Vas a pagar con Mercado Pago</p>
           <p className="text-rotary-ink/70">
             Al terminar de completar tus datos te llevamos a Mercado Pago. Desde la
             computadora te va a mostrar un QR para escanear con el celular. Cuando el pago
@@ -309,7 +324,9 @@ export function BuyerForm({
         />
         <input
           required
-          placeholder={documento.pedido}
+          // Con Mercado Pago nadie transfiere, asi que el texto de la
+          // campaña —"DNI de quien transfiere"— no describe nada.
+          placeholder={porMercadoPago ? documento.etiqueta : documento.pedido}
           value={buyerCuit}
           onChange={(e) => setBuyerCuit(e.target.value)}
           // En el celular abre el teclado numerico, que es con lo que se
