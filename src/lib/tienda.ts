@@ -119,3 +119,145 @@ export function titularDeTienda(titular: string): boolean {
   const leido = leerTitular(titular);
   return leido?.tipo === "club" || leido?.tipo === "distrito";
 }
+
+/* ------------------------------------------------------------------ *
+ *                             Los productos                           *
+ * ------------------------------------------------------------------ */
+
+/*
+ * El nombre de la variante de un producto que no tiene nada que elegir.
+ *
+ * Las variantes existen siempre en la base, aunque el formulario no las
+ * pregunte: el stock, la reserva y lo que se cobra viven en la variante,
+ * asi que si un producto simple no tuviera ninguna habria dos caminos
+ * para todo —uno con variante y otro sin— y el del carrito es el que no
+ * puede equivocarse. Lo que decide el panel es cuanto de eso se muestra:
+ * un producto simple pide un solo numero de stock y nadie se entera de
+ * que debajo hay una fila llamada "Único".
+ */
+export const VARIANTE_UNICA = "Único";
+
+export const CAMPOS_PRODUCTO = {
+  id: true,
+  slug: true,
+  titular: true,
+  nombre: true,
+  descripcion: true,
+  precioArs: true,
+  estado: true,
+  esFisico: true,
+  pesoGramos: true,
+  largoCm: true,
+  anchoCm: true,
+  altoCm: true,
+  localidadOrigen: true,
+  provinciaOrigen: true,
+  codigoPostalOrigen: true,
+  aceptaEnvio: true,
+  aceptaRetiroEnEventos: true,
+  aceptaRetiroAcordado: true,
+  detalleRetiro: true,
+  envioFijoArs: true,
+  envioGratisDesdeArs: true,
+  creadoPor: true,
+  creadoAt: true,
+  editadoPor: true,
+  editadoAt: true,
+  fotos: {
+    select: { id: true, url: true, alt: true, orden: true },
+    orderBy: { orden: "asc" },
+  },
+  variantes: {
+    select: {
+      id: true,
+      nombre: true,
+      codigo: true,
+      stock: true,
+      reservado: true,
+      precioArs: true,
+      pesoGramos: true,
+      orden: true,
+      activa: true,
+    },
+    orderBy: { orden: "asc" },
+  },
+  eventos: { select: { eventoId: true } },
+} satisfies Prisma.ProductoSelect;
+
+export type Producto = Prisma.ProductoGetPayload<{ select: typeof CAMPOS_PRODUCTO }>;
+export type Variante = Producto["variantes"][number];
+
+/** Lo que se puede vender hoy: lo reservado es de alguien que esta pagando. */
+export const disponible = (v: Variante) => Math.max(0, v.stock - v.reservado);
+
+export const stockDe = (p: Producto) =>
+  p.variantes.filter((v) => v.activa).reduce((suma, v) => suma + disponible(v), 0);
+
+/** Si el panel lo muestra sin la tabla de variantes. */
+export const esSimple = (p: Producto) =>
+  p.variantes.length === 1 && p.variantes[0].nombre === VARIANTE_UNICA;
+
+/**
+ * Los productos que esta persona puede tocar.
+ *
+ * `titulares` en null quiere decir todos: es quien coordina la tienda
+ * desde el distrito. Un club recibe solo los suyos, y no por prolijidad
+ * de la pantalla: la lista trae stock y pedidos de cada producto.
+ */
+export async function productosDelPanel(titulares: string[] | null): Promise<Producto[]> {
+  return prisma.producto.findMany({
+    where: titulares ? { titular: { in: titulares } } : undefined,
+    select: CAMPOS_PRODUCTO,
+    orderBy: [{ estado: "asc" }, { nombre: "asc" }],
+  });
+}
+
+/**
+ * Lo que le falta a un producto para poder publicarse.
+ *
+ * La foto no esta en la lista a proposito: un producto sin foto se vende
+ * mal, pero se vende. Lo que si traba es lo que deja al comprador sin
+ * saber a quien le compra o sin forma de recibir lo que pago.
+ */
+export function faltaParaPublicar(p: Producto, v: Vendedor | null): string[] {
+  const falta: string[] = [];
+  if (!v) falta.push("el club no está cargado como vendedor");
+  else if (!v.activo) falta.push("el club no está vendiendo");
+  else {
+    const suyo = faltaParaVender(v);
+    if (suyo.length > 0) falta.push(`al club le falta cargar ${suyo.join(", ")}`);
+  }
+  if (p.precioArs <= 0) falta.push("falta el precio");
+  if (p.esFisico && !p.aceptaEnvio && !p.aceptaRetiroEnEventos && !p.aceptaRetiroAcordado) {
+    falta.push("falta decir cómo se entrega");
+  }
+  return falta;
+}
+
+export function slugDeProducto(nombre: string): string {
+  const base = nombre
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return base || "producto";
+}
+
+/**
+ * Un slug que no este tomado. El del producto **no se recalcula al
+ * editar**, por lo mismo que el del evento: es el link que alguien
+ * reparte por WhatsApp.
+ */
+export async function slugLibreDeProducto(base: string, exceptoId?: number): Promise<string> {
+  for (let intento = 1; intento < 50; intento++) {
+    const candidato = intento === 1 ? base : `${base}-${intento}`;
+    const tomado = await prisma.producto.findUnique({
+      where: { slug: candidato },
+      select: { id: true },
+    });
+    if (!tomado || tomado.id === exceptoId) return candidato;
+  }
+  return `${base}-${Date.now()}`;
+}

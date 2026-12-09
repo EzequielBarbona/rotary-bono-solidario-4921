@@ -106,6 +106,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
 | `lib/tienda.ts` | La ficha de cada club que vende y qué le falta para poder publicar. |
 | `lib/cuit.ts` | El dígito verificador del CUIT, **sin tocar la base**: lo usa el formulario. |
+| `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -262,6 +263,31 @@ y `reservado`: lo disponible es la resta. Asi una reserva que vence no
 tiene que devolver nada, solo bajar `reservado`, y nunca queda un stock
 inventado por una suma que se hizo dos veces. Las reservas de Mercado Pago
 vencen a los 30 minutos, igual que en la rifa; las de transferencia no.
+
+**Las variantes existen siempre, aunque el formulario no las pregunte.**
+El stock, la reserva y el precio viven en `ProductoVariante`, asi que un
+producto sin ninguna obligaria a tener dos caminos para todo —uno con
+variante y otro sin— y el del carrito es el que no puede equivocarse. Un
+producto simple tiene una sola fila, llamada "Único", y el panel muestra
+un solo casillero de stock: nadie se entera de que esta ahi. Prender las
+variantes **le cambia el nombre a esa fila** en vez de agregar una al
+lado, que es como queda un talle fantasma arriba de los talles de verdad.
+
+**Un producto publicado que deja de poder entregarse sale de la tienda en
+el mismo guardado.** Pasa de verdad: el club destilda "se manda por
+correo" para cargar el retiro y guarda antes de terminar. Dejarlo
+publicado es tener a la venta algo que nadie puede recibir, y el que lo
+nota es el comprador. Lo mismo vale al reves: la pantalla dice que falta
+y el boton de publicar no se puede apretar, pero **la ruta lo vuelve a
+chequear**, porque entre que se dibujo la lista y el click el club pudo
+quedar desactivado.
+
+**Lo que se vendio no se borra.** Un producto con pedidos se pausa, que
+lo saca de la tienda igual; una variante con reservas no se saca mientras
+alguien la esta pagando, y una que alguna vez se vendio se desactiva en
+vez de borrarse, porque el pedido viejo tiene que seguir diciendo que
+talle se llevo. El slug del producto tampoco se recalcula al editar: es
+el link que alguien reparte.
 
 **El calendario es una seccion propia** (`EventoDistrito`), no una tabla
 de la tienda. El distrito carga ahi sus eventos y fechas importantes en

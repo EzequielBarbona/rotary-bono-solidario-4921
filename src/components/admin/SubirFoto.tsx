@@ -22,11 +22,15 @@ export function SubirFoto({
   onCambio,
   etiqueta = "Subir una foto",
   alto = "h-40",
+  // A donde se sube. Cada seccion tiene la suya porque el permiso que se
+  // pide no es el mismo: el Informativo no lo carga el mismo que la tienda.
+  endpoint = "/api/admin/informativo/foto",
 }: {
   url: string | null;
   onCambio: (url: string | null) => void;
   etiqueta?: string;
   alto?: string;
+  endpoint?: string;
 }) {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +43,7 @@ export function SubirFoto({
     try {
       const cuerpo = new FormData();
       cuerpo.append("archivo", archivo);
-      const r = await fetch("/api/admin/informativo/foto", { method: "POST", body: cuerpo });
+      const r = await fetch(endpoint, { method: "POST", body: cuerpo });
       const datos = await r.json().catch(() => null);
       if (!r.ok || !datos?.url) {
         setError(datos?.error ?? "No se pudo subir la foto.");

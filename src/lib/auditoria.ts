@@ -98,6 +98,13 @@ export const ACCION = {
   eventoDespublicado: "evento.despublicar",
   eventoBorrado: "evento.borrar",
 
+  productoCreado: "producto.crear",
+  productoEditado: "producto.editar",
+  productoPublicado: "producto.publicar",
+  productoPausado: "producto.pausar",
+  productoBorrado: "producto.borrar",
+  productoFotoSubida: "producto.foto",
+
   vendedorCreado: "vendedor.crear",
   vendedorEditado: "vendedor.editar",
   vendedorActivado: "vendedor.activar",

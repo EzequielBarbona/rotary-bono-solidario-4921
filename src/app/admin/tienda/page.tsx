@@ -1,19 +1,28 @@
-import { puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
+import { alcancesDe, puedeSinAcotar, puedeSobreTitular, sesionActiva } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
-import { faltaParaVender, titularesLibres, vendedoresDelPanel } from "@/lib/tienda";
-import { formatArtDate } from "@/lib/dates";
+import { TITULAR_DISTRITO, titularDeClub } from "@/lib/titular";
+import {
+  esSimple,
+  faltaParaPublicar,
+  productosDelPanel,
+  stockDe,
+  vendedoresDelPanel,
+} from "@/lib/tienda";
+import { eventosConRetiro } from "@/lib/calendario";
+import { formatArtDiaLargo } from "@/lib/dates";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
 import {
-  PanelDeVendedores,
-  type VendedorEnPanel,
-} from "@/components/admin/PanelDeVendedores";
+  PanelDeProductos,
+  type ProductoEnPanel,
+} from "@/components/admin/PanelDeProductos";
 
-// Se lee en cada visita: el que acaba de dar de alta un club tiene que
-// verlo en la lista, no dentro de diez minutos.
+// Se lee en cada visita: el stock y lo reservado cambian solos con cada
+// compra, y un panel que muestre los de hace diez minutos hace que
+// alguien cargue stock encima de una venta.
 export const dynamic = "force-dynamic";
 
-export default async function TiendaPanel() {
+export default async function ProductosPanel() {
   const sesion = await sesionActiva();
   if (!sesion) return <AdminLogin />;
 
@@ -21,70 +30,112 @@ export default async function TiendaPanel() {
     return (
       <SinPermiso
         seccion="la tienda"
-        detalle="Acá se cargan los clubes que venden y sus productos."
+        detalle="Acá se cargan los productos de cada club y se publican."
       />
     );
   }
 
-  const vendedores = await vendedoresDelPanel();
-  const puedeEditar = puedeSinAcotar(sesion, "tienda.vendedores");
+  /*
+   * Que productos ve. El permiso de productos esta acotado al club, asi
+   * que quien lo tiene sobre un solo club ve los suyos. "Todo" es quien
+   * coordina la tienda desde el distrito.
+   */
+  const alcance = alcancesDe(sesion, "tienda.productos");
+  const titulares = alcance.todo
+    ? null
+    : [
+        ...alcance.valores.map((club) => titularDeClub(club) as string),
+        // Lo que vende el distrito lo toca solo quien tiene el permiso sin
+        // acotar, y ese ya cayo en la rama de arriba.
+      ];
+
+  const [productos, vendedores, eventos] = await Promise.all([
+    productosDelPanel(titulares),
+    vendedoresDelPanel(),
+    eventosConRetiro(),
+  ]);
+
+  const porTitular = new Map(vendedores.map((v) => [v.titular, v]));
+  const anioActual = new Date().getUTCFullYear();
 
   /*
-   * Cuantos productos y pedidos tiene cada club, en dos consultas y no en
-   * dos por fila. Con 121 clubes posibles, una consulta por fila son 242
-   * viajes a la base para dibujar una lista.
+   * Cuantas veces se vendio cada producto, en una consulta. Decide si el
+   * boton de borrar se ofrece: lo vendido no se borra.
    */
-  const porProductos = await prisma.producto.groupBy({
-    by: ["titular", "estado"],
-    _count: { _all: true },
+  const vendidos = new Map(
+    (
+      await prisma.pedidoItem.groupBy({ by: ["productoId"], _count: { _all: true } })
+    ).map((f) => [f.productoId, f._count._all])
+  );
+
+  const paraElPanel: ProductoEnPanel[] = productos.map((p) => {
+    const vendedor = porTitular.get(p.titular) ?? null;
+    return {
+      id: p.id,
+      slug: p.slug,
+      titular: p.titular,
+      vendedor: vendedor?.nombre ?? p.titular,
+      nombre: p.nombre,
+      descripcion: p.descripcion ?? "",
+      precioArs: p.precioArs,
+      estado: p.estado,
+      esFisico: p.esFisico,
+      pesoGramos: p.pesoGramos,
+      largoCm: p.largoCm,
+      anchoCm: p.anchoCm,
+      altoCm: p.altoCm,
+      localidadOrigen: p.localidadOrigen ?? "",
+      provinciaOrigen: p.provinciaOrigen ?? "",
+      codigoPostalOrigen: p.codigoPostalOrigen ?? "",
+      aceptaEnvio: p.aceptaEnvio,
+      aceptaRetiroEnEventos: p.aceptaRetiroEnEventos,
+      aceptaRetiroAcordado: p.aceptaRetiroAcordado,
+      detalleRetiro: p.detalleRetiro ?? "",
+      envioFijoArs: p.envioFijoArs,
+      envioGratisDesdeArs: p.envioGratisDesdeArs,
+      fotos: p.fotos.map((f) => ({ url: f.url, alt: f.alt ?? "" })),
+      variantes: p.variantes
+        .filter((v) => v.activa)
+        .map((v) => ({
+          id: v.id,
+          nombre: v.nombre,
+          codigo: v.codigo ?? "",
+          stock: v.stock,
+          reservado: v.reservado,
+          precioArs: v.precioArs,
+          pesoGramos: v.pesoGramos,
+        })),
+      eventos: p.eventos.map((e) => e.eventoId),
+      simple: esSimple(p),
+      stock: stockDe(p),
+      falta: faltaParaPublicar(p, vendedor),
+      puedePublicar: puedeSobreTitular(sesion, "tienda.publicar", p.titular),
+      vendidos: vendidos.get(p.id) ?? 0,
+    };
   });
-  const porPedidos = await prisma.pedidoTienda.groupBy({
-    by: ["titular"],
-    _count: { _all: true },
-  });
 
-  const productos = new Map<string, { todos: number; publicados: number }>();
-  for (const fila of porProductos) {
-    const cuenta = productos.get(fila.titular) ?? { todos: 0, publicados: 0 };
-    cuenta.todos += fila._count._all;
-    if (fila.estado === "PUBLICADO") cuenta.publicados += fila._count._all;
-    productos.set(fila.titular, cuenta);
-  }
-  const pedidos = new Map(porPedidos.map((p) => [p.titular, p._count._all]));
-
-  const paraElPanel: VendedorEnPanel[] = vendedores.map((v) => ({
-    titular: v.titular,
-    nombre: v.nombre,
-    razonSocial: v.razonSocial ?? "",
-    cuit: v.cuit ?? "",
-    domicilio: v.domicilio ?? "",
-    localidad: v.localidad,
-    provincia: v.provincia,
-    codigoPostal: v.codigoPostal,
-    contactoEmail: v.contactoEmail,
-    contactoTelefono: v.contactoTelefono,
-    politicaCambios: v.politicaCambios ?? "",
-    activo: v.activo,
-    falta: faltaParaVender(v),
-    productos: productos.get(v.titular)?.todos ?? 0,
-    publicados: productos.get(v.titular)?.publicados ?? 0,
-    pedidos: pedidos.get(v.titular) ?? 0,
-    // La fecha se arma en el servidor con el huso argentino, igual que en
-    // el calendario: `toLocaleDateString` en el navegador mostraria la del
-    // telefono de quien mira.
-    cargado: v.editadoAt
-      ? `corregido por ${v.editadoPor} el ${formatArtDate(v.editadoAt)}`
-      : `cargado por ${v.creadoPor} el ${formatArtDate(v.creadoAt)}`,
-  }));
-
-  // Solo hace falta si va a dar de alta a alguien: son 121 nombres.
-  const libres = puedeEditar ? await titularesLibres() : [];
+  /*
+   * Para que clubes puede cargar. Un club desactivado no se ofrece: lo
+   * que cargue ahi no se va a poder publicar igual.
+   */
+  const elegibles = vendedores
+    .filter((v) => v.activo)
+    .filter((v) => (titulares ? titulares.includes(v.titular) : true))
+    .filter((v) => v.titular !== TITULAR_DISTRITO || puedeSinAcotar(sesion, "tienda.productos"))
+    .map((v) => ({ titular: v.titular, nombre: v.nombre }));
 
   return (
-    <PanelDeVendedores
-      vendedores={paraElPanel}
-      libres={libres}
-      puedeEditar={puedeEditar}
+    <PanelDeProductos
+      productos={paraElPanel}
+      vendedores={elegibles}
+      eventos={eventos.map((e) => ({
+        id: e.id,
+        titulo: e.titulo,
+        // El huso se resuelve en el servidor, como en el calendario.
+        cuando: [formatArtDiaLargo(e.inicioAt, anioActual), e.localidad]
+          .filter(Boolean)
+          .join(", "),
+      }))}
     />
   );
 }
