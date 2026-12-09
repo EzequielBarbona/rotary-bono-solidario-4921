@@ -104,6 +104,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
 | `lib/secreto.ts` | Cifra lo que se guarda y no es nuestro (los tokens de Mercado Pago). |
 | `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
+| `lib/tienda.ts` | La ficha de cada club que vende y qué le falta para poder publicar. |
+| `lib/cuit.ts` | El dígito verificador del CUIT, **sin tocar la base**: lo usa el formulario. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -216,6 +218,39 @@ que permite que un club conecte su cuenta **una sola vez** y le sirva para
 su rifa y para lo que venda en la tienda. Armar una segunda tabla de
 cuentas para la tienda hubiera obligado al mismo club a autorizar dos
 veces y a nosotros a mantener dos OAuth iguales.
+
+**El que vende tiene ficha propia, y no es el que la carga.** En
+`TiendaVendedor` va quién factura y quién responde: razón social, CUIT,
+domicilio, de dónde despacha y por dónde reclama el comprador. Es lo que
+la Ley de Defensa del Consumidor obliga a mostrar **antes** de pagar. No
+se confunde con la cuenta de quien sube los productos: la comisión del
+club cambia cada julio y el CUIT del club no, y un pedido de hace un año
+tiene que seguir diciendo a quién se le compró.
+
+Tres cosas decididas ahí:
+
+- **El titular no se cambia después del alta.** Los productos y los
+  pedidos apuntan a él; mover la ficha de un club a otro le pasaría al
+  segundo las ventas del primero, con la plata ya cobrada en la cuenta de
+  Mercado Pago del primero. Una ficha cargada sobre el club equivocado se
+  desactiva y se da de alta la correcta.
+- **Una ficha se puede guardar incompleta y no se puede publicar
+  incompleta.** Al dar de alta un club casi nunca se tiene el CUIT a
+  mano: obligarlo ahí termina en una pantalla abandonada o en un número
+  inventado. El control está donde empieza la venta
+  (`faltaParaVender()`), no donde se carga el dato.
+- **Un vendedor no se borra: se desactiva.** Sus productos salen de la
+  tienda y lo vendido queda en pie, porque el comprador tiene que poder
+  reclamar durante todo el plazo en que puede reclamar.
+
+Los permisos de la tienda están acotados a un club, pero el distrito
+también vende y "distrito" no es un club: no hay valor de alcance que lo
+nombre. Por eso `puedeSobreTitular()` en `lib/admin-auth.ts` resuelve lo
+del distrito con el permiso **sin acotar**, en vez de agregar un tercer
+tipo de alcance al editor de permisos y a las concesiones ya guardadas.
+Y quién es el vendedor lo define el distrito, no el club: `tienda.vendedores`
+va sin acotar, porque si un club pudiera editar su propia ficha podría
+cambiarse el CUIT después de haber vendido.
 
 **Un pedido es siempre de un solo vendedor.** Mercado Pago cobra un pago
 en una cuenta, asi que un carrito con productos de dos clubes no se puede

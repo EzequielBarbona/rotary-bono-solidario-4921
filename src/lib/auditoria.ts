@@ -98,6 +98,11 @@ export const ACCION = {
   eventoDespublicado: "evento.despublicar",
   eventoBorrado: "evento.borrar",
 
+  vendedorCreado: "vendedor.crear",
+  vendedorEditado: "vendedor.editar",
+  vendedorActivado: "vendedor.activar",
+  vendedorDesactivado: "vendedor.desactivar",
+
   cuentaMpConectada: "pagos.conectar",
   cuentaMpDesconectada: "pagos.desconectar",
   recargoEditado: "pagos.recargo",

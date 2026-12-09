@@ -185,6 +185,44 @@ export const PERMISOS = {
     alcance: null,
   },
 
+  // ---------------------------------------------------------- tienda
+  "tienda.ver": {
+    etiqueta: "Ver la tienda por dentro",
+    detalle: "Los clubes que venden, sus productos y sus pedidos.",
+    alcance: null,
+  },
+  /*
+   * Dar de alta a un club que vende es cargar quien factura y quien
+   * responde por lo que se vende: lo que el comprador va a ver como "a
+   * quien le estoy comprando". No es un dato mas de un formulario, asi
+   * que va sin alcance y marcado como delicado. Un club corrige sus
+   * productos; quien es el vendedor lo define el distrito.
+   */
+  "tienda.vendedores": {
+    etiqueta: "Dar de alta a los que venden",
+    detalle:
+      "Cargar y corregir la razón social, el CUIT, el domicilio y el contacto de cada club que vende en la tienda.",
+    alcance: null,
+    delicado: true,
+  },
+  "tienda.productos": {
+    etiqueta: "Cargar productos",
+    detalle:
+      "Crear y corregir los productos de su club: fotos, precio, stock, peso y cómo se entregan. No alcanza para publicarlos.",
+    alcance: "club",
+  },
+  "tienda.publicar": {
+    etiqueta: "Publicar un producto",
+    detalle: "Dejar un producto a la venta, o sacarlo de la tienda.",
+    alcance: "club",
+  },
+  "tienda.pedidos": {
+    etiqueta: "Atender los pedidos",
+    detalle:
+      "Ver los pedidos de su club, marcarlos preparados, despachados o entregados, y contestar los arrepentimientos.",
+    alcance: "club",
+  },
+
   // ---------------------------------------------------------- usuarios
   "usuarios.ver": {
     etiqueta: "Ver los usuarios",
@@ -252,6 +290,17 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
     id: "calendario",
     titulo: "Calendario del distrito",
     permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
+  },
+  {
+    id: "tienda",
+    titulo: "Tienda del distrito",
+    permisos: [
+      "tienda.ver",
+      "tienda.vendedores",
+      "tienda.productos",
+      "tienda.publicar",
+      "tienda.pedidos",
+    ],
   },
   {
     id: "pagos",
@@ -338,6 +387,22 @@ export const PLANTILLAS: {
       "Carga los eventos y las fechas importantes del distrito, y los publica. No toca ventas ni la tienda.",
     pideAlcance: null,
     permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
+  },
+  {
+    id: "vende-en-la-tienda",
+    nombre: "Vende en la tienda",
+    detalle:
+      "Carga y publica los productos de su club y atiende sus pedidos. No ve los de los demás clubes ni cambia los datos del vendedor.",
+    pideAlcance: "club",
+    permisos: ["tienda.ver", "tienda.productos", "tienda.publicar", "tienda.pedidos"],
+  },
+  {
+    id: "tienda-del-distrito",
+    nombre: "Administra la tienda",
+    detalle:
+      "Da de alta a los clubes que venden y ve la tienda entera. Para quien la coordina desde el distrito.",
+    pideAlcance: null,
+    permisos: ["tienda.ver", "tienda.vendedores", "tienda.productos", "tienda.publicar", "tienda.pedidos"],
   },
   {
     id: "informativo",

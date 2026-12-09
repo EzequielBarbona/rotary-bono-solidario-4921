@@ -7,6 +7,7 @@ import {
   type Permiso,
   type TipoAlcance,
 } from "@/lib/permisos";
+import { leerTitular } from "@/lib/titular";
 import {
   COOKIE_SESION,
   igualesEnTiempoConstante,
@@ -266,6 +267,34 @@ export function puede(sesion: SesionAdmin, permiso: Permiso, sobre?: string): bo
  */
 export const puedeSinAcotar = (sesion: SesionAdmin, permiso: Permiso) =>
   sesion.permisos.some((c) => c.permiso === permiso && c.alcance === TODO);
+
+/**
+ * Si puede hacer eso sobre lo que vende un titular de la tienda.
+ *
+ * Los permisos de la tienda estan acotados a un club, porque el que vende
+ * casi siempre es un club. Pero el distrito tambien puede vender, y
+ * "distrito" no es un club: no hay valor de alcance que lo nombre. En vez
+ * de inventar un tercer tipo de alcance —que habria que agregar al editor
+ * de permisos y a las concesiones ya guardadas— lo que vende el distrito
+ * lo toca solo quien tiene el permiso **sin acotar**. Es la regla que ya
+ * se cumple en la practica: quien coordina la tienda del distrito tiene el
+ * permiso sobre todos los clubes de todas formas.
+ *
+ * Una campaña no vende en la tienda (vende numeros de rifa), asi que un
+ * titular de campaña nunca da true: si aparece uno aca es un error de
+ * programacion, y negarlo es mas seguro que adivinar.
+ */
+export function puedeSobreTitular(
+  sesion: SesionAdmin,
+  permiso: Permiso,
+  titular: string
+): boolean {
+  const leido = leerTitular(titular);
+  if (!leido) return false;
+  if (leido.tipo === "club") return puede(sesion, permiso, leido.valor);
+  if (leido.tipo === "distrito") return puedeSinAcotar(sesion, permiso);
+  return false;
+}
 
 /** Los valores sobre los que tiene ese permiso, o "todo" si no esta acotado. */
 export function alcancesDe(
