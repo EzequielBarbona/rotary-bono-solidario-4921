@@ -103,6 +103,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/mercadopago.ts` | Conectar la cuenta de un club, crear el cobro y preguntar por un pago. |
 | `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
 | `lib/secreto.ts` | Cifra lo que se guarda y no es nuestro (los tokens de Mercado Pago). |
+| `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
@@ -197,6 +198,60 @@ dejan de poder leerse y cada club tiene que volver a autorizar.
 ```bash
 node ./scripts/respaldo.mjs          # siempre primero
 node ./scripts/migrar-pagos.mjs      # toca "Order": leer el encabezado del script
+```
+
+## La tienda y el calendario
+
+La tienda es la tercera seccion del sitio, al lado de las rifas y el
+Informativo. Los productos los carga un club desde el panel; el comprador
+elige envio a domicilio o retiro en un evento del distrito.
+
+**Quien vende se escribe como un titular, no como una campaña.** En
+`lib/titular.ts`: `campania:<slug>`, `club:<nombre>` o `distrito`. Antes la
+cuenta de Mercado Pago estaba atada a una campaña; pasar al titular es lo
+que permite que un club conecte su cuenta **una sola vez** y le sirva para
+su rifa y para lo que venda en la tienda. Armar una segunda tabla de
+cuentas para la tienda hubiera obligado al mismo club a autorizar dos
+veces y a nosotros a mantener dos OAuth iguales.
+
+**Un pedido es siempre de un solo vendedor.** Mercado Pago cobra un pago
+en una cuenta, asi que un carrito con productos de dos clubes no se puede
+pagar junto. La tienda no lo prohibe: va armando un carrito por club a
+medida que el comprador suma productos, y cada uno se paga por separado.
+
+**El stock se reserva, no se descuenta.** `ProductoVariante` tiene `stock`
+y `reservado`: lo disponible es la resta. Asi una reserva que vence no
+tiene que devolver nada, solo bajar `reservado`, y nunca queda un stock
+inventado por una suma que se hizo dos veces. Las reservas de Mercado Pago
+vencen a los 30 minutos, igual que en la rifa; las de transferencia no.
+
+**El calendario es una seccion propia** (`EventoDistrito`), no una tabla
+de la tienda. El distrito carga ahi sus eventos y fechas importantes, y
+marca cuales habilitan retiro y hasta cuando. La tienda lo usa de rebote:
+cuando un club acepta que un producto se retire en un evento, lo que elige
+es una fila de esa tabla.
+
+**Lo que pide la ley.** El comprador tiene que poder ver, antes de pagar,
+a quien le compra (razon social, CUIT, domicilio y contacto del club: por
+eso existe `TiendaVendedor`), el precio final con envio incluido, y las
+condiciones; queda guardado cuando las acepto. El **boton de
+arrepentimiento** (Resolucion 424/2020) tiene que estar a la vista en la
+pagina principal y resolverse en 10 dias corridos: lo que se pide queda en
+`Arrepentimiento`, en el panel, porque el que tiene que contestar es el
+club y por correo no se entera. **La factura la hace cada club por fuera
+del sitio.**
+
+**El envio se cotiza en un solo lugar.** Por ahora es una tarifa fija por
+producto, configurable desde el panel. Andreani y Correo Argentino cobran
+por el mayor entre el peso real y el volumetrico, de ahi que el producto
+pida peso **y** medidas: sin medidas, una caja grande y liviana sale mas
+barata en la pantalla que en la ventanilla. Cuando haya credenciales de
+Andreani se enchufa detras de la misma funcion y la tarifa fija queda como
+respaldo para cuando su API no contesta.
+
+```bash
+node ./scripts/respaldo.mjs           # siempre primero
+node ./scripts/migrar-tienda.mjs      # solo crea tablas nuevas
 ```
 
 ## El panel: cuentas y permisos
@@ -309,6 +364,13 @@ Para dar de alta los números de una campaña nueva:
   la API tampoco alcanza. La edición recién publicada daba 404 hasta dos
   minutos. La memoria corta es para pantallas dinámicas (la portada), no
   para las que tienen `revalidate`.
+- **Un slug y un titular son dos cadenas distintas.** Al generalizar la
+  cuenta de Mercado Pago de campaña a titular, `comoCobra(campania.slug)`
+  siguio compilando y la pantalla de compra dejo de ofrecer Mercado Pago
+  sin un solo error: el selector simplemente no aparecia. Por eso
+  `CadenaTitular` es un tipo marcado en `lib/titular.ts`. Si hay que pasar
+  una cadena que viene de la base o de un formulario, va por
+  `comoTitular()`, que devuelve `null` si no es un titular valido.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.

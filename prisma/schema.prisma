@@ -620,3 +620,359 @@ model ComiteIntegrante {
 
   @@index([anioRotario])
 }
+
+// ---------------------------------------------------------------------------
+// El calendario del distrito
+// ---------------------------------------------------------------------------
+
+/// Un evento del distrito: una conferencia, una capacitacion, una asamblea.
+///
+/// Vive aca y no en la tienda porque el calendario es una seccion propia de
+/// la pagina. La tienda lo usa de rebote: cuando un club acepta que los
+/// productos se retiren en un evento, lo que elige es una fila de esta tabla.
+/// Por eso el calendario se carga primero aunque la pantalla publica venga
+/// despues.
+model EventoDistrito {
+  id           Int       @id @default(autoincrement())
+  /// Para la URL del evento: "conferencia-2027".
+  slug         String    @unique
+  titulo       String
+  /// Markdown liviano, igual que las notas del Informativo.
+  descripcion  String?
+  /// Con huso argentino, como todas las fechas del sitio.
+  inicioAt     DateTime
+  /// Vacio en un evento de un solo dia que no tiene hora de cierre.
+  finAt        DateTime?
+  /// Un evento de todo el dia no muestra hora. No alcanza con mirar
+  /// inicioAt: las 00:00 tambien son una hora valida.
+  todoElDia    Boolean   @default(false)
+  lugar        String?
+  direccion    String?
+  localidad    String?
+  provincia    String?
+  /// Si en este evento se puede retirar lo que se compro en la tienda. Es
+  /// una propiedad del evento y no del producto: hay eventos a los que el
+  /// distrito no quiere que se lleven cajas.
+  habilitaRetiro Boolean @default(false)
+  /// Hasta cuando se acepta comprar para retirar aca. Se corta antes del
+  /// evento para que el club llegue a preparar los pedidos.
+  retiroHastaAt  DateTime?
+  publicado    Boolean   @default(false)
+  creadoPor    String
+  creadoAt     DateTime  @default(now())
+  editadoPor   String?
+  editadoAt    DateTime?
+
+  retiros      ProductoEvento[]
+  pedidos      PedidoTienda[]
+
+  @@index([publicado, inicioAt])
+  @@index([habilitaRetiro, inicioAt])
+}
+
+// ---------------------------------------------------------------------------
+// La tienda
+// ---------------------------------------------------------------------------
+
+enum EstadoProducto {
+  BORRADOR
+  PUBLICADO
+  PAUSADO
+}
+
+enum ModoEntrega {
+  ENVIO_DOMICILIO
+  RETIRO_EVENTO
+  /// En el club, o donde el vendedor acuerde con el comprador.
+  RETIRO_ACORDADO
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  PAGADO
+  EN_PREPARACION
+  ENVIADO
+  ENTREGADO
+  CANCELADO
+  EXPIRADO
+  DEVUELTO
+}
+
+/// Quien vende. Es la contracara publica de CuentaMercadoPago: ahi esta con
+/// que cuenta cobra, aca estan los datos que la ley obliga a mostrar.
+///
+/// Se identifica con el mismo "titular" que la cuenta de cobro
+/// ("club:<nombre>", "distrito"), asi un club conecta Mercado Pago una sola
+/// vez y le sirve para la rifa y para la tienda.
+model TiendaVendedor {
+  id              Int      @id @default(autoincrement())
+  titular         String   @unique
+  /// Como se muestra: "Rotary Club de Neuquen".
+  nombre          String
+  /// Razon social, CUIT y domicilio: la Ley de Defensa del Consumidor exige
+  /// que el comprador sepa a quien le esta comprando antes de pagar. La
+  /// factura la hace cada club por fuera de la pagina, pero el dato tiene
+  /// que estar a la vista igual.
+  razonSocial     String?
+  cuit            String?
+  domicilio       String?
+  /// Desde donde sale lo que vende. Es el punto de partida del calculo de
+  /// envio; cada producto puede pisarlo si esta guardado en otro lado.
+  localidad       String
+  provincia       String
+  codigoPostal    String
+  /// Por donde reclama el comprador. Tambien es obligatorio publicarlo.
+  contactoEmail   String
+  contactoTelefono String
+  /// Lo que el club quiera agregar sobre cambios y devoluciones, arriba de
+  /// lo que ya dice la ley.
+  politicaCambios String?
+  activo          Boolean  @default(true)
+  creadoPor       String
+  creadoAt        DateTime @default(now())
+  editadoPor      String?
+  editadoAt       DateTime?
+
+  productos       Producto[]
+  pedidos         PedidoTienda[]
+}
+
+model Producto {
+  id          Int            @id @default(autoincrement())
+  /// Para la URL: /tienda/<slug>. Unico en todo el sitio y no por vendedor,
+  /// asi el link no depende de quien vende.
+  slug        String         @unique
+  titular     String
+  vendedor    TiendaVendedor @relation(fields: [titular], references: [titular], onDelete: Restrict)
+  nombre      String
+  /// Markdown liviano.
+  descripcion String?
+  /// Precio en pesos, sin centavos. Una variante puede tener el suyo.
+  precioArs   Int
+  estado      EstadoProducto @default(BORRADOR)
+
+  /// Si hay algo fisico que mover. En falso, no pide domicilio ni calcula
+  /// envio (una inscripcion, una donacion con contraprestacion).
+  esFisico    Boolean        @default(true)
+
+  // --- lo que hace falta para cotizar un envio ---
+  /// Peso y medidas de la unidad empaquetada. Correo Argentino y Andreani
+  /// cobran por el mayor entre el peso real y el volumetrico, asi que los
+  /// dos datos hacen falta: sin medidas, una caja grande y liviana sale
+  /// mas barata en la pantalla que en la ventanilla.
+  pesoGramos  Int?
+  largoCm     Int?
+  anchoCm     Int?
+  altoCm      Int?
+  /// Donde esta guardado, si no es el domicilio del vendedor.
+  localidadOrigen    String?
+  provinciaOrigen    String?
+  codigoPostalOrigen String?
+
+  // --- como se entrega ---
+  aceptaEnvio          Boolean @default(true)
+  aceptaRetiroEnEventos Boolean @default(false)
+  aceptaRetiroAcordado  Boolean @default(false)
+  /// Donde y cuando se retira, cuando el retiro es acordado.
+  detalleRetiro         String?
+  /// Costo fijo del envio para este producto, en pesos. Mientras no haya
+  /// cuenta de Andreani es lo unico que hay; cuando la haya, queda como
+  /// respaldo para cuando la API no contesta.
+  envioFijoArs          Int?
+  /// A partir de cuanto el envio es gratis. Vacio: nunca.
+  envioGratisDesdeArs   Int?
+
+  creadoPor   String
+  creadoAt    DateTime  @default(now())
+  editadoPor  String?
+  editadoAt   DateTime?
+
+  fotos       ProductoFoto[]
+  variantes   ProductoVariante[]
+  eventos     ProductoEvento[]
+  items       PedidoItem[]
+
+  @@index([estado, titular])
+  @@index([titular])
+}
+
+model ProductoFoto {
+  id         Int      @id @default(autoincrement())
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  /// En Vercel Blob, como las fotos del Informativo.
+  url        String
+  /// Texto alternativo: lo lee quien usa lector de pantalla.
+  alt        String?
+  orden      Int      @default(0)
+  subidaPor  String
+  subidaAt   DateTime @default(now())
+
+  @@index([productoId, orden])
+}
+
+/// Una variante es lo que efectivamente se compra y lo que tiene stock.
+///
+/// Todo producto tiene al menos una, aunque no se venda en talles: asi el
+/// carrito y el stock tienen siempre una sola forma, en vez de un camino
+/// para los productos con variantes y otro para los que no.
+model ProductoVariante {
+  id          Int      @id @default(autoincrement())
+  productoId  Int
+  producto    Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  /// "Talle M", "Azul", o "Unico" cuando no hay nada que elegir.
+  nombre      String
+  /// El codigo que usa el club para encontrarlo, si usa alguno.
+  codigo      String?
+  stock       Int      @default(0)
+  /// Reservado por pedidos que todavia no se pagaron. El disponible es
+  /// stock - reservado: asi una reserva que vence no necesita devolver
+  /// nada, solo bajar este numero.
+  reservado   Int      @default(0)
+  /// Pisa el precio del producto. Vacio: vale el del producto.
+  precioArs   Int?
+  /// Pisa el peso del producto, cuando una variante pesa distinto.
+  pesoGramos  Int?
+  orden       Int      @default(0)
+  activa      Boolean  @default(true)
+
+  items       PedidoItem[]
+
+  @@unique([productoId, nombre])
+  @@index([productoId, orden])
+}
+
+/// En que eventos del calendario se puede retirar este producto.
+model ProductoEvento {
+  productoId Int
+  producto   Producto       @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  eventoId   Int
+  evento     EventoDistrito @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+
+  @@id([productoId, eventoId])
+  @@index([eventoId])
+}
+
+/// Un pedido de la tienda. **Siempre de un solo vendedor**: Mercado Pago
+/// cobra un pago en una cuenta, asi que un carrito con productos de dos
+/// clubes se parte en dos pedidos que se pagan por separado.
+model PedidoTienda {
+  id       Int            @id @default(autoincrement())
+  titular  String
+  vendedor TiendaVendedor @relation(fields: [titular], references: [titular], onDelete: Restrict)
+
+  compradorNombre    String
+  compradorEmail     String
+  compradorTelefono  String
+  compradorDocumento String
+
+  modoEntrega ModoEntrega
+  /// El evento donde lo retira, cuando el modo es RETIRO_EVENTO.
+  eventoId    Int?
+  evento      EventoDistrito? @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+  /// El domicilio, cuando el modo es ENVIO_DOMICILIO. Suelto y no en otra
+  /// tabla porque es una direccion congelada: si el comprador se muda, el
+  /// pedido se envio al domicilio que estaba cuando compro.
+  envioCalle      String?
+  envioNumero     String?
+  envioPisoDepto  String?
+  envioLocalidad  String?
+  envioProvincia  String?
+  envioCodigoPostal String?
+  envioNotas      String?
+  /// Como se cotizo el envio: "fijo", "andreani", "correo-argentino". Sirve
+  /// para entender un costo viejo cuando la tarifa ya cambio.
+  envioMetodo     String?
+
+  subtotalArs Int
+  envioArs    Int @default(0)
+  /// El recargo por pagar con Mercado Pago, con la misma regla que la rifa.
+  recargoArs  Int @default(0)
+  totalArs    Int
+
+  estado    EstadoPedido @default(PENDIENTE)
+  medioPago MedioPago    @default(TRANSFERENCIA)
+
+  /// La captura de la transferencia. Vacia en un pedido de Mercado Pago.
+  receiptImage    Bytes?
+  receiptMimeType String?
+  receiptHash     String?
+
+  /// Unico, por lo mismo que en Order: el aviso del webhook llega repetido
+  /// y es la base la que impide acreditar dos veces.
+  mpPagoId        String? @unique
+  mpPreferenciaId String?
+  mpEstado        String?
+
+  /// Cuando vence la reserva de stock. Solo los pedidos de Mercado Pago
+  /// vencen solos, igual que en la rifa.
+  expiresAt DateTime?
+
+  /// Que acepto y cuando. La ley pide que el comprador haya podido leer las
+  /// condiciones antes de pagar; guardar la fecha es la unica prueba de eso
+  /// que queda despues.
+  aceptoTerminosAt DateTime?
+
+  seguimiento  String?
+  transportista String?
+  notasInternas String?
+
+  creadoAt   DateTime  @default(now())
+  pagadoAt   DateTime?
+  enviadoAt  DateTime?
+  entregadoAt DateTime?
+
+  items    PedidoItem[]
+  arrepentimientos Arrepentimiento[]
+
+  @@index([titular, estado, creadoAt])
+  @@index([estado, medioPago, expiresAt])
+  @@index([compradorEmail])
+  @@index([eventoId])
+}
+
+/// Una linea del pedido, con el nombre y el precio congelados.
+///
+/// Se copian a proposito: el club cambia el precio o le corrige el nombre al
+/// producto y el pedido de la semana pasada tiene que seguir diciendo lo que
+/// el comprador vio cuando pago.
+model PedidoItem {
+  id        Int          @id @default(autoincrement())
+  pedidoId  Int
+  pedido    PedidoTienda @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  /// Restrict y no Cascade: un producto que se vendio no se borra.
+  productoId Int
+  producto   Producto     @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  varianteId Int
+  variante   ProductoVariante @relation(fields: [varianteId], references: [id], onDelete: Restrict)
+
+  nombreProducto String
+  nombreVariante String
+  precioUnitarioArs Int
+  cantidad       Int
+  pesoGramos     Int?
+
+  @@index([pedidoId])
+  @@index([productoId])
+}
+
+/// El boton de arrepentimiento (Resolucion 424/2020). Tiene que estar en la
+/// pagina principal y resolverse en 10 dias corridos desde la entrega.
+///
+/// Queda anotado aca y no solo en un correo porque el que tiene que
+/// contestar es el club, y si no esta en el panel no se entera.
+model Arrepentimiento {
+  id       Int          @id @default(autoincrement())
+  pedidoId Int
+  pedido   PedidoTienda @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  /// Quien lo pidio: el correo con el que compro.
+  pedidoPorEmail String
+  motivo   String?
+  creadoAt DateTime     @default(now())
+  atendidoPor String?
+  atendidoAt  DateTime?
+  resolucion  String?
+
+  @@index([pedidoId])
+  @@index([atendidoAt])
+}
