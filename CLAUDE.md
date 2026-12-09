@@ -99,7 +99,10 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/sesion-usuario.ts` | Las sesiones, que viven en la base. |
 | `lib/auditoria.ts` | Quién hizo cada cosa. |
 | `lib/panel-sesion.ts` | Qué campaña mira el panel. |
-| `lib/tickets.ts` | La grilla y las reservas. **Las reservas no vencen solas**: solo las libera un admin. |
+| `lib/tickets.ts` | La grilla y las reservas. **Las de transferencia no vencen solas**: las libera un admin. Las de Mercado Pago vencen a los 30 min. |
+| `lib/mercadopago.ts` | Conectar la cuenta de un club, crear el cobro y preguntar por un pago. |
+| `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
+| `lib/secreto.ts` | Cifra lo que se guarda y no es nuestro (los tokens de Mercado Pago). |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
@@ -126,6 +129,75 @@ Dos, las dos en el registro:
 El PolioPlus tiene cosas propias que las demás campañas no comparten:
 textos en `lib/copy.ts`, su tarjeta en `lib/tarjeta.tsx`, el impacto en
 vacunas, el ranking por club y el padrón del distrito.
+
+## Cómo se cobra
+
+Dos medios, y la diferencia entre ellos no es cosmética.
+
+**Transferencia al alias.** Es el que no paga comisión. El comprador sube
+la captura y **una persona** la mira y confirma desde el panel. La cuenta
+de cada campaña está en `lib/campanias.ts`.
+
+**Mercado Pago.** Se confirma solo. Cada club autoriza su propia cuenta
+por OAuth desde `/admin/pagos`, y la plata cae **en la cuenta del club**:
+nunca pasa por una del distrito. Dos rifas de dos clubes pueden estar
+vendiendo el mismo día, cada una cobrando en lo suyo. Cobrar todo junto y
+repartir después sería mucho más fácil de programar y un problema
+contable para el distrito, que pasaría a recibir plata que no es suya.
+
+El recargo por pagar con MP es **un porcentaje por rifa**, no un sí/no,
+porque MP no cobra un número fijo: cobra según cómo pague la persona y eso
+se sabe después del pago. El valor por omisión cubre pagar con saldo en
+cuenta; **a quien pague con tarjeta de crédito, la diferencia la absorbe
+el club**. Fue una decisión tomada, no un descuido, y está dicha en la
+pantalla. Se ajusta desde `/admin/pagos` sin tocar código, porque MP
+cambia sus aranceles más seguido que este repositorio.
+
+### Las reglas que sostienen el webhook
+
+- **El aviso de MP no es prueba de nada.** Trae un id y nada más que
+  valga. El estado, el monto y de quién es el pago se le preguntan a MP
+  con ese id. Confiar en el cuerpo del aviso sería dejar que cualquiera
+  que conozca la URL acredite la orden que quiera.
+- **El mismo aviso llega varias veces.** La idempotencia no se apoya en
+  que el código se acuerde de chequear: `Order.mpPagoId` es única, así que
+  la base misma impide acreditar dos veces el mismo pago.
+- Se contesta 200 incluso cuando el pago no sirve. Un 500 hace que MP
+  reintente durante horas, y no hay reintento que arregle un pago
+  rechazado.
+- Solo se ofrecen los medios instantáneos. El efectivo por Rapipago queda
+  pendiente días y mientras tanto trabaría los números.
+
+### Las reservas y el vencimiento
+
+Las de transferencia **no vencen solas**, y eso no cambió: la regla existe
+para no soltar los números de alguien que ya transfirió y todavía no
+confirmamos. **Las de Mercado Pago vencen a los 30 minutos**, porque en un
+checkout abandonado no transfirió nadie. Sin eso, cada pestaña que alguien
+cierra deja números muertos hasta que un admin los libere a mano.
+
+La limpieza la hace `liberarVencidasDeMercadoPago()` al leer la grilla y
+antes de reservar, **no una tarea programada**: no hay ninguna, el sitio
+corre en Vercel sin cron, y meter uno para esto sería una pieza más que
+puede fallar en silencio.
+
+### Las claves que hace falta configurar
+
+`MP_CLIENT_ID` y `MP_CLIENT_SECRET` (la aplicación del distrito en el
+panel de desarrolladores de MP, con
+`https://<el-sitio>/api/mercadopago/autorizar` como URL de redirección),
+`MP_WEBHOOK_SECRET` y `PAGOS_CLAVE`. Están explicadas en `.env.example`.
+Sin ellas el sitio cobra solo por transferencia y la pantalla lo avisa, no
+se rompe.
+
+`PAGOS_CLAVE` cifra los tokens de los clubes. Un token de MP no sirve solo
+para cobrar: con él se opera la cuenta. Si se cambia, los tokens guardados
+dejan de poder leerse y cada club tiene que volver a autorizar.
+
+```bash
+node ./scripts/respaldo.mjs          # siempre primero
+node ./scripts/migrar-pagos.mjs      # toca "Order": leer el encabezado del script
+```
 
 ## El panel: cuentas y permisos
 

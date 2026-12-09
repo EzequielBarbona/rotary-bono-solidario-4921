@@ -202,6 +202,26 @@ export async function cuentaDeCobro(campania: string): Promise<CuentaDeCobro | n
   };
 }
 
+/**
+ * Si una rifa acepta Mercado Pago y con cuanto recargo.
+ *
+ * Es lo que pregunta la pantalla publica de compra. No descifra ni renueva
+ * nada a proposito: `cuentaDeCobro` puede salir a hablar con MP para
+ * renovar el token, y eso no puede pasar en una pagina que abre cualquiera.
+ */
+export async function comoCobra(
+  campania: string
+): Promise<{ aceptaMercadoPago: boolean; recargoPorciento: number }> {
+  const fila = await prisma.cuentaMercadoPago.findUnique({
+    where: { campania },
+    select: { recargoPorciento: true },
+  });
+  return {
+    aceptaMercadoPago: Boolean(fila),
+    recargoPorciento: fila ? Number(fila.recargoPorciento) : 0,
+  };
+}
+
 /** Lo que el panel necesita saber sin tener que descifrar ningun token. */
 export async function cuentasConectadas() {
   const filas = await prisma.cuentaMercadoPago.findMany({ orderBy: { campania: "asc" } });

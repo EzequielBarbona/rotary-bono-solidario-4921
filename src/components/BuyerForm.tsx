@@ -20,6 +20,8 @@ export function BuyerForm({
   cuenta,
   soporte,
   clubInvitante,
+  aceptaMercadoPago,
+  precioMercadoPago,
 }: {
   /** Slug de la campaña: va con la reserva y define a donde se vuelve. */
   campania: string;
@@ -38,6 +40,10 @@ export function BuyerForm({
   soporte: Campania["soporte"];
   /** Club por cuyo link entro el comprador, si entro por uno. */
   clubInvitante: string | null;
+  /** Si la rifa tiene cuenta de Mercado Pago conectada (ver /admin/pagos). */
+  aceptaMercadoPago: boolean;
+  /** Lo que sale un numero por Mercado Pago, con el recargo de la rifa. */
+  precioMercadoPago: number;
 }) {
   const router = useRouter();
   const { quantity, selectedNumbers } = usePurchase();
@@ -50,6 +56,15 @@ export function BuyerForm({
   const [buyerClub, setBuyerClub] = useState(clubInvitante ?? "");
   const [otroClub, setOtroClub] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  /*
+   * Como va a pagar. Arranca siempre en transferencia, incluso cuando hay
+   * Mercado Pago: es el medio que no cobra comision, asi que es el que le
+   * conviene a la rifa. Quien prefiera pagar con la tarjeta lo elige.
+   */
+  const [medioPago, setMedioPago] = useState<"transferencia" | "mercadopago">(
+    "transferencia"
+  );
+  const porMercadoPago = aceptaMercadoPago && medioPago === "mercadopago";
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /*
@@ -106,7 +121,7 @@ export function BuyerForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!receiptFile) {
+    if (!porMercadoPago && !receiptFile) {
       marcarError("Subí una captura del comprobante de transferencia.");
       return;
     }
@@ -125,12 +140,23 @@ export function BuyerForm({
       if (pideClub) {
         formData.set("buyerClub", buyerClub === OTRO_CLUB ? otroClub.trim() : buyerClub);
       }
-      formData.set("receipt", receiptFile);
+      formData.set("medioPago", porMercadoPago ? "mercadopago" : "transferencia");
+      if (receiptFile && !porMercadoPago) formData.set("receipt", receiptFile);
 
       const res = await fetch("/api/reserve", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) {
         marcarError(data.error ?? "No se pudo completar la reserva.");
+        return;
+      }
+      /*
+       * Con Mercado Pago se sale del sitio: la pantalla de pago es de
+       * ellos. Se usa replace y no push para que el boton "atras" del
+       * celular no lo devuelva a un formulario que ya reservo los
+       * numeros, que es la forma mas facil de reservar dos veces.
+       */
+      if (data.irA) {
+        window.location.replace(data.irA);
         return;
       }
       router.push(`/orden/${data.orderId}`);
@@ -175,6 +201,35 @@ export function BuyerForm({
         )}
       </div>
 
+      {/* El selector solo aparece si la rifa tiene Mercado Pago conectado.
+          Sin eso no hay nada que elegir, y una sola opcion presentada como
+          eleccion es un paso de mas en la pantalla donde mas gente
+          abandona. */}
+      {aceptaMercadoPago && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="font-bold text-rotary-ink mb-2">¿Cómo querés pagar?</legend>
+          <MedioDePago
+            elegido={medioPago === "transferencia"}
+            onElegir={() => setMedioPago("transferencia")}
+            titulo="Transferencia"
+            precio={formatArs(ticketPriceArs)}
+            detalle="Transferís desde tu banco y subís la captura. Lo confirma una persona del comité, puede demorar unas horas."
+          />
+          <MedioDePago
+            elegido={medioPago === "mercadopago"}
+            onElegir={() => setMedioPago("mercadopago")}
+            titulo="Mercado Pago"
+            precio={formatArs(precioMercadoPago)}
+            detalle={
+              precioMercadoPago > ticketPriceArs
+                ? "Pagás en el momento y tus números quedan confirmados solos. Cuesta un poco más porque Mercado Pago cobra comisión."
+                : "Pagás en el momento y tus números quedan confirmados solos."
+            }
+          />
+        </fieldset>
+      )}
+
+      {!porMercadoPago && (
       <div className="border border-rotary-gold/40 bg-rotary-gold/10 rounded-lg p-4 flex flex-col gap-1.5 text-rotary-ink text-sm">
         <p className="font-bold">Transferí el total a esta cuenta</p>
         <p>
@@ -202,6 +257,18 @@ export function BuyerForm({
           Después subí la captura de esa transferencia en el formulario.
         </p>
       </div>
+      )}
+
+      {porMercadoPago && (
+        <div className="border border-rotary-azure/30 bg-rotary-azure/5 rounded-lg p-4 text-sm text-rotary-ink flex flex-col gap-1.5">
+          <p className="font-bold">Vas a pagar {formatArs(precioMercadoPago * quantity)}</p>
+          <p className="text-rotary-ink/70">
+            Al terminar de completar tus datos te llevamos a Mercado Pago. Desde la
+            computadora te va a mostrar un QR para escanear con el celular. Cuando el pago
+            entra, tus números quedan confirmados automáticamente.
+          </p>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         {/* Recuadro y no una linea fina de texto: el reclamo fue que el
@@ -308,6 +375,8 @@ export function BuyerForm({
           />
         ))}
 
+        {!porMercadoPago && (
+          <>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-rotary-ink">
             Captura del comprobante de transferencia
@@ -385,6 +454,8 @@ export function BuyerForm({
             </p>
           </div>
         </details>
+          </>
+        )}
 
         <details className="text-xs text-rotary-ink/50">
           <summary className="cursor-pointer hover:text-rotary-ink/75 transition-colors">
@@ -430,9 +501,61 @@ export function BuyerForm({
           disabled={submitting}
           className="bg-rotary-gold text-rotary-ink text-lg font-bold rounded-full py-3 hover:bg-rotary-gold-dark disabled:opacity-50 transition-colors"
         >
-          {submitting ? "Procesando..." : "Enviar y reservar"}
+          {submitting
+            ? porMercadoPago
+              ? "Abriendo Mercado Pago…"
+              : "Procesando..."
+            : porMercadoPago
+              ? "Pagar con Mercado Pago"
+              : "Enviar y reservar"}
         </button>
       </form>
     </div>
+  );
+}
+
+/**
+ * Una de las dos formas de pagar.
+ *
+ * Es un radio de verdad y no un div con onClick: se elige con las flechas
+ * del teclado, el lector de pantalla lo anuncia como grupo, y el label
+ * entero es el area de toque, que en un celular es lo que importa.
+ */
+function MedioDePago({
+  elegido,
+  onElegir,
+  titulo,
+  precio,
+  detalle,
+}: {
+  elegido: boolean;
+  onElegir: () => void;
+  titulo: string;
+  precio: string;
+  detalle: string;
+}) {
+  return (
+    <label
+      className={`flex gap-3 items-start border rounded-lg p-3 cursor-pointer transition-colors ${
+        elegido
+          ? "border-rotary-azure bg-rotary-azure/5"
+          : "border-rotary-ink/15 hover:border-rotary-ink/30"
+      }`}
+    >
+      <input
+        type="radio"
+        name="medio-de-pago"
+        checked={elegido}
+        onChange={onElegir}
+        className="mt-1 accent-rotary-azure"
+      />
+      <span className="flex flex-col gap-0.5">
+        <span className="font-semibold text-rotary-ink">
+          {titulo}{" "}
+          <span className="font-normal text-rotary-ink/70">— {precio} por número</span>
+        </span>
+        <span className="text-xs text-rotary-ink/60 text-pretty">{detalle}</span>
+      </span>
+    </label>
   );
 }

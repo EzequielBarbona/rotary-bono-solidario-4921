@@ -96,6 +96,7 @@ export const ACCION = {
   cuentaMpDesconectada: "pagos.desconectar",
   recargoEditado: "pagos.recargo",
   pagoAcreditado: "pago.acreditar",
+  ordenVencida: "orden.vencer",
 } as const;
 
 /** Los datos de la fila, armados igual para las dos formas de anotar. */

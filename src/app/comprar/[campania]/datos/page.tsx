@@ -4,6 +4,9 @@ import { campaniaDeSlug, DOCUMENTOS } from "@/lib/campanias";
 import { CLUB_COOKIE, clubDeSlug } from "@/lib/clubs";
 import { BuyerForm } from "@/components/BuyerForm";
 import { StepHeader } from "@/components/StepHeader";
+import { comoCobra } from "@/lib/mercadopago";
+import { conRecargo } from "@/lib/recargo";
+import { conLimite } from "@/lib/con-limite";
 
 // Lee la cookie del club que invito, asi que se arma por request.
 export const dynamic = "force-dynamic";
@@ -21,6 +24,16 @@ export default async function DatosPage({
     ? (await cookies()).get(CLUB_COOKIE)?.value
     : undefined;
   const clubInvitante = cookieClub ? clubDeSlug(cookieClub) : null;
+
+  /*
+   * Si esta rifa acepta Mercado Pago. Con conLimite porque es el ultimo
+   * paso de la compra: si la base tarda, se ofrece la transferencia —que
+   * siempre funciona— antes que dejar la pantalla colgada.
+   */
+  const cobro = await conLimite(comoCobra(campania.slug), {
+    aceptaMercadoPago: false,
+    recargoPorciento: 0,
+  });
 
   return (
     <main className="flex-1 max-w-lg w-full mx-auto px-4 py-10 flex flex-col gap-8">
@@ -40,6 +53,8 @@ export default async function DatosPage({
         cuenta={campania.cuenta}
         soporte={campania.soporte}
         clubInvitante={clubInvitante}
+        aceptaMercadoPago={cobro.aceptaMercadoPago}
+        precioMercadoPago={conRecargo(campania.precioArs, cobro.recargoPorciento)}
       />
     </main>
   );

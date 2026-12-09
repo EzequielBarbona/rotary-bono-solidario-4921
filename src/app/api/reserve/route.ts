@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { raffleConfig } from "@/lib/config";
 import { ReservationConflictError, reserveTickets } from "@/lib/tickets";
+import { prisma } from "@/lib/prisma";
+import { cuentaDeCobro, crearPreferencia } from "@/lib/mercadopago";
+import { conRecargo } from "@/lib/recargo";
 import { estadoDeVenta } from "@/lib/cierre";
 import {
   campaniaDeSlug,
@@ -114,27 +117,58 @@ export async function POST(request: Request) {
     );
   }
 
-  const receipt = form.get("receipt");
-  if (!(receipt instanceof File) || receipt.size === 0) {
-    return NextResponse.json(
-      { error: "Subí una captura del comprobante de transferencia." },
-      { status: 400 }
-    );
-  }
-  if (!receipt.type.startsWith("image/")) {
-    return NextResponse.json(
-      { error: "El comprobante tiene que ser una imagen." },
-      { status: 400 }
-    );
-  }
-  if (receipt.size > raffleConfig.maxReceiptSizeBytes) {
-    return NextResponse.json(
-      { error: "La imagen del comprobante es demasiado pesada." },
-      { status: 400 }
-    );
-  }
+  /*
+   * Como va a pagar. Lo pide el formulario y cambia dos cosas: si hace
+   * falta el comprobante, y quien confirma la orden despues.
+   */
+  const porMercadoPago = String(form.get("medioPago") ?? "") === "mercadopago";
 
-  const receiptImage = new Uint8Array(await receipt.arrayBuffer());
+  let receiptImage: Uint8Array<ArrayBuffer> | undefined;
+  let receiptMimeType: string | undefined;
+  let cuenta: Awaited<ReturnType<typeof cuentaDeCobro>> = null;
+
+  if (porMercadoPago) {
+    /*
+     * Que la rifa tenga cuenta conectada se chequea **antes** de reservar
+     * nada. Al reves, el comprador se quedaria con numeros tomados y una
+     * pantalla que no lo lleva a ningun lado.
+     */
+    cuenta = await cuentaDeCobro(campania.slug).catch((err) => {
+      console.error("[reserve] no se pudo leer la cuenta de MP", err);
+      return null;
+    });
+    if (!cuenta) {
+      return NextResponse.json(
+        {
+          error:
+            "Esta rifa no está aceptando Mercado Pago en este momento. Podés pagar por transferencia.",
+        },
+        { status: 409 }
+      );
+    }
+  } else {
+    const receipt = form.get("receipt");
+    if (!(receipt instanceof File) || receipt.size === 0) {
+      return NextResponse.json(
+        { error: "Subí una captura del comprobante de transferencia." },
+        { status: 400 }
+      );
+    }
+    if (!receipt.type.startsWith("image/")) {
+      return NextResponse.json(
+        { error: "El comprobante tiene que ser una imagen." },
+        { status: 400 }
+      );
+    }
+    if (receipt.size > raffleConfig.maxReceiptSizeBytes) {
+      return NextResponse.json(
+        { error: "La imagen del comprobante es demasiado pesada." },
+        { status: 400 }
+      );
+    }
+    receiptImage = new Uint8Array(await receipt.arrayBuffer());
+    receiptMimeType = receipt.type;
+  }
 
   try {
     const order = await reserveTickets({
@@ -145,9 +179,65 @@ export async function POST(request: Request) {
       // llegara igual, se descarta aca y no se guarda.
       buyerClub: campania.pideClub ? parsedFields.data.buyerClub : undefined,
       receiptImage,
-      receiptMimeType: receipt.type,
+      receiptMimeType,
+      medioPago: porMercadoPago ? "MERCADO_PAGO" : "TRANSFERENCIA",
     });
-    return NextResponse.json({ orderId: order.id, expiresAt: order.expiresAt });
+
+    if (!porMercadoPago || !cuenta) {
+      return NextResponse.json({ orderId: order.id, expiresAt: order.expiresAt });
+    }
+
+    /*
+     * El cobro en MP. El recargo se le suma aca y no al total de la
+     * orden: la orden vale lo que vale el bono, y el recargo es lo que
+     * cuesta pagarlo por este medio. Asi el webhook puede seguir
+     * controlando que lo pagado alcance para cubrir la orden, sin
+     * depender de cuanto valia el recargo cuando se creo el cobro.
+     */
+    try {
+      const preferencia = await crearPreferencia({
+        cuenta,
+        ordenId: order.id,
+        titulo: `${campania.nombreCorto} — ${order.ticketCount} ${
+          order.ticketCount === 1 ? "número" : "números"
+        }`,
+        monto: conRecargo(order.totalAmount, cuenta.recargoPorciento),
+        nombre: order.buyerName,
+        email: order.buyerEmail,
+        vence: order.expiresAt,
+      });
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { mpPreferenciaId: preferencia.id },
+      });
+      return NextResponse.json({
+        orderId: order.id,
+        expiresAt: order.expiresAt,
+        irA: preferencia.irA,
+      });
+    } catch (err) {
+      /*
+       * Si MP no acepta el cobro, los numeros quedarian reservados por
+       * una compra que no se puede pagar. Se liberan ya: esperar los
+       * treinta minutos del vencimiento seria dejar al comprador sin
+       * poder reintentar con los mismos numeros.
+       */
+      console.error("[reserve] MP no acepto el cobro, se libera la reserva", err);
+      await prisma.$transaction(async (tx) => {
+        await tx.order.update({ where: { id: order.id }, data: { status: "EXPIRADO" } });
+        await tx.ticket.updateMany({
+          where: { orderId: order.id },
+          data: { status: "DISPONIBLE", orderId: null, reservedAt: null },
+        });
+      });
+      return NextResponse.json(
+        {
+          error:
+            "Mercado Pago no pudo iniciar el pago. Probá de nuevo o pagá por transferencia.",
+        },
+        { status: 502 }
+      );
+    }
   } catch (error) {
     if (error instanceof ReservationConflictError) {
       return NextResponse.json({ error: error.message }, { status: 409 });
