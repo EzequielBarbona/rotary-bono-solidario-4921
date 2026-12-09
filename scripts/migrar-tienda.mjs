@@ -1,4 +1,4 @@
-// Crea las nueve tablas de la tienda y del calendario, en una transaccion.
+// Crea las diez tablas de la tienda y del calendario, en una transaccion.
 //
 // Es el SQL que imprime
 //
@@ -267,6 +267,56 @@ const SENTENCIAS = [
   `ALTER TABLE "PedidoItem" ADD CONSTRAINT "PedidoItem_varianteId_fkey" FOREIGN KEY ("varianteId") REFERENCES "ProductoVariante"("id") ON DELETE RESTRICT ON UPDATE CASCADE`,
   `ALTER TABLE "Arrepentimiento" DROP CONSTRAINT IF EXISTS "Arrepentimiento_pedidoId_fkey"`,
   `ALTER TABLE "Arrepentimiento" ADD CONSTRAINT "Arrepentimiento_pedidoId_fkey" FOREIGN KEY ("pedidoId") REFERENCES "PedidoTienda"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  /*
+   * Lo que se agrego despues de la primera version de este script: a que
+   * rama apunta un evento y su cronograma. Van al final para que este
+   * archivo siga siendo el mismo SQL que imprime prisma migrate diff mas
+   * los IF NOT EXISTS, y no una lista reordenada a mano.
+   */
+  `DO $$ BEGIN
+    CREATE TYPE "Rama" AS ENUM ('ROTARY', 'ROTARACT', 'INTERACT');
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+  /*
+   * Con DEFAULT para que las filas que ya estan queden con la lista
+   * vacia y no en NULL, y despues sin DEFAULT porque Prisma no lo espera
+   * en una lista: dejarlo hace que cada migrate diff siguiente pida
+   * sacarlo, y un diff que nunca esta limpio deja de servir para avisar.
+   */
+  `ALTER TABLE "EventoDistrito"
+    ADD COLUMN IF NOT EXISTS "ramas" "Rama"[] DEFAULT ARRAY[]::"Rama"[]`,
+  `UPDATE "EventoDistrito" SET "ramas" = ARRAY[]::"Rama"[] WHERE "ramas" IS NULL`,
+  `ALTER TABLE "EventoDistrito" ALTER COLUMN "ramas" DROP DEFAULT`,
+
+  `DO $$ BEGIN
+    CREATE TYPE "Modalidad" AS ENUM ('PRESENCIAL', 'VIRTUAL', 'MIXTA');
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+  `DO $$ BEGIN
+    CREATE TYPE "TipoEvento" AS ENUM ('EVENTO', 'APERTURA', 'CIERRE');
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+  `ALTER TABLE "EventoDistrito"
+    ADD COLUMN IF NOT EXISTS "enlace" TEXT,
+    ADD COLUMN IF NOT EXISTS "modalidad" "Modalidad" NOT NULL DEFAULT 'PRESENCIAL',
+    ADD COLUMN IF NOT EXISTS "tipo" "TipoEvento" NOT NULL DEFAULT 'EVENTO'`,
+  `CREATE INDEX IF NOT EXISTS "EventoDistrito_publicado_tipo_inicioAt_idx"
+    ON "EventoDistrito"("publicado", "tipo", "inicioAt")`,
+
+  `CREATE TABLE IF NOT EXISTS "EventoCronograma" (
+    "id" SERIAL NOT NULL,
+    "eventoId" INTEGER NOT NULL,
+    "desdeAt" TIMESTAMP(3) NOT NULL,
+    "hastaAt" TIMESTAMP(3),
+    "titulo" TEXT NOT NULL,
+    "detalle" TEXT,
+    "orden" INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT "EventoCronograma_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "EventoCronograma_eventoId_desdeAt_orden_idx"
+    ON "EventoCronograma"("eventoId", "desdeAt", "orden")`,
+  `ALTER TABLE "EventoCronograma" DROP CONSTRAINT IF EXISTS "EventoCronograma_eventoId_fkey"`,
+  `ALTER TABLE "EventoCronograma" ADD CONSTRAINT "EventoCronograma_eventoId_fkey" FOREIGN KEY ("eventoId") REFERENCES "EventoDistrito"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
 ];
 
 const NUEVAS = [
@@ -279,6 +329,7 @@ const NUEVAS = [
   "PedidoTienda",
   "PedidoItem",
   "Arrepentimiento",
+  "EventoCronograma",
 ];
 
 const cliente = new pg.Client({ connectionString: cadena });

@@ -2,6 +2,22 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  MODALIDADES,
+  RAMAS,
+  TIPOS,
+  type Modalidad,
+  type Rama,
+  type TipoEvento,
+} from "@/lib/calendario-tipos";
+
+export type RenglonEnPanel = {
+  fecha: string;
+  hora: string;
+  horaFin: string;
+  titulo: string;
+  detalle: string;
+};
 
 export type EventoEnPanel = {
   id: number;
@@ -20,6 +36,11 @@ export type EventoEnPanel = {
   provincia: string;
   habilitaRetiro: boolean;
   fechaRetiroHasta: string;
+  ramas: Rama[];
+  tipo: TipoEvento;
+  modalidad: Modalidad;
+  enlace: string;
+  cronograma: RenglonEnPanel[];
   publicado: boolean;
   /** "sábado 14 de mayo", armado en el servidor con el huso argentino. */
   cuando: string;
@@ -43,6 +64,11 @@ type Formulario = {
   provincia: string;
   habilitaRetiro: boolean;
   fechaRetiroHasta: string;
+  ramas: Rama[];
+  tipo: TipoEvento;
+  modalidad: Modalidad;
+  enlace: string;
+  cronograma: RenglonEnPanel[];
 };
 
 const VACIO: Formulario = {
@@ -59,6 +85,11 @@ const VACIO: Formulario = {
   provincia: "",
   habilitaRetiro: false,
   fechaRetiroHasta: "",
+  ramas: [],
+  tipo: "EVENTO",
+  modalidad: "PRESENCIAL",
+  enlace: "",
+  cronograma: [],
 };
 
 const deEvento = (e: EventoEnPanel): Formulario => ({
@@ -76,6 +107,11 @@ const deEvento = (e: EventoEnPanel): Formulario => ({
   provincia: e.provincia,
   habilitaRetiro: e.habilitaRetiro,
   fechaRetiroHasta: e.fechaRetiroHasta,
+  ramas: e.ramas,
+  tipo: e.tipo,
+  modalidad: e.modalidad,
+  enlace: e.enlace,
+  cronograma: e.cronograma,
 });
 
 const campo =
@@ -98,6 +134,51 @@ export function PanelDeCalendario({
 
   const cambiar = <C extends keyof Formulario>(clave: C, valor: Formulario[C]) =>
     setForm((f) => (f ? { ...f, [clave]: valor } : f));
+
+  const tildarRama = (rama: Rama, tildada: boolean) =>
+    setForm((f) =>
+      f
+        ? {
+            ...f,
+            ramas: tildada ? [...f.ramas, rama] : f.ramas.filter((r) => r !== rama),
+          }
+        : f
+    );
+
+  const cambiarRenglon = (i: number, clave: keyof RenglonEnPanel, valor: string) =>
+    setForm((f) =>
+      f
+        ? {
+            ...f,
+            cronograma: f.cronograma.map((r, j) => (j === i ? { ...r, [clave]: valor } : r)),
+          }
+        : f
+    );
+
+  const sumarRenglon = () =>
+    setForm((f) =>
+      f
+        ? {
+            ...f,
+            cronograma: [
+              ...f.cronograma,
+              {
+                // El dia del evento, o el del renglon anterior: en una
+                // conferencia de un solo dia no hay que escribir la fecha
+                // una vez por renglon.
+                fecha: f.cronograma[f.cronograma.length - 1]?.fecha ?? f.fechaInicio,
+                hora: "",
+                horaFin: "",
+                titulo: "",
+                detalle: "",
+              },
+            ],
+          }
+        : f
+    );
+
+  const sacarRenglon = (i: number) =>
+    setForm((f) => (f ? { ...f, cronograma: f.cronograma.filter((_, j) => j !== i) } : f));
 
   async function pedir(cuerpo: Record<string, unknown>) {
     setTrabajando(true);
@@ -159,6 +240,14 @@ export function PanelDeCalendario({
     }
   }
 
+  /*
+   * Una fecha limite no tiene lugar, ni dura, ni tiene cronograma: es un
+   * dia y una hora en que algo se termina. Preguntarle todo eso es
+   * pedirle a quien carga que deje seis campos vacios y dude de si los
+   * dejo vacios por error.
+   */
+  const esEvento = form?.tipo === "EVENTO";
+
   const proximos = eventos.filter((e) => !e.yaPaso);
   const pasados = eventos.filter((e) => e.yaPaso);
 
@@ -212,6 +301,23 @@ export function PanelDeCalendario({
           </h2>
 
           <label className={etiqueta}>
+            Qué clase de cosa es
+            <select
+              className={campo}
+              value={form.tipo}
+              onChange={(e) => cambiar("tipo", e.target.value as TipoEvento)}
+            >
+              <option value="EVENTO">Un evento al que se va</option>
+              <option value="CIERRE">Una fecha límite (hasta cuándo se puede algo)</option>
+              <option value="APERTURA">Una fecha de apertura (desde cuándo se puede algo)</option>
+            </select>
+            <span className="text-xs font-normal text-rotary-ink/60">
+              Las fechas límite y de apertura van al mismo calendario, pero no preguntan
+              lugar ni cronograma.
+            </span>
+          </label>
+
+          <label className={etiqueta}>
             Qué es
             <input
               className={campo}
@@ -260,6 +366,7 @@ export function PanelDeCalendario({
                 />
               </label>
             )}
+            {esEvento && (
             <label className={etiqueta}>
               Termina <span className="font-normal text-rotary-ink/50">(opcional)</span>
               <input
@@ -269,7 +376,8 @@ export function PanelDeCalendario({
                 onChange={(e) => cambiar("fechaFin", e.target.value)}
               />
             </label>
-            {!form.todoElDia && (
+            )}
+            {esEvento && !form.todoElDia && (
               <label className={etiqueta}>
                 A las <span className="font-normal text-rotary-ink/50">(opcional)</span>
                 <input
@@ -282,9 +390,52 @@ export function PanelDeCalendario({
             )}
           </div>
 
+          <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-2">
+            <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
+              Para quién es
+            </legend>
+            <p className="text-xs text-rotary-ink/60">
+              Se puede marcar más de uno. Si no marcás ninguno, el evento figura como
+              abierto a todos.
+            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {RAMAS.map((rama) => (
+                <label
+                  key={rama.id}
+                  className="flex items-center gap-2 text-sm text-rotary-ink/80"
+                >
+                  <input
+                    type="checkbox"
+                    checked={form.ramas.includes(rama.id)}
+                    onChange={(e) => tildarRama(rama.id, e.target.checked)}
+                  />
+                  {rama.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {esEvento && (
+          <label className={etiqueta}>
+            Cómo se participa
+            <select
+              className={campo}
+              value={form.modalidad}
+              onChange={(e) => cambiar("modalidad", e.target.value as Modalidad)}
+            >
+              {MODALIDADES.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          )}
+
+          {esEvento && form.modalidad !== "VIRTUAL" && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={etiqueta}>
-              Dónde
+              Dónde <span className="font-normal text-rotary-ink/50">(opcional)</span>
               <input
                 className={campo}
                 value={form.lugar}
@@ -294,7 +445,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Dirección
+              Dirección <span className="font-normal text-rotary-ink/50">(opcional)</span>
               <input
                 className={campo}
                 value={form.direccion}
@@ -304,7 +455,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Localidad
+              Localidad <span className="font-normal text-rotary-ink/50">(opcional)</span>
               <input
                 className={campo}
                 value={form.localidad}
@@ -314,7 +465,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Provincia
+              Provincia <span className="font-normal text-rotary-ink/50">(opcional)</span>
               <input
                 className={campo}
                 value={form.provincia}
@@ -324,6 +475,26 @@ export function PanelDeCalendario({
               />
             </label>
           </div>
+          )}
+
+          <label className={etiqueta}>
+            Link <span className="font-normal text-rotary-ink/50">(opcional)</span>
+            <input
+              type="url"
+              className={campo}
+              value={form.enlace}
+              onChange={(e) => cambiar("enlace", e.target.value)}
+              placeholder="https://..."
+              maxLength={500}
+            />
+            <span className="text-xs font-normal text-rotary-ink/60">
+              {!esEvento
+                ? "A dónde manda esta fecha: el formulario, las bases, lo que haya."
+                : form.modalidad === "PRESENCIAL"
+                  ? "El formulario de inscripción, si hay."
+                  : "Por dónde se entra, o el formulario de inscripción."}
+            </span>
+          </label>
 
           <label className={etiqueta}>
             Detalles <span className="font-normal text-rotary-ink/50">(opcional)</span>
@@ -335,6 +506,90 @@ export function PanelDeCalendario({
               maxLength={4000}
             />
           </label>
+
+          {esEvento && (
+          <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-3">
+            <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
+              Cronograma
+            </legend>
+            <p className="text-xs text-rotary-ink/60">
+              Qué pasa y a qué hora. No hace falta cargarlo ahora: se puede volver y
+              agregarlo cuando esté armado.
+            </p>
+            {form.cronograma.map((renglon, i) => (
+              <div
+                key={i}
+                className="rounded-xl bg-rotary-ink/[0.03] p-3 flex flex-col gap-2"
+              >
+                <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+                  <label className={etiqueta}>
+                    Día
+                    <input
+                      type="date"
+                      className={campo}
+                      value={renglon.fecha}
+                      onChange={(e) => cambiarRenglon(i, "fecha", e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label className={etiqueta}>
+                    Desde
+                    <input
+                      type="time"
+                      className={campo}
+                      value={renglon.hora}
+                      onChange={(e) => cambiarRenglon(i, "hora", e.target.value)}
+                    />
+                  </label>
+                  <label className={etiqueta}>
+                    Hasta
+                    <input
+                      type="time"
+                      className={campo}
+                      value={renglon.horaFin}
+                      onChange={(e) => cambiarRenglon(i, "horaFin", e.target.value)}
+                    />
+                  </label>
+                </div>
+                <label className={etiqueta}>
+                  Qué pasa
+                  <input
+                    className={campo}
+                    value={renglon.titulo}
+                    onChange={(e) => cambiarRenglon(i, "titulo", e.target.value)}
+                    placeholder="Acreditación"
+                    required
+                    maxLength={200}
+                  />
+                </label>
+                <label className={etiqueta}>
+                  Detalle <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                  <input
+                    className={campo}
+                    value={renglon.detalle}
+                    onChange={(e) => cambiarRenglon(i, "detalle", e.target.value)}
+                    placeholder="En el hall, con la credencial impresa."
+                    maxLength={1000}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => sacarRenglon(i)}
+                  className="self-start text-sm font-semibold text-red-700 hover:underline"
+                >
+                  Sacar este renglón
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={sumarRenglon}
+              className="self-start rounded-full border border-rotary-azure/40 px-4 py-1.5 text-sm font-semibold text-rotary-azure-dark hover:bg-rotary-azure/10"
+            >
+              {form.cronograma.length === 0 ? "Agregar un cronograma" : "Agregar otro renglón"}
+            </button>
+          </fieldset>
+          )}
 
           <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-3">
             <legend className="px-1 text-sm font-bold text-rotary-azure-dark">

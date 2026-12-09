@@ -14,8 +14,23 @@
  * evento inventado en el calendario del distrito seria peor que nada.
  */
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { conLimite } from "@/lib/con-limite";
+
+// Las listas y los tipos se re-exportan para que el codigo de servidor
+// siga pidiendo todo a este archivo y no tenga que saber de la division.
+export * from "@/lib/calendario-tipos";
+import type { Modalidad, Rama, TipoEvento } from "@/lib/calendario-tipos";
+
+export type RenglonDeCronograma = {
+  id: number;
+  desdeAt: Date;
+  hastaAt: Date | null;
+  titulo: string;
+  detalle: string | null;
+  orden: number;
+};
 
 export type Evento = {
   id: number;
@@ -32,6 +47,11 @@ export type Evento = {
   habilitaRetiro: boolean;
   retiroHastaAt: Date | null;
   publicado: boolean;
+  ramas: Rama[];
+  tipo: TipoEvento;
+  modalidad: Modalidad;
+  enlace: string | null;
+  cronograma: RenglonDeCronograma[];
 };
 
 const CAMPOS = {
@@ -49,7 +69,22 @@ const CAMPOS = {
   habilitaRetiro: true,
   retiroHastaAt: true,
   publicado: true,
-} as const;
+  ramas: true,
+  tipo: true,
+  modalidad: true,
+  enlace: true,
+  cronograma: {
+    orderBy: [{ desdeAt: "asc" }, { orden: "asc" }],
+    select: {
+      id: true,
+      desdeAt: true,
+      hastaAt: true,
+      titulo: true,
+      detalle: true,
+      orden: true,
+    },
+  },
+} satisfies Prisma.EventoDistritoSelect;
 
 /**
  * Cuando un evento deja de estar "por venir".
@@ -60,6 +95,9 @@ const CAMPOS = {
  */
 const terminaEn = (e: { inicioAt: Date; finAt: Date | null }): Date =>
   e.finAt ?? new Date(e.inicioAt.getTime() + 24 * 60 * 60 * 1000);
+
+/** Un cierre o una apertura es una fecha, no algo que dure. */
+export const esFecha = (e: { tipo: TipoEvento }) => e.tipo !== "EVENTO";
 
 export const yaPaso = (e: { inicioAt: Date; finAt: Date | null }, ahora = new Date()): boolean =>
   terminaEn(e) < ahora;

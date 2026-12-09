@@ -105,6 +105,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/secreto.ts` | Cifra lo que se guarda y no es nuestro (los tokens de Mercado Pago). |
 | `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
+| `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
+| `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
@@ -243,6 +245,53 @@ tiene unos pocos eventos grandes por año: una grilla de 31 casilleros para
 cuatro eventos es mucho dibujo, poca informacion, y se lee peor en un
 telefono. La portada muestra los tres proximos y manda al calendario.
 
+**No todo lo que va al calendario es un evento al que se va.** La mitad de
+lo que el distrito necesita avisar son fechas: hasta cuando se manda la
+intencion de organizar algo, desde cuando se puede postular a una beca. De
+ahi `tipo` (evento, apertura, fecha limite): misma tabla, porque van al
+mismo calendario y la gente las busca en el mismo lugar, pero una fecha
+limite no pregunta lugar ni cronograma, y en el .ics sale como
+`TRANSP:TRANSPARENT`, que es "recordatorio" y no "estoy ocupado".
+
+Un evento tambien dice **para quien es** (`ramas`: Rotary, Rotaract,
+Interact, y se puede marcar mas de una) y **como se participa**
+(`modalidad`). Vacio en ramas quiere decir abierto a todos, y el filtro
+publico **nunca lo esconde**: hacerlo al reves sacaria del calendario
+rotario justo los eventos abiertos, que son a los que puede ir mas gente.
+
+El filtro de la pantalla publica corre en el navegador y no en el
+servidor: son decenas de filas, no miles, y asi tocar un chip es
+instantaneo en vez de una vuelta al servidor con la pagina parpadeando.
+
+El **cronograma** es una tabla aparte (`EventoCronograma`) y no un texto
+largo adentro del evento, porque se carga despues, a pedazos y por varias
+personas: con un cuadro de texto, cada agregado es volver a escribir todo
+y pisarse con el de al lado.
+
+### Sincronizar con Google y Apple
+
+`/calendario.ics` es el calendario entero en iCalendar, para
+**suscribirse**: el calendario de la persona vuelve a pedirlo cada tanto,
+asi que un evento que el distrito corre de fecha se corre solo en el
+telefono de todos. `/calendario/<slug>/evento.ics` baja uno solo, que
+entra una vez y **queda congelado**: por eso la pantalla ofrece primero
+suscribirse.
+
+Dos cosas que no son obvias y rompen en silencio:
+
+- **El UID tiene que ser estable entre descargas.** Sale del id de la base
+  y del dominio, no de la fecha ni del titulo, que son justamente las dos
+  cosas que cambian. Con un UID que cambia, cada relectura agrega un
+  evento duplicado en vez de actualizar el que ya estaba.
+- **Van todos los eventos publicados, tambien los que ya pasaron.** Desde
+  el lado del calendario de la persona, una entrada que desaparece del
+  archivo es una entrada cancelada: mandando solo los futuros, su historial
+  se borraria solo al dia siguiente de cada evento.
+
+El link de Google es el suyo (`calendar.google.com`) y el de Apple es
+`webcal://`, que es el mismo https con otro nombre y es lo que hace que
+Apple y Outlook se ofrezcan a suscribirse en vez de bajar el archivo.
+
 **Lo que pide la ley.** El comprador tiene que poder ver, antes de pagar,
 a quien le compra (razon social, CUIT, domicilio y contacto del club: por
 eso existe `TiendaVendedor`), el precio final con envio incluido, y las
@@ -376,6 +425,13 @@ Para dar de alta los números de una campaña nueva:
   la API tampoco alcanza. La edición recién publicada daba 404 hasta dos
   minutos. La memoria corta es para pantallas dinámicas (la portada), no
   para las que tienen `revalidate`.
+- **Un componente de cliente no puede importar un archivo que toque la
+  base.** `lib/calendario.ts` importa Prisma, y el filtro del calendario
+  —que es `"use client"`— pedia sus listas de ahi: el build se cayo con
+  "Can't resolve 'dns'" y "'fs'", porque Turbopack intentaba meter Prisma
+  en el paquete del navegador. Las constantes compartidas viven aparte
+  (`lib/calendario-tipos.ts`, `lib/recargo.ts`) y el archivo de servidor
+  las re-exporta.
 - **Un slug y un titular son dos cadenas distintas.** Al generalizar la
   cuenta de Mercado Pago de campaña a titular, `comoCobra(campania.slug)`
   siguio compilando y la pantalla de compra dejo de ofrecer Mercado Pago

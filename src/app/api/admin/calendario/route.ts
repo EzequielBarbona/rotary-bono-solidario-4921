@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sesionConPermisoSinAcotar } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { desdeArt } from "@/lib/dates";
-import { slugDeEvento, slugLibre } from "@/lib/calendario";
+import { MODALIDADES, RAMAS, TIPOS, slugDeEvento, slugLibre } from "@/lib/calendario";
 
 const malo = (error: string, estado = 400) => NextResponse.json({ error }, { status: estado });
 
@@ -14,6 +14,14 @@ const malo = (error: string, estado = 400) => NextResponse.json({ error }, { sta
  * porque eso es lo que dan los `<input type="date">` y `type="time">` del
  * navegador, y se juntan aca con el huso argentino pegado: ver desdeArt.
  */
+const Renglon = z.object({
+  fecha: z.string(),
+  hora: z.string().optional(),
+  horaFin: z.string().optional(),
+  titulo: z.string().trim().min(1, "Un renglón del cronograma necesita decir qué pasa.").max(200),
+  detalle: z.string().trim().max(1000).optional(),
+});
+
 const Formulario = z.object({
   id: z.number().int().positive().optional(),
   titulo: z.string().trim().min(3, "El título es muy corto.").max(160),
@@ -29,6 +37,11 @@ const Formulario = z.object({
   provincia: z.string().trim().max(120).optional(),
   habilitaRetiro: z.boolean().optional(),
   fechaRetiroHasta: z.string().optional(),
+  ramas: z.array(z.enum(RAMAS.map((r) => r.id))).optional(),
+  tipo: z.enum(TIPOS.map((t) => t.id)).optional(),
+  modalidad: z.enum(MODALIDADES.map((m) => m.id)).optional(),
+  enlace: z.string().trim().max(500).optional(),
+  cronograma: z.array(Renglon).max(80).optional(),
 });
 
 const vacioEsNulo = (texto?: string) => (texto && texto.length > 0 ? texto : null);
@@ -91,11 +104,38 @@ export async function POST(request: Request) {
       direccion: vacioEsNulo(d.direccion),
       localidad: vacioEsNulo(d.localidad),
       provincia: vacioEsNulo(d.provincia),
+      ramas: d.ramas ?? [],
+      tipo: d.tipo ?? "EVENTO",
+      modalidad: d.modalidad ?? "PRESENCIAL",
+      enlace: vacioEsNulo(d.enlace),
       habilitaRetiro: Boolean(d.habilitaRetiro),
       // Si no habilita retiro, la fecha de corte no significa nada: se
       // limpia para que no quede un dato suelto que confunda despues.
       retiroHastaAt: d.habilitaRetiro ? retiroHastaAt : null,
     };
+
+    /*
+     * Los renglones del cronograma se vuelven a escribir enteros en cada
+     * guardado, no se van parchando uno por uno. Son pocos y se editan
+     * todos juntos en la misma pantalla: llevar la cuenta de cual cambio
+     * seria mas codigo para el mismo resultado.
+     */
+    const cronograma = [];
+    for (const [i, r] of (d.cronograma ?? []).entries()) {
+      const desdeAt = desdeArt(r.fecha, r.hora);
+      if (!desdeAt) return malo(`Falta la fecha del renglón "${r.titulo}".`);
+      const hastaAt = r.horaFin ? desdeArt(r.fecha, r.horaFin) : null;
+      if (hastaAt && hastaAt < desdeAt) {
+        return malo(`"${r.titulo}" termina antes de empezar.`);
+      }
+      cronograma.push({
+        desdeAt,
+        hastaAt,
+        titulo: r.titulo,
+        detalle: vacioEsNulo(r.detalle),
+        orden: i,
+      });
+    }
 
     if (d.id) {
       const antes = await prisma.eventoDistrito.findUnique({
@@ -106,7 +146,12 @@ export async function POST(request: Request) {
 
       const evento = await prisma.eventoDistrito.update({
         where: { id: d.id },
-        data: { ...datos, editadoPor: sesion.actor.nombre, editadoAt: new Date() },
+        data: {
+          ...datos,
+          editadoPor: sesion.actor.nombre,
+          editadoAt: new Date(),
+          cronograma: { deleteMany: {}, create: cronograma },
+        },
         select: { id: true, slug: true },
       });
       await registrar({
@@ -124,7 +169,12 @@ export async function POST(request: Request) {
 
     const slug = await slugLibre(slugDeEvento(d.titulo, inicioAt));
     const evento = await prisma.eventoDistrito.create({
-      data: { ...datos, slug, creadoPor: sesion.actor.nombre },
+      data: {
+        ...datos,
+        slug,
+        creadoPor: sesion.actor.nombre,
+        cronograma: { create: cronograma },
+      },
       select: { id: true, slug: true },
     });
     await registrar({

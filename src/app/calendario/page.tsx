@@ -1,25 +1,37 @@
 import Link from "next/link";
-import { eventosPublicados, yaPaso, type Evento } from "@/lib/calendario";
+import {
+  eventosPublicados,
+  nombreDeModalidad,
+  yaPaso,
+  type Evento,
+} from "@/lib/calendario";
 import {
   claveDeMesArt,
   formatArtDiaLargo,
   formatArtMes,
   paraInputHora,
 } from "@/lib/dates";
+import { ListaDeEventos, type EventoEnLista } from "@/components/calendario/ListaDeEventos";
+import { Suscribirse } from "@/components/calendario/Suscribirse";
+import { raffleConfig } from "@/lib/config";
 
 /*
  * El calendario del distrito: lo que viene primero y lo que ya paso
- * despues, agrupado por mes.
+ * despues, agrupado por mes y filtrable por rama y por tipo.
  *
  * Agrupado por mes y no en una grilla de almanaque a proposito: el
  * distrito tiene unos pocos eventos grandes por año, no treinta por mes.
  * Un almanaque de celular para cuatro eventos es una pantalla con mucho
  * dibujo y poca informacion, y se lee peor en un telefono.
+ *
+ * El filtrado es en el navegador y no en el servidor: son decenas de
+ * filas, no miles, y asi tocar un filtro es instantaneo y no una vuelta
+ * al servidor con la pagina parpadeando.
  */
 
 const TITULO = "Calendario del Distrito 4921";
 const BAJADA =
-  "Las conferencias, capacitaciones, asambleas y fechas importantes del distrito, con el lugar y la hora de cada una.";
+  "Las conferencias, capacitaciones y asambleas del distrito, y las fechas límite para postularse o inscribirse.";
 
 export const metadata = {
   title: TITULO,
@@ -33,10 +45,36 @@ export const revalidate = 600;
 export default async function CalendarioPage() {
   const todos = await eventosPublicados();
   const ahora = new Date();
-  const proximos = todos.filter((e) => !yaPaso(e, ahora));
+  const anioActual = ahora.getUTCFullYear();
+
+  const paraLista = (e: Evento): EventoEnLista => ({
+    id: e.id,
+    slug: e.slug,
+    titulo: e.titulo,
+    tipo: e.tipo,
+    ramas: e.ramas,
+    mes: formatArtMes(e.inicioAt),
+    claveDeMes: claveDeMesArt(e.inicioAt),
+    cuando: formatArtDiaLargo(e.inicioAt, anioActual),
+    hora: e.todoElDia ? null : paraInputHora(e.inicioAt),
+    donde:
+      [e.lugar, e.direccion, e.localidad].filter(Boolean).join(" · ") || null,
+    // En un evento presencial no se aclara: es lo que se espera. Lo que
+    // hay que avisar es cuando se puede entrar desde la casa.
+    modalidad:
+      e.tipo === "EVENTO" && e.modalidad !== "PRESENCIAL"
+        ? nombreDeModalidad(e.modalidad)
+        : null,
+    habilitaRetiro: e.habilitaRetiro,
+  });
+
+  const proximos = todos.filter((e) => !yaPaso(e, ahora)).map(paraLista);
   // Del mas reciente al mas viejo: a lo que ya paso se le busca lo de la
   // semana pasada, no lo de hace tres años.
-  const pasados = todos.filter((e) => yaPaso(e, ahora)).reverse();
+  const pasados = todos
+    .filter((e) => yaPaso(e, ahora))
+    .reverse()
+    .map(paraLista);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -59,92 +97,33 @@ export default async function CalendarioPage() {
             año rotario, aparecen acá.
           </p>
         ) : (
-          <PorMes titulo="Lo que viene" eventos={proximos} />
+          <section className="flex flex-col gap-4">
+            <h2 className="text-sm uppercase tracking-widest font-semibold text-rotary-azure">
+              Lo que viene
+            </h2>
+            <ListaDeEventos eventos={proximos} conFiltros />
+          </section>
         )}
 
         {pasados.length > 0 && (
           <details className="rounded-3xl border border-rotary-ink/10 bg-white p-5 sm:p-7">
             <summary className="cursor-pointer text-sm uppercase tracking-widest font-semibold text-rotary-azure">
-              Eventos que ya pasaron
+              Lo que ya pasó
             </summary>
             <div className="pt-6">
-              <PorMes eventos={pasados} />
+              <ListaDeEventos eventos={pasados} conFiltros={false} />
             </div>
           </details>
         )}
+
+        <Suscribirse url={`${raffleConfig.siteUrl}/calendario.ics`} />
+
+        <p className="text-sm text-foreground/70">
+          <Link href="/" className="font-semibold text-rotary-azure hover:underline">
+            ← Volver a la portada
+          </Link>
+        </p>
       </div>
     </main>
   );
 }
-
-function PorMes({ titulo, eventos }: { titulo?: string; eventos: Evento[] }) {
-  const meses: { clave: string; nombre: string; eventos: Evento[] }[] = [];
-  for (const e of eventos) {
-    const clave = claveDeMesArt(e.inicioAt);
-    const ultimo = meses[meses.length - 1];
-    if (ultimo?.clave === clave) ultimo.eventos.push(e);
-    else meses.push({ clave, nombre: formatArtMes(e.inicioAt), eventos: [e] });
-  }
-
-  return (
-    <section className="flex flex-col gap-8">
-      {titulo && (
-        <h2 className="text-sm uppercase tracking-widest font-semibold text-rotary-azure">
-          {titulo}
-        </h2>
-      )}
-      {meses.map((mes) => (
-        <div key={mes.clave} className="flex flex-col gap-3">
-          <h3 className="text-lg font-bold text-rotary-ink/80 first-letter:uppercase">
-            {mes.nombre}
-          </h3>
-          <ul className="flex flex-col gap-3">
-            {mes.eventos.map((e) => (
-              <li key={e.id}>
-                <TarjetaDeEvento evento={e} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function TarjetaDeEvento({ evento }: { evento: Evento }) {
-  const anioActual = new Date().getUTCFullYear();
-  const dias = [formatArtDiaLargo(evento.inicioAt, anioActual)];
-  if (evento.finAt && claveDiaria(evento.finAt) !== claveDiaria(evento.inicioAt)) {
-    dias.push(formatArtDiaLargo(evento.finAt, anioActual));
-  }
-  const cuando = dias.join(" al ");
-  const hora = evento.todoElDia ? null : paraInputHora(evento.inicioAt);
-  const donde = [evento.lugar, evento.direccion, evento.localidad]
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <Link
-      href={`/calendario/${evento.slug}`}
-      className="group block rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
-    >
-      <p className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55 first-letter:uppercase">
-        {cuando}
-        {hora && ` · ${hora}`}
-      </p>
-      <h4 className="pt-1 text-xl sm:text-2xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
-        {evento.titulo}
-      </h4>
-      {donde && <p className="pt-1 text-sm text-foreground/70 text-pretty">{donde}</p>}
-      {evento.habilitaRetiro && (
-        <p className="pt-2 text-sm font-semibold text-rotary-azure">
-          Acá se puede retirar lo que compraste en la tienda
-        </p>
-      )}
-    </Link>
-  );
-}
-
-/** El dia de una fecha en huso argentino, para saber si son dos dias distintos. */
-const claveDiaria = (d: Date) =>
-  new Date(d.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);

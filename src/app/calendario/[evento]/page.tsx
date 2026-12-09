@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eventoDeSlug, eventosPublicados, yaPaso } from "@/lib/calendario";
+import {
+  esFecha,
+  eventoDeSlug,
+  eventosPublicados,
+  nombreDeModalidad,
+  nombreDeRama,
+  nombreDeTipo,
+  yaPaso,
+  type RenglonDeCronograma,
+} from "@/lib/calendario";
 import { formatArtDiaLargo, formatArtDate, paraInputHora } from "@/lib/dates";
+import { AgregarAlCalendario } from "@/components/calendario/AgregarAlCalendario";
 
 /*
  * Un evento del calendario, con su propia direccion.
@@ -65,6 +75,28 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
             {!mismoDia && e.finAt && ` al ${formatArtDiaLargo(e.finAt, anioActual)}`}
             {mismoDia && horaFin && ` hasta las ${horaFin}`}
           </p>
+          {(esFecha(e) || e.ramas.length > 0 || e.modalidad !== "PRESENCIAL") && (
+            <ul className="flex flex-wrap gap-2">
+              {esFecha(e) && (
+                <li className="rounded-full bg-rotary-gold text-rotary-ink px-3 py-1 text-sm font-bold">
+                  {nombreDeTipo(e.tipo)}
+                </li>
+              )}
+              {e.ramas.map((rama) => (
+                <li
+                  key={rama}
+                  className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold"
+                >
+                  {nombreDeRama(rama)}
+                </li>
+              ))}
+              {!esFecha(e) && e.modalidad !== "PRESENCIAL" && (
+                <li className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+                  {nombreDeModalidad(e.modalidad)}
+                </li>
+              )}
+            </ul>
+          )}
           {paso && (
             <p className="self-start rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
               Este evento ya pasó
@@ -74,6 +106,23 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
       </header>
 
       <div className="max-w-3xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-8">
+        {e.enlace && (
+          <a
+            href={e.enlace}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start rounded-full bg-rotary-azure px-5 py-2.5 font-bold text-white hover:bg-rotary-azure-dark"
+          >
+            {/* En una mixta el link tambien es por donde se entra, no un
+                formulario: solo en la presencial pura el link es "otra
+                cosa" y conviene no prometer una reunion. */}
+            {!esFecha(e) && e.modalidad !== "PRESENCIAL"
+              ? "Entrar a la reunión"
+              : "Abrir el link"}{" "}
+            ›
+          </a>
+        )}
+
         {(e.lugar || e.direccion || e.localidad) && (
           <section className="rounded-2xl border border-rotary-ink/10 bg-white p-5 flex flex-col gap-1">
             <h2 className="text-sm uppercase tracking-widest font-semibold text-rotary-azure">
@@ -103,6 +152,49 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
           </section>
         )}
 
+        {e.cronograma.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-sm uppercase tracking-widest font-semibold text-rotary-azure">
+              Cronograma
+            </h2>
+            {agruparPorDia(e.cronograma).map((dia) => (
+              <div key={dia.clave} className="flex flex-col gap-2">
+                {/* El dia solo se escribe cuando el cronograma cruza mas
+                    de uno: en un evento de una tarde, repetirlo en cada
+                    renglon es ruido. */}
+                {dia.mostrarDia && (
+                  <h3 className="font-bold text-rotary-ink/80 first-letter:uppercase">
+                    {formatArtDiaLargo(dia.renglones[0].desdeAt, anioActual)}
+                  </h3>
+                )}
+                <ul className="flex flex-col gap-2">
+                  {dia.renglones.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex flex-col gap-0.5 rounded-2xl border border-rotary-ink/10 bg-white p-4 sm:flex-row sm:gap-4"
+                    >
+                      <span className="shrink-0 font-bold tabular-nums text-rotary-azure-dark sm:w-28">
+                        {paraInputHora(r.desdeAt)}
+                        {r.hastaAt && ` a ${paraInputHora(r.hastaAt)}`}
+                      </span>
+                      <span className="flex flex-col">
+                        <span className="font-semibold text-rotary-ink">{r.titulo}</span>
+                        {r.detalle && (
+                          <span className="text-sm text-foreground/70 text-pretty">
+                            {r.detalle}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {!paso && <AgregarAlCalendario slug={e.slug} titulo={e.titulo} />}
+
         {e.habilitaRetiro && !paso && (
           <section className="rounded-2xl border border-rotary-azure/30 bg-rotary-azure/5 p-5 flex flex-col gap-2">
             <h2 className="font-bold text-rotary-azure-dark">
@@ -120,6 +212,18 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
       </div>
     </main>
   );
+}
+
+/** Los renglones del cronograma partidos por dia, en orden. */
+function agruparPorDia(renglones: RenglonDeCronograma[]) {
+  const dias: { clave: string; renglones: RenglonDeCronograma[]; mostrarDia: boolean }[] = [];
+  for (const r of renglones) {
+    const clave = dia(r.desdeAt);
+    const ultimo = dias[dias.length - 1];
+    if (ultimo?.clave === clave) ultimo.renglones.push(r);
+    else dias.push({ clave, renglones: [r], mostrarDia: false });
+  }
+  return dias.map((d) => ({ ...d, mostrarDia: dias.length > 1 }));
 }
 
 /** El dia en huso argentino, para saber si el fin es otro dia. */

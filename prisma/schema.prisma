@@ -625,6 +625,34 @@ model ComiteIntegrante {
 // El calendario del distrito
 // ---------------------------------------------------------------------------
 
+/// A que familia rotaria apunta un evento. Un evento puede ser de mas de
+/// una: una capacitacion conjunta de Rotary y Rotaract no es dos eventos.
+enum Rama {
+  ROTARY
+  ROTARACT
+  INTERACT
+}
+
+/// Si hay que ir a algun lado, conectarse, o las dos cosas.
+enum Modalidad {
+  PRESENCIAL
+  VIRTUAL
+  MIXTA
+}
+
+/// Que clase de fila del calendario es.
+///
+/// No todo lo que va al calendario es un evento al que se va: la mitad de
+/// lo que el distrito necesita avisar son fechas limite —hasta cuando se
+/// manda la intencion de organizar algo, hasta cuando se postula a una
+/// beca—. Son la misma tabla porque van en el mismo calendario, pero se
+/// miran distinto: a una fecha limite no se le pregunta el lugar.
+enum TipoEvento {
+  EVENTO
+  APERTURA
+  CIERRE
+}
+
 /// Un evento del distrito: una conferencia, una capacitacion, una asamblea.
 ///
 /// Vive aca y no en la tienda porque el calendario es una seccion propia de
@@ -646,6 +674,14 @@ model EventoDistrito {
   /// Un evento de todo el dia no muestra hora. No alcanza con mirar
   /// inicioAt: las 00:00 tambien son una hora valida.
   todoElDia    Boolean   @default(false)
+  /// Para quien es. Vacio quiere decir que es de todos: un evento abierto
+  /// no tiene por que llevar las tres marcas tildadas para decir lo mismo.
+  ramas        Rama[]
+  tipo         TipoEvento @default(EVENTO)
+  modalidad    Modalidad  @default(PRESENCIAL)
+  /// Por donde se entra, cuando es virtual o mixta. Tambien sirve para la
+  /// inscripcion de uno presencial.
+  enlace       String?
   lugar        String?
   direccion    String?
   localidad    String?
@@ -663,11 +699,38 @@ model EventoDistrito {
   editadoPor   String?
   editadoAt    DateTime?
 
+  cronograma   EventoCronograma[]
   retiros      ProductoEvento[]
   pedidos      PedidoTienda[]
 
   @@index([publicado, inicioAt])
   @@index([habilitaRetiro, inicioAt])
+  @@index([publicado, tipo, inicioAt])
+}
+
+/// Un renglon del cronograma de un evento: a tal hora, tal cosa.
+///
+/// Tabla aparte y no un texto largo adentro del evento porque el
+/// cronograma se carga despues, a pedazos y por varias personas: la
+/// acreditacion se sabe desde el principio y quien cierra el plenario, dos
+/// semanas antes. Con un cuadro de texto, cada agregado es volver a
+/// escribir todo y pisarse con el de al lado.
+model EventoCronograma {
+  id        Int            @id @default(autoincrement())
+  eventoId  Int
+  evento    EventoDistrito @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  /// El instante en que empieza, con dia y todo: una conferencia de dos
+  /// dias tiene renglones de los dos, y "09:00" solo no dice cual.
+  desdeAt   DateTime
+  /// Cuando termina, si se sabe. Muchos renglones no tienen hora de fin.
+  hastaAt   DateTime?
+  titulo    String
+  detalle   String?
+  /// Para desempatar dos renglones a la misma hora (dos talleres en
+  /// paralelo), que es justo donde ordenar por hora no alcanza.
+  orden     Int            @default(0)
+
+  @@index([eventoId, desdeAt, orden])
 }
 
 // ---------------------------------------------------------------------------
