@@ -104,6 +104,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
 | `lib/secreto.ts` | Cifra lo que se guarda y no es nuestro (los tokens de Mercado Pago). |
 | `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
+| `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
@@ -226,10 +227,21 @@ inventado por una suma que se hizo dos veces. Las reservas de Mercado Pago
 vencen a los 30 minutos, igual que en la rifa; las de transferencia no.
 
 **El calendario es una seccion propia** (`EventoDistrito`), no una tabla
-de la tienda. El distrito carga ahi sus eventos y fechas importantes, y
-marca cuales habilitan retiro y hasta cuando. La tienda lo usa de rebote:
-cuando un club acepta que un producto se retire en un evento, lo que elige
-es una fila de esa tabla.
+de la tienda. El distrito carga ahi sus eventos y fechas importantes en
+`/admin/calendario`, y marca cuales habilitan retiro y hasta cuando. La
+tienda lo usa de rebote: cuando un club acepta que un producto se retire
+en un evento, lo que elige es una fila de esa tabla.
+
+Un evento **sin publicar no existe para nadie de afuera**: no sale en la
+lista y su pagina da 404, no una pagina vacia. Es la misma regla que el
+Informativo. Y el slug **no se recalcula al editar**, porque el link del
+evento es justamente lo que alguien reparte por WhatsApp: corregirle una
+coma al titulo no puede romperlo.
+
+La pantalla publica agrupa por mes y no dibuja un almanaque. El distrito
+tiene unos pocos eventos grandes por año: una grilla de 31 casilleros para
+cuatro eventos es mucho dibujo, poca informacion, y se lee peor en un
+telefono. La portada muestra los tres proximos y manda al calendario.
 
 **Lo que pide la ley.** El comprador tiene que poder ver, antes de pagar,
 a quien le compra (razon social, CUIT, domicilio y contacto del club: por

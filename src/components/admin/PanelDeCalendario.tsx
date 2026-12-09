@@ -1,0 +1,517 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export type EventoEnPanel = {
+  id: number;
+  slug: string;
+  titulo: string;
+  descripcion: string | null;
+  /** Ya separadas para los inputs: la conversion de huso la hizo el servidor. */
+  fechaInicio: string;
+  horaInicio: string;
+  fechaFin: string;
+  horaFin: string;
+  todoElDia: boolean;
+  lugar: string;
+  direccion: string;
+  localidad: string;
+  provincia: string;
+  habilitaRetiro: boolean;
+  fechaRetiroHasta: string;
+  publicado: boolean;
+  /** "sábado 14 de mayo", armado en el servidor con el huso argentino. */
+  cuando: string;
+  yaPaso: boolean;
+  /** Cuantos pedidos de la tienda eligieron retirar acá. */
+  pedidos: number;
+};
+
+type Formulario = {
+  id?: number;
+  titulo: string;
+  descripcion: string;
+  fechaInicio: string;
+  horaInicio: string;
+  fechaFin: string;
+  horaFin: string;
+  todoElDia: boolean;
+  lugar: string;
+  direccion: string;
+  localidad: string;
+  provincia: string;
+  habilitaRetiro: boolean;
+  fechaRetiroHasta: string;
+};
+
+const VACIO: Formulario = {
+  titulo: "",
+  descripcion: "",
+  fechaInicio: "",
+  horaInicio: "",
+  fechaFin: "",
+  horaFin: "",
+  todoElDia: false,
+  lugar: "",
+  direccion: "",
+  localidad: "",
+  provincia: "",
+  habilitaRetiro: false,
+  fechaRetiroHasta: "",
+};
+
+const deEvento = (e: EventoEnPanel): Formulario => ({
+  id: e.id,
+  titulo: e.titulo,
+  descripcion: e.descripcion ?? "",
+  fechaInicio: e.fechaInicio,
+  horaInicio: e.horaInicio,
+  fechaFin: e.fechaFin,
+  horaFin: e.horaFin,
+  todoElDia: e.todoElDia,
+  lugar: e.lugar,
+  direccion: e.direccion,
+  localidad: e.localidad,
+  provincia: e.provincia,
+  habilitaRetiro: e.habilitaRetiro,
+  fechaRetiroHasta: e.fechaRetiroHasta,
+});
+
+const campo =
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
+
+export function PanelDeCalendario({
+  eventos,
+  puedeEditar,
+  puedePublicar,
+}: {
+  eventos: EventoEnPanel[];
+  puedeEditar: boolean;
+  puedePublicar: boolean;
+}) {
+  const router = useRouter();
+  const [form, setForm] = useState<Formulario | null>(null);
+  const [trabajando, setTrabajando] = useState(false);
+  const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
+
+  const cambiar = <C extends keyof Formulario>(clave: C, valor: Formulario[C]) =>
+    setForm((f) => (f ? { ...f, [clave]: valor } : f));
+
+  async function pedir(cuerpo: Record<string, unknown>) {
+    setTrabajando(true);
+    setAviso(null);
+    try {
+      const r = await fetch("/api/admin/calendario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cuerpo),
+      });
+      const datos = await r.json().catch(() => null);
+      if (!r.ok) {
+        setAviso({ texto: datos?.error ?? "No se pudo.", bien: false });
+        return null;
+      }
+      return datos;
+    } catch {
+      setAviso({ texto: "No se pudo conectar con el servidor.", bien: false });
+      return null;
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
+  async function guardar() {
+    if (!form) return;
+    const datos = await pedir({ op: "guardar", evento: form });
+    if (datos?.ok) {
+      setForm(null);
+      setAviso({
+        texto: form.id
+          ? "Evento guardado."
+          : "Evento cargado. Todavía no se ve en el calendario: hay que publicarlo.",
+        bien: true,
+      });
+      router.refresh();
+    }
+  }
+
+  async function publicar(e: EventoEnPanel) {
+    const datos = await pedir({ op: e.publicado ? "despublicar" : "publicar", id: e.id });
+    if (datos?.ok) {
+      setAviso({
+        texto: e.publicado
+          ? "Sacado del calendario. Los datos quedan cargados."
+          : "Publicado: ya se ve en el calendario.",
+        bien: true,
+      });
+      router.refresh();
+    }
+  }
+
+  async function borrar(e: EventoEnPanel) {
+    if (!confirm(`¿Borrar "${e.titulo}"?\n\nNo se puede deshacer.`)) return;
+    const datos = await pedir({ op: "borrar", id: e.id });
+    if (datos?.ok) {
+      setAviso({ texto: "Evento borrado.", bien: true });
+      router.refresh();
+    }
+  }
+
+  const proximos = eventos.filter((e) => !e.yaPaso);
+  const pasados = eventos.filter((e) => e.yaPaso);
+
+  return (
+    <main className="max-w-3xl w-full mx-auto px-4 py-8 flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-2xl font-extrabold text-rotary-azure-dark">
+          Calendario del distrito
+        </h1>
+        <p className="text-sm text-rotary-ink/70 text-pretty">
+          Las conferencias, capacitaciones, asambleas y fechas importantes del distrito.
+          Un evento recién cargado no se ve hasta que se publica. En los que marques
+          &ldquo;acá se puede retirar&rdquo;, la tienda va a ofrecer ese evento como lugar
+          de entrega.
+        </p>
+      </header>
+
+      {aviso && (
+        <p
+          role="status"
+          className={`rounded-2xl border p-4 text-sm font-semibold ${
+            aviso.bien
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-800"
+          }`}
+        >
+          {aviso.texto}
+        </p>
+      )}
+
+      {puedeEditar && !form && (
+        <button
+          type="button"
+          onClick={() => setForm({ ...VACIO })}
+          className="self-start rounded-full bg-rotary-azure px-5 py-2.5 text-sm font-bold text-white hover:bg-rotary-azure-dark"
+        >
+          Cargar un evento
+        </button>
+      )}
+
+      {form && (
+        <form
+          className="flex flex-col gap-4 rounded-2xl border border-rotary-ink/15 bg-white p-4 sm:p-5"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            void guardar();
+          }}
+        >
+          <h2 className="text-lg font-bold text-rotary-azure-dark">
+            {form.id ? "Editar el evento" : "Un evento nuevo"}
+          </h2>
+
+          <label className={etiqueta}>
+            Qué es
+            <input
+              className={campo}
+              value={form.titulo}
+              onChange={(e) => cambiar("titulo", e.target.value)}
+              placeholder="Conferencia de Distrito 2027"
+              required
+              maxLength={160}
+            />
+          </label>
+
+          <label className="flex items-start gap-2 text-sm text-rotary-ink/80">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={form.todoElDia}
+              onChange={(e) => cambiar("todoElDia", e.target.checked)}
+            />
+            <span>
+              Dura todo el día (o varios) y no tiene hora
+              <span className="block text-xs text-rotary-ink/60">
+                Si lo marcás, el calendario no muestra ninguna hora.
+              </span>
+            </span>
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={etiqueta}>
+              Empieza
+              <input
+                type="date"
+                className={campo}
+                value={form.fechaInicio}
+                onChange={(e) => cambiar("fechaInicio", e.target.value)}
+                required
+              />
+            </label>
+            {!form.todoElDia && (
+              <label className={etiqueta}>
+                A las
+                <input
+                  type="time"
+                  className={campo}
+                  value={form.horaInicio}
+                  onChange={(e) => cambiar("horaInicio", e.target.value)}
+                />
+              </label>
+            )}
+            <label className={etiqueta}>
+              Termina <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              <input
+                type="date"
+                className={campo}
+                value={form.fechaFin}
+                onChange={(e) => cambiar("fechaFin", e.target.value)}
+              />
+            </label>
+            {!form.todoElDia && (
+              <label className={etiqueta}>
+                A las <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                <input
+                  type="time"
+                  className={campo}
+                  value={form.horaFin}
+                  onChange={(e) => cambiar("horaFin", e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={etiqueta}>
+              Dónde
+              <input
+                className={campo}
+                value={form.lugar}
+                onChange={(e) => cambiar("lugar", e.target.value)}
+                placeholder="Hotel del Comahue"
+                maxLength={160}
+              />
+            </label>
+            <label className={etiqueta}>
+              Dirección
+              <input
+                className={campo}
+                value={form.direccion}
+                onChange={(e) => cambiar("direccion", e.target.value)}
+                placeholder="Av. Argentina 377"
+                maxLength={200}
+              />
+            </label>
+            <label className={etiqueta}>
+              Localidad
+              <input
+                className={campo}
+                value={form.localidad}
+                onChange={(e) => cambiar("localidad", e.target.value)}
+                placeholder="Neuquén"
+                maxLength={120}
+              />
+            </label>
+            <label className={etiqueta}>
+              Provincia
+              <input
+                className={campo}
+                value={form.provincia}
+                onChange={(e) => cambiar("provincia", e.target.value)}
+                placeholder="Neuquén"
+                maxLength={120}
+              />
+            </label>
+          </div>
+
+          <label className={etiqueta}>
+            Detalles <span className="font-normal text-rotary-ink/50">(opcional)</span>
+            <textarea
+              className={`${campo} min-h-24`}
+              value={form.descripcion}
+              onChange={(e) => cambiar("descripcion", e.target.value)}
+              placeholder="Quién puede ir, cómo se inscribe, qué hay que llevar."
+              maxLength={4000}
+            />
+          </label>
+
+          <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-3">
+            <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
+              La tienda
+            </legend>
+            <label className="flex items-start gap-2 text-sm text-rotary-ink/80">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={form.habilitaRetiro}
+                onChange={(e) => cambiar("habilitaRetiro", e.target.checked)}
+              />
+              <span>
+                Acá se puede retirar lo que se compró en la tienda
+                <span className="block text-xs text-rotary-ink/60">
+                  Después, cada club elige si ofrece este evento para sus productos.
+                </span>
+              </span>
+            </label>
+            {form.habilitaRetiro && (
+              <label className={etiqueta}>
+                Se puede elegir el retiro hasta{" "}
+                <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                <input
+                  type="date"
+                  className={campo}
+                  value={form.fechaRetiroHasta}
+                  onChange={(e) => cambiar("fechaRetiroHasta", e.target.value)}
+                />
+                <span className="text-xs font-normal text-rotary-ink/60">
+                  Unos días antes del evento, para que el club llegue a preparar los
+                  pedidos. Si lo dejás vacío, se puede elegir hasta el día del evento.
+                </span>
+              </label>
+            )}
+          </fieldset>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={trabajando}
+              className="rounded-full bg-rotary-azure px-5 py-2.5 text-sm font-bold text-white hover:bg-rotary-azure-dark disabled:opacity-50"
+            >
+              {trabajando ? "Guardando…" : "Guardar"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setForm(null)}
+              className="rounded-full border border-rotary-ink/20 px-5 py-2.5 text-sm font-semibold text-rotary-ink/80 hover:bg-rotary-ink/5"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+
+      <Lista
+        titulo="Lo que viene"
+        eventos={proximos}
+        vacio="Todavía no hay ningún evento cargado para adelante."
+        puedeEditar={puedeEditar}
+        puedePublicar={puedePublicar}
+        trabajando={trabajando}
+        alEditar={(e) => setForm(deEvento(e))}
+        alPublicar={publicar}
+        alBorrar={borrar}
+      />
+      {pasados.length > 0 && (
+        <Lista
+          titulo="Ya pasaron"
+          eventos={pasados}
+          vacio=""
+          puedeEditar={puedeEditar}
+          puedePublicar={puedePublicar}
+          trabajando={trabajando}
+          alEditar={(e) => setForm(deEvento(e))}
+          alPublicar={publicar}
+          alBorrar={borrar}
+        />
+      )}
+    </main>
+  );
+}
+
+function Lista({
+  titulo,
+  eventos,
+  vacio,
+  puedeEditar,
+  puedePublicar,
+  trabajando,
+  alEditar,
+  alPublicar,
+  alBorrar,
+}: {
+  titulo: string;
+  eventos: EventoEnPanel[];
+  vacio: string;
+  puedeEditar: boolean;
+  puedePublicar: boolean;
+  trabajando: boolean;
+  alEditar: (e: EventoEnPanel) => void;
+  alPublicar: (e: EventoEnPanel) => void;
+  alBorrar: (e: EventoEnPanel) => void;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-bold text-rotary-azure-dark">{titulo}</h2>
+      {eventos.length === 0 ? (
+        <p className="text-sm text-rotary-ink/60">{vacio}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {eventos.map((e) => (
+            <li
+              key={e.id}
+              className="rounded-2xl border border-rotary-ink/15 bg-white p-4 flex flex-col gap-2"
+            >
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h3 className="font-bold text-rotary-ink">{e.titulo}</h3>
+                {!e.publicado && (
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                    sin publicar
+                  </span>
+                )}
+                {e.habilitaRetiro && (
+                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-800">
+                    se puede retirar
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-rotary-ink/70">
+                {e.cuando}
+                {e.lugar ? ` · ${e.lugar}` : ""}
+                {e.localidad ? `, ${e.localidad}` : ""}
+              </p>
+              {e.pedidos > 0 && (
+                <p className="text-sm font-semibold text-rotary-ink/80">
+                  {e.pedidos === 1
+                    ? "1 pedido para retirar acá"
+                    : `${e.pedidos} pedidos para retirar acá`}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {puedeEditar && (
+                  <button
+                    type="button"
+                    onClick={() => alEditar(e)}
+                    className="rounded-full border border-rotary-ink/20 px-4 py-1.5 text-sm font-semibold text-rotary-ink/80 hover:bg-rotary-ink/5"
+                  >
+                    Editar
+                  </button>
+                )}
+                {puedePublicar && (
+                  <button
+                    type="button"
+                    disabled={trabajando}
+                    onClick={() => alPublicar(e)}
+                    className="rounded-full border border-rotary-azure/40 px-4 py-1.5 text-sm font-semibold text-rotary-azure-dark hover:bg-rotary-azure/10 disabled:opacity-50"
+                  >
+                    {e.publicado ? "Sacar del calendario" : "Publicar"}
+                  </button>
+                )}
+                {puedeEditar && e.pedidos === 0 && (
+                  <button
+                    type="button"
+                    disabled={trabajando}
+                    onClick={() => alBorrar(e)}
+                    className="rounded-full border border-red-200 px-4 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    Borrar
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

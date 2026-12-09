@@ -55,9 +55,15 @@ export function NavAdmin({
   return (
     <nav className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-rotary-ink/10">
       <div className="max-w-4xl mx-auto px-4 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        {/* Con cuatro secciones no entra en un celular angosto: scrollea
-            en horizontal en vez de apilarse o cortar los nombres. */}
-        <div ref={pestanas} className="flex items-center gap-1 overflow-x-auto">
+        {/* En un celular angosto las secciones no entran: la fila scrollea
+            en horizontal en vez de apilarse. En una pantalla grande, en
+            cambio, pasan a dos renglones: scrollear ahi dejaba la ultima
+            seccion cortada a la mitad contra el nombre de quien entro, y
+            una palabra cortada parece un error, no un "hay mas al lado". */}
+        <div
+          ref={pestanas}
+          className="flex items-center gap-1 overflow-x-auto sm:flex-wrap sm:overflow-x-visible"
+        >
           {secciones.map((seccion) => {
             const activa = pathname === seccion.href;
             return (

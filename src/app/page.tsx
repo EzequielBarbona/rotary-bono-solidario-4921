@@ -12,6 +12,8 @@ import {
   usd,
 } from "@/lib/informativo";
 import { ultimaEdicion } from "@/lib/informativo-datos";
+import { eventosPublicados, yaPaso } from "@/lib/calendario";
+import { formatArtDiaLargo, paraInputHora } from "@/lib/dates";
 
 /*
  * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
@@ -26,7 +28,8 @@ import { ultimaEdicion } from "@/lib/informativo-datos";
  *   1. que es el comite y para que esta,
  *   2. el ultimo Informativo, que es lo que cambia todos los meses,
  *   3. las campañas abiertas, que es lo que se puede hacer hoy,
- *   4. los fondos, para el que llego sin saber que es la Fundacion.
+ *   4. lo que viene en el calendario, que es donde hay que estar,
+ *   5. los fondos, para el que llego sin saber que es la Fundacion.
  *
  * Las campañas que cerraron no desaparecen: viven en /bonos.
  */
@@ -73,6 +76,14 @@ export default async function Portada() {
     await Promise.all(abiertas.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
   );
   const hayCerradas = CAMPANIAS.length > abiertas.length;
+
+  // Los tres que vienen, no todos: la portada avisa que hay calendario,
+  // el calendario es el que lo cuenta entero.
+  const ahora = new Date();
+  const anioActual = ahora.getUTCFullYear();
+  const proximos = (await eventosPublicados())
+    .filter((e) => !yaPaso(e, ahora))
+    .slice(0, 3);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -202,6 +213,40 @@ export default async function Portada() {
             <p className="text-sm">
               <Link href="/bonos" className="font-semibold text-rotary-azure hover:underline">
                 Ver las campañas anteriores ›
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {proximos.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <Titulo chico="Agendate" grande="Lo que viene en el distrito" />
+            <ul className="flex flex-col gap-3">
+              {proximos.map((evento) => (
+                <li key={evento.id}>
+                  <Link
+                    href={`/calendario/${evento.slug}`}
+                    className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
+                  >
+                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55 first-letter:uppercase">
+                      {formatArtDiaLargo(evento.inicioAt, anioActual)}
+                      {!evento.todoElDia && ` · ${paraInputHora(evento.inicioAt)}`}
+                    </span>
+                    <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
+                      {evento.titulo}
+                    </span>
+                    {(evento.lugar || evento.localidad) && (
+                      <span className="text-sm text-foreground/70">
+                        {[evento.lugar, evento.localidad].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">
+              <Link href="/calendario" className="font-semibold text-rotary-azure hover:underline">
+                Ver el calendario completo ›
               </Link>
             </p>
           </section>

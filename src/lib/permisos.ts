@@ -167,6 +167,24 @@ export const PERMISOS = {
     alcance: null,
   },
 
+  // ---------------------------------------------------------- calendario
+  "calendario.ver": {
+    etiqueta: "Ver el calendario del distrito",
+    detalle: "Los eventos cargados, incluidos los que todavía no se publicaron.",
+    alcance: null,
+  },
+  "calendario.editar": {
+    etiqueta: "Cargar eventos del distrito",
+    detalle:
+      "Crear y corregir eventos y fechas importantes, y marcar en cuáles se puede retirar lo que se compró en la tienda.",
+    alcance: null,
+  },
+  "calendario.publicar": {
+    etiqueta: "Publicar un evento",
+    detalle: "Dejar un evento a la vista de todos en el calendario.",
+    alcance: null,
+  },
+
   // ---------------------------------------------------------- usuarios
   "usuarios.ver": {
     etiqueta: "Ver los usuarios",
@@ -229,6 +247,11 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
     id: "difusion",
     titulo: "Difusión",
     permisos: ["difusion.ver", "difusion.avisar", "ranking.publicar"],
+  },
+  {
+    id: "calendario",
+    titulo: "Calendario del distrito",
+    permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
   },
   {
     id: "pagos",
@@ -307,6 +330,14 @@ export const PLANTILLAS: {
       "Contacta a los clubes y lleva el seguimiento de a quién se le mandó el material.",
     pideAlcance: null,
     permisos: ["difusion.ver", "difusion.avisar", "socios.ver", "socios.editar"],
+  },
+  {
+    id: "calendario",
+    nombre: "Lleva el calendario",
+    detalle:
+      "Carga los eventos y las fechas importantes del distrito, y los publica. No toca ventas ni la tienda.",
+    pideAlcance: null,
+    permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
   },
   {
     id: "informativo",

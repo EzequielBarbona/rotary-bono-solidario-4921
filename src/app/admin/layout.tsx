@@ -59,6 +59,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       visible: puedeSinAcotar(sesion, "informativo.ver"),
     },
     {
+      href: "/admin/calendario",
+      texto: "Calendario",
+      visible: puedeSinAcotar(sesion, "calendario.ver"),
+    },
+    {
       href: "/admin/pagos",
       texto: "Cómo se cobra",
       visible: puede(sesion, "pagos.ver"),

@@ -92,6 +92,12 @@ export const ACCION = {
   informativoFotoSubida: "informativo.foto",
   comiteEditado: "comite.editar",
 
+  eventoCreado: "evento.crear",
+  eventoEditado: "evento.editar",
+  eventoPublicado: "evento.publicar",
+  eventoDespublicado: "evento.despublicar",
+  eventoBorrado: "evento.borrar",
+
   cuentaMpConectada: "pagos.conectar",
   cuentaMpDesconectada: "pagos.desconectar",
   recargoEditado: "pagos.recargo",
