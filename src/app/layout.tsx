@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Open_Sans } from "next/font/google";
 import { raffleConfig } from "@/lib/config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -42,12 +43,38 @@ export const metadata: Metadata = {
     title: raffleConfig.title,
     description,
   },
+  /*
+   * Para el iPhone, que no lee el manifest. Sin esto, agregarlo a la
+   * pantalla de inicio deja abriendo Safari con la barra puesta, que es
+   * lo mismo que un favorito.
+   */
+  appleWebApp: {
+    capable: true,
+    title: "Rotary 4921",
+    statusBarStyle: "default",
+  },
+  /*
+   * Next escribe la etiqueta nueva (`mobile-web-app-capable`), que es la
+   * que pide Chrome. Los iPhone viejos solo entienden la de Apple, y son
+   * justo los que mas hay entre los socios: va la vieja tambien.
+   */
+  other: { "apple-mobile-web-app-capable": "yes" },
+};
+
+/*
+ * El color de la barra de arriba del telefono cuando el sitio esta
+ * instalado: el mismo azul del encabezado, asi no queda una franja
+ * blanca pegada al degrade.
+ */
+export const viewport: Viewport = {
+  themeColor: "#0067c8",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${openSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
+        <ServiceWorker />
         <SiteHeader />
         {children}
         <SiteFooter />

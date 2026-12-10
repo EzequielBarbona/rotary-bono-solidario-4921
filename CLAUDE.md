@@ -110,6 +110,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
 | `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
 | `lib/subastas-tipos.ts` | **Las reglas de las 5 modalidades**, en funciones puras y **sin Prisma**: cuánto hay que ofertar, quién gana y cuánto paga. |
+| `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular. |
+| `public/sw.js` | El service worker. **No cachea ninguna pantalla**, a proposito. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -463,6 +465,43 @@ Las decisiones que no son obvias:
 node ./scripts/respaldo.mjs           # siempre primero
 node ./scripts/migrar-subastas.mjs    # solo crea tablas nuevas
 ```
+
+## Que se instale en el celular
+
+El sitio es una PWA: desde Chrome en Android ofrece "Instalar app" y
+queda con icono propio, sin la barra del navegador. **No es una app de
+Google Play**, y esa es la gracia: es la misma web, se actualiza sola y
+no hay que publicar una version nueva cada vez que se corrige un texto.
+En iPhone no sale el cartel: es Compartir → "Agregar a inicio".
+
+Son tres piezas: `app/manifest.ts`, los iconos de `public/` y
+`public/sw.js` con su registro en `components/ServiceWorker.tsx`.
+
+- **El service worker existe para poder instalar, no para cachear.**
+  Chrome no ofrece instalar sin uno. Lo unico que hace es contestar la
+  pantalla de "sin conexion" cuando falla una navegacion; **no guarda
+  ninguna pantalla**, porque casi todo lo que se muestra sale de la base
+  —numeros libres, ofertas de una subasta, pedidos— y servir eso de un
+  cache deja a alguien eligiendo un numero ya vendido. Es la trampa de
+  la memoria corta y el CDN otra vez, pero peor: este cache vive en el
+  telefono de la persona y no se limpia con un redeploy. Lo que no es
+  una navegacion (la API, las fotos, los estilos) pasa de largo.
+- **La pantalla de "sin conexion" esta escrita adentro del service
+  worker**, con los estilos pegados, y no es una ruta del sitio: sin
+  señal tampoco bajan la hoja de estilos ni el javascript, asi que una
+  pagina de Next guardada en el cache se veria sin formato.
+- **Hay dos iconos de 512.** Android le recorta un circulo al icono
+  (*maskable*), y el que sirve para el navegador queda con los dientes
+  de la rueda comidos. El maskable trae el logo al 60% del lado, con
+  aire. Se rehacen con `node ./scripts/iconos-pwa.mjs`.
+- `appleWebApp` escribe la etiqueta nueva (`mobile-web-app-capable`),
+  que es la que pide Chrome; la vieja de Apple va aparte en `other`,
+  porque los iPhone viejos solo entienden esa y son los que mas hay
+  entre los socios.
+
+Si algun dia se quiere en Google Play, desde acá el salto es corto: se
+empaqueta la misma PWA con Bubblewrap (TWA) y se publica. No se rehace
+nada.
 
 ## El panel: cuentas y permisos
 
