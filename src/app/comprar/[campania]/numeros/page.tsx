@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { TicketGrid } from "@/components/TicketGrid";
 import { StepHeader } from "@/components/StepHeader";
 
@@ -7,7 +7,7 @@ export default async function NumerosPage({
   params,
 }: PageProps<"/comprar/[campania]/numeros">) {
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) notFound();
 
   return (

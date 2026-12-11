@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { campaniaDeSlug, DOCUMENTOS } from "@/lib/campanias";
+import { DOCUMENTOS } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { CLUB_COOKIE, clubDeSlug } from "@/lib/clubs";
 import { BuyerForm } from "@/components/BuyerForm";
 import { StepHeader } from "@/components/StepHeader";
@@ -16,7 +17,7 @@ export default async function DatosPage({
   params,
 }: PageProps<"/comprar/[campania]/datos">) {
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) notFound();
 
   // El club invitante solo existe en las campañas que lo preguntan: en la

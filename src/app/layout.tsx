@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MenuDeCuenta } from "@/components/cuenta/MenuDeCuenta";
 import { MenuDelSitio } from "@/components/MenuDelSitio";
+import { livianasDeLaBase } from "@/lib/campanias-base";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SCRIPT_APARIENCIA } from "@/lib/tema";
 import "./globals.css";
@@ -91,7 +92,16 @@ export const viewport: Viewport = {
  */
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  /*
+   * Una consulta, con 20 segundos de memoria corta, para que el
+   * encabezado y el pie conozcan las rifas cargadas desde el panel. El
+   * layout ya era dinamico por la barra de secciones, asi que no agrega
+   * un costo nuevo de cacheo: agrega una consulta que casi siempre sale
+   * de la memoria del proceso.
+   */
+  const deLaBase = await livianasDeLaBase();
+
   return (
     <html lang="es" className={`${openSans.variable} h-full antialiased`}>
       <head>
@@ -115,9 +125,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           */}
         <MenuDeCuenta />
         <MenuDelSitio />
-        <SiteHeader />
+        {/*
+          * El encabezado y el pie son del navegador —miran la ruta— asi
+          * que no pueden enterarse solos de las rifas que se cargaron
+          * desde el panel. Se las pasa el layout, reducidas a la marca y
+          * a los telefonos de soporte: sin eso, la rifa de un club
+          * mostraria la barra del distrito arriba de su propio hero y el
+          * pie ofreceria el WhatsApp de otra campaña.
+          */}
+        <SiteHeader campanias={deLaBase} />
         {children}
-        <SiteFooter />
+        <SiteFooter campanias={deLaBase} />
       </body>
     </html>
   );

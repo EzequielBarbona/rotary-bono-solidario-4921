@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { soporteDeRuta } from "@/lib/campanias";
+import { soporteDeRuta, type CampaniaLiviana } from "@/lib/campanias";
 import { EnlaceDeCuenta } from "@/components/cuenta/EnlaceDeCuenta";
 
-export function SiteFooter() {
+export function SiteFooter({ campanias }: { campanias?: CampaniaLiviana[] }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
   // Cada campaña atiende sus propios WhatsApp: la camiseta la atienden
   // Rotary Neuquen y Moiru, el PolioPlus el subcomite del distrito.
-  const contactos = soporteDeRuta(pathname);
+  const contactos = soporteDeRuta(pathname, campanias);
 
   return (
     <footer className="py-6 flex flex-col items-center gap-2 text-center">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PurchaseProvider } from "@/lib/purchase-context";
 import { cierreDe, estadoDeVenta, GRACIA_MS } from "@/lib/cierre";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { formatArtDayTime } from "@/lib/dates";
 import { exigirSeccion } from "@/lib/secciones";
 
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: LayoutProps<"/comprar/[campan
   await exigirSeccion("rifas");
 
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   return { title: campania ? `Comprar · ${campania.nombreCorto}` : "Comprar" };
 }
 
@@ -48,7 +48,7 @@ export default async function ComprarLayout({
   params,
 }: LayoutProps<"/comprar/[campania]">) {
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) notFound();
 
   const estado = estadoDeVenta(campania);

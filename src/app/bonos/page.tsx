@@ -1,6 +1,7 @@
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
-import { CAMPANIAS, estadoDe } from "@/lib/campanias";
+import { estadoDe } from "@/lib/campanias";
+import { campanias as todasLasCampanias } from "@/lib/campanias-base";
 import { exigirSeccion } from "@/lib/secciones";
 
 /*
@@ -38,10 +39,11 @@ export default async function BonosPage() {
   // entra, contesta 404. Ver lib/secciones.ts.
   await exigirSeccion("rifas");
 
+  const todas = await todasLasCampanias();
   const ventas = new Map(
-    await Promise.all(CAMPANIAS.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
+    await Promise.all(todas.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
   );
-  const campanias = [...CAMPANIAS].sort(
+  const campanias = [...todas].sort(
     (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
   );
 

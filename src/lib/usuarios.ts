@@ -430,6 +430,39 @@ export async function reemplazarPermisos(
   });
 }
 
+/**
+ * Le agrega permisos a alguien, sin tocar los que ya tenia.
+ *
+ * El formulario de permisos reemplaza la lista entera, que es lo que
+ * corresponde cuando alguien edita casillas. Esto es para lo otro: la
+ * persona que da de alta una rifa se queda con los permisos de ventas de
+ * **esa** campaña en el mismo momento. Sin eso, el que organiza la rifa
+ * la crea y no ve una sola compra hasta que el distrito se acuerde de
+ * darle el permiso, que es exactamente el tramite que esta pantalla vino
+ * a sacar del medio.
+ *
+ * Es aditivo y no pisa nada: `skipDuplicates` deja igual lo que ya
+ * estaba, asi que llamarla dos veces no cambia nada.
+ */
+export async function agregarPermisos(
+  usuarioId: number,
+  permisos: { permiso: Permiso; alcance: string }[],
+  otorgadoPor: string
+) {
+  const limpios = permisos.filter((p) => esPermiso(p.permiso));
+  if (limpios.length === 0) return;
+
+  await prisma.usuarioPermiso.createMany({
+    data: limpios.map((p) => ({
+      usuarioId,
+      permiso: p.permiso,
+      alcance: p.alcance,
+      otorgadoPor,
+    })),
+    skipDuplicates: true,
+  });
+}
+
 /** Da de baja una cuenta: no entra mas y se le cierran las sesiones. */
 export async function desactivarUsuario(usuarioId: number) {
   await prisma.usuario.update({ where: { id: usuarioId }, data: { activo: false } });

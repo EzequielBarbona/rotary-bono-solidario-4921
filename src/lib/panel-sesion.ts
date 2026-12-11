@@ -1,4 +1,5 @@
-import { CAMPANIAS, estadoDe, type Campania } from "@/lib/campanias";
+import { estadoDe, type Campania } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 import { alcancesDe, type SesionAdmin } from "@/lib/admin-auth";
 
 /*
@@ -14,23 +15,30 @@ import { alcancesDe, type SesionAdmin } from "@/lib/admin-auth";
  * la pantalla: bastaria con escribirlo en la barra de direcciones.
  */
 
-/** Las campañas de las que puede ver compras, en el orden del registro. */
-export function campaniasVisibles(sesion: SesionAdmin): Campania[] {
+/**
+ * Las campañas de las que puede ver compras, en el orden del registro.
+ *
+ * Es asincronica desde que una campaña se puede dar de alta en el panel:
+ * las dos viejas estan en el codigo, las nuevas en la base, y
+ * `campanias()` las junta.
+ */
+export async function campaniasVisibles(sesion: SesionAdmin): Promise<Campania[]> {
+  const todas = await campanias();
   const { todo, valores } = alcancesDe(sesion, "ventas.ver");
-  if (todo) return [...CAMPANIAS];
-  return CAMPANIAS.filter((c) => valores.includes(c.slug));
+  if (todo) return todas;
+  return todas.filter((c) => valores.includes(c.slug));
 }
 
-export function campaniaDelPanel(
+export async function campaniaDelPanel(
   sesion: SesionAdmin,
   pedida: string | string[] | undefined
-): {
+): Promise<{
   /** Null cuando no puede ver las compras de ninguna campaña. */
   campania: Campania | null;
   puedeElegir: boolean;
   visibles: Campania[];
-} {
-  const visibles = campaniasVisibles(sesion);
+}> {
+  const visibles = await campaniasVisibles(sesion);
   if (visibles.length === 0) {
     return { campania: null, puedeElegir: false, visibles };
   }

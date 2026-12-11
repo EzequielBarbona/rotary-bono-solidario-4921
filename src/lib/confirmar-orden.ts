@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { sendConfirmationEmail } from "@/lib/email";
 import { ACCION, registrarEn, type Actor } from "@/lib/auditoria";
-import { campaniaDeSlug, POLIOPLUS } from "@/lib/campanias";
+import { POLIOPLUS } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import type { Prisma } from "@prisma/client";
 
 /**
@@ -89,7 +90,7 @@ export async function confirmarOrden(opciones: {
   let emailEnviado = false;
   try {
     const resultado = await sendConfirmationEmail({
-      campania: campaniaDeSlug(orden.campania) ?? POLIOPLUS,
+      campania: (await campaniaDe(orden.campania)) ?? POLIOPLUS,
       buyerName: orden.buyerName,
       buyerEmail: orden.buyerEmail,
       ticketNumbers: orden.tickets.map((t) => t.number),

@@ -50,6 +50,16 @@ export type Documento = {
   porQue: string;
 };
 
+/**
+ * Si un texto cualquiera es uno de los dos documentos que se piden.
+ *
+ * Lo necesita la campaña que se lee de la base: la columna es texto —para
+ * que la migracion no tenga que crear un tipo nuevo de Postgres sobre una
+ * base con una venta en curso— asi que el que valida es el codigo.
+ */
+export const esTipoDocumento = (texto: string): texto is TipoDocumento =>
+  texto === "cuit" || texto === "dni";
+
 export const DOCUMENTOS: Record<TipoDocumento, Documento> = {
   cuit: {
     etiqueta: "CUIT/CUIL",
@@ -347,6 +357,15 @@ export function rangoDe(campania: Campania) {
   return `${formatNumero(campania, campania.primerNumero)} al ${formatNumero(campania, ultimo)}`;
 }
 
+/**
+ * La campaña escrita en este archivo, buscada por su slug.
+ *
+ * **Solo las dos del codigo.** Las que se dan de alta desde el panel
+ * viven en la base, y para esas esta `campaniaDe()` en
+ * `lib/campanias-base.ts`, que es asincronica porque consulta. Cualquier
+ * pantalla que tenga que atender una campaña cargada desde el panel —la
+ * compra, la orden, el panel de ventas— usa esa y no esta.
+ */
 export const campaniaDeSlug = (slug: string) =>
   CAMPANIAS.find((c) => c.slug === slug) ?? null;
 
@@ -356,7 +375,14 @@ export const ETIQUETA_ESTADO: Record<EstadoCampania, string> = {
   cerrada: "Venta cerrada",
 };
 
-/** Los slugs tal cual se guardan en la base, para validar lo que llega. */
+/**
+ * Los slugs de las dos campañas del codigo.
+ *
+ * Es lo que valida `ADMIN_SECRET_<SLUG>`, la clave suelta de una campaña:
+ * esas claves son las viejas y son de estas dos. Una campaña dada de alta
+ * desde el panel no tiene clave suelta —se entra con cuenta y permisos—,
+ * asi que no va en esta lista.
+ */
 export const SLUGS = CAMPANIAS.map((c) => c.slug);
 
 /**
@@ -389,17 +415,56 @@ export const numeroValido = (campania: Campania, numero: number) =>
 export const rutaDeCompra = (campania: Campania) => `/comprar/${campania.slug}/cantidad`;
 
 /**
+ * Lo que el encabezado y el pie necesitan saber de una campaña.
+ *
+ * Los dos son componentes de cliente —miran `usePathname()`— asi que no
+ * pueden consultar la base para enterarse de las campañas que se cargaron
+ * desde el panel. El layout, que es del servidor, se las pasa ya
+ * reducidas a esto: la marca que encabeza su compra, los telefonos de su
+ * soporte y si esta vendiendo. Mandar la campaña entera seria mandar al
+ * navegador la cuenta bancaria y las fotos de todas, en cada pantalla.
+ */
+export type CampaniaLiviana = {
+  slug: string;
+  ruta: string;
+  instituciones: Institucion[];
+  soporte: Contacto[];
+  abierta: boolean;
+};
+
+export const aLiviana = (c: Campania): CampaniaLiviana => ({
+  slug: c.slug,
+  ruta: c.ruta,
+  instituciones: c.instituciones,
+  soporte: c.soporte,
+  abierta: estadoDe(c) === "abierta",
+});
+
+/** Las dos del codigo mas las que llegaron de la base, en un solo lugar. */
+const todasLivianas = (extra?: CampaniaLiviana[]) => [
+  ...CAMPANIAS.map(aLiviana),
+  ...(extra ?? []),
+];
+
+/**
  * De que campaña es una ruta del sitio: su home o cualquier paso de su
  * compra. Null en la portada y en el panel, que no son de ninguna.
  */
-export function campaniaDeRuta(pathname: string | null | undefined): Campania | null {
+export function campaniaDeRuta(
+  pathname: string | null | undefined,
+  extra?: CampaniaLiviana[]
+): CampaniaLiviana | null {
   if (!pathname) return null;
   return (
-    CAMPANIAS.find(
+    todasLivianas(extra).find(
       (c) => pathname === c.ruta || pathname.startsWith(`/comprar/${c.slug}`)
     ) ?? null
   );
 }
+
+/** Las rutas que traen su propia marca adentro y no llevan la barra de arriba. */
+export const rutasConMarcaPropia = (extra?: CampaniaLiviana[]) =>
+  new Set(["/", ...todasLivianas(extra).map((c) => c.ruta)]);
 
 /**
  * A quien escribe el que necesita ayuda en esta pantalla.
@@ -408,9 +473,12 @@ export function campaniaDeRuta(pathname: string | null | undefined): Campania | 
  * pantalla de una orden, donde no se sabe de cual se trata, a la que
  * tenga la venta abierta: es de donde van a venir los problemas de hoy.
  */
-export function soporteDeRuta(pathname: string | null | undefined): Contacto[] {
-  const propia = campaniaDeRuta(pathname);
+export function soporteDeRuta(
+  pathname: string | null | undefined,
+  extra?: CampaniaLiviana[]
+): Contacto[] {
+  const propia = campaniaDeRuta(pathname, extra);
   if (propia) return propia.soporte;
-  const abierta = CAMPANIAS.find((c) => estadoDe(c) === "abierta");
-  return (abierta ?? POLIOPLUS).soporte;
+  const abierta = todasLivianas(extra).find((c) => c.abierta);
+  return abierta ? abierta.soporte : POLIOPLUS.soporte;
 }

@@ -2,7 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
-import { CAMPANIAS, campaniaDeRuta, POLIOPLUS } from "@/lib/campanias";
+import {
+  campaniaDeRuta,
+  rutasConMarcaPropia,
+  POLIOPLUS,
+  type CampaniaLiviana,
+} from "@/lib/campanias";
 
 /*
  * La barra con el logo, para las pantallas de fondo blanco.
@@ -17,11 +22,15 @@ import { CAMPANIAS, campaniaDeRuta, POLIOPLUS } from "@/lib/campanias";
  * compraba la camiseta elegia su numero y cargaba sus datos abajo del
  * logo de End Polio.
  */
-const SIN_BARRA = new Set(["/", ...CAMPANIAS.map((c) => c.ruta)]);
-
-export function SiteHeader() {
+/*
+ * Las campañas que se dieron de alta desde el panel las pasa el layout,
+ * que es del servidor: esto es un componente de cliente y no puede
+ * consultar la base. Sin ellas, la rifa de un club mostraria esta barra
+ * encima de su propio hero, con dos logos repetidos.
+ */
+export function SiteHeader({ campanias }: { campanias?: CampaniaLiviana[] }) {
   const pathname = usePathname();
-  if (pathname && SIN_BARRA.has(pathname)) return null;
+  if (pathname && rutasConMarcaPropia(campanias).has(pathname)) return null;
   /*
    * La pantalla de una orden tambien pone su propia barra. De que campaña
    * es esa orden no se sabe por la ruta —el numero de orden no lo dice—,
@@ -32,7 +41,7 @@ export function SiteHeader() {
 
   // /comprar/<slug>/... es de su campaña; el panel y las demas pantallas
   // no son de ninguna y siguen con el lockup del distrito.
-  const campania = campaniaDeRuta(pathname);
+  const campania = campaniaDeRuta(pathname, campanias);
   const instituciones = (campania ?? POLIOPLUS).instituciones;
   // Un logo solo entra grande; dos tienen que achicarse para entrar al
   // lado en un celular angosto.

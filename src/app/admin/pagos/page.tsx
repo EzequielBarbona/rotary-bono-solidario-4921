@@ -1,5 +1,5 @@
 import { puede, sesionActiva } from "@/lib/admin-auth";
-import { CAMPANIAS } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 import { cuentasConectadas, hayAplicacion } from "@/lib/mercadopago";
 import { hayClaveDePagos } from "@/lib/secreto";
 import { titularDeCampania } from "@/lib/titular";
@@ -31,27 +31,27 @@ export default async function PagosPanel() {
    * de su club tiene el permiso acotado a su campaña: no tiene por que
    * ver con que cuenta cobra el club de al lado.
    */
-  const rifas: RifaEnPagos[] = CAMPANIAS.filter((c) =>
-    puede(sesion, "pagos.ver", c.slug)
-  ).map((c) => {
-    const cuenta = conectadas.find((x) => x.titular === titularDeCampania(c.slug));
-    return {
-      slug: c.slug,
-      nombre: c.nombreCorto,
-      alias: c.cuenta.alias,
-      precio: c.precioArs,
-      puedeConectar: puede(sesion, "pagos.conectar", c.slug),
-      cuenta: cuenta
-        ? {
-            apodo: cuenta.apodo,
-            mpUserId: cuenta.mpUserId,
-            recargoPorciento: cuenta.recargoPorciento,
-            conectadaPor: cuenta.conectadaPor,
-            conectadaAt: cuenta.conectadaAt.toISOString(),
-          }
-        : null,
-    };
-  });
+  const rifas: RifaEnPagos[] = (await campanias())
+    .filter((c) => puede(sesion, "pagos.ver", c.slug))
+    .map((c) => {
+      const cuenta = conectadas.find((x) => x.titular === titularDeCampania(c.slug));
+      return {
+        slug: c.slug,
+        nombre: c.nombreCorto,
+        alias: c.cuenta.alias,
+        precio: c.precioArs,
+        puedeConectar: puede(sesion, "pagos.conectar", c.slug),
+        cuenta: cuenta
+          ? {
+              apodo: cuenta.apodo,
+              mpUserId: cuenta.mpUserId,
+              recargoPorciento: cuenta.recargoPorciento,
+              conectadaPor: cuenta.conectadaPor,
+              conectadaAt: cuenta.conectadaAt.toISOString(),
+            }
+          : null,
+      };
+    });
 
   return (
     <PanelDePagos

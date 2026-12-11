@@ -10,12 +10,12 @@ import { titularDeCampania } from "@/lib/titular";
 import { conRecargo } from "@/lib/recargo";
 import { estadoDeVenta } from "@/lib/cierre";
 import {
-  campaniaDeSlug,
   numeroValido,
   ultimoNumero,
   DOCUMENTOS,
   type Campania,
 } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 
 /*
  * El documento que se pide cambia por campaña —el PolioPlus pidio
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
    * no el formulario: el precio, el rango de numeros y la hora de cierre
    * salen de aca, asi que un slug que no existe no puede seguir.
    */
-  const campania = campaniaDeSlug(String(form.get("campania") ?? ""));
+  const campania = await campaniaDe(String(form.get("campania") ?? ""));
   if (!campania) {
     return NextResponse.json({ error: "Campaña inválida." }, { status: 400 });
   }

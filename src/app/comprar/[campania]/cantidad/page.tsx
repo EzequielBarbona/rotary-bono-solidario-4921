@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { raffleConfig } from "@/lib/config";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { QuantityPicker } from "@/components/QuantityPicker";
 import { StepHeader } from "@/components/StepHeader";
 
@@ -8,7 +8,7 @@ export default async function CantidadPage({
   params,
 }: PageProps<"/comprar/[campania]/cantidad">) {
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) notFound();
 
   return (

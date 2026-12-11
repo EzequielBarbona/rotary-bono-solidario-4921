@@ -94,6 +94,28 @@ export const PERMISOS = {
     delicado: true,
   },
 
+  // ------------------------------------------------------- campanias
+  /*
+   * Dar de alta una rifa es decidir el premio, el precio y en que cuenta
+   * cae la plata, asi que esta acotado a un club igual que lo de la
+   * tienda: el club que organiza la suya, y nada mas. Sin acotar es el
+   * distrito, que puede con todas.
+   */
+  "campanias.editar": {
+    etiqueta: "Dar de alta y editar rifas",
+    detalle:
+      "Crear una campaña de bonos nueva, con su premio, su precio, su numeración y la cuenta donde se transfiere.",
+    alcance: "club",
+    delicado: true,
+  },
+  "campanias.publicar": {
+    etiqueta: "Poner una rifa a la venta",
+    detalle:
+      "Abrir la venta de una campaña cargada, o cerrarla. Mientras no esté publicada no la ve nadie.",
+    alcance: "club",
+    delicado: true,
+  },
+
   // ---------------------------------------------------------- socios
   "socios.ver": {
     etiqueta: "Ver socios y autoridades",
@@ -323,6 +345,11 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
       "ventas.avisar",
       "ventas.exportar",
     ],
+  },
+  {
+    id: "campanias",
+    titulo: "Campañas de bonos",
+    permisos: ["campanias.editar", "campanias.publicar"],
   },
   {
     id: "socios",

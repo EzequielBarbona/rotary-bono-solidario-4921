@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { campaniaDeSlug, POLIOPLUS } from "@/lib/campanias";
+import { POLIOPLUS } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { mensajeDeCampania, rutaDeDifusion, textoDeDifusion } from "@/lib/compartir";
 import { BarraDeCampania } from "@/components/BarraDeCampania";
 import { DetalleOrden } from "./DetalleOrden";
@@ -28,7 +29,7 @@ export default async function OrderPage({ params }: PageProps<"/orden/[id]">) {
 
   // Si la orden no existe, la pantalla ya sabe decirlo: no hace falta un
   // 404 distinto, y asi el link viejo sigue mostrando el mismo mensaje.
-  const campania = (orden && campaniaDeSlug(orden.campania)) ?? POLIOPLUS;
+  const campania = (orden && (await campaniaDe(orden.campania))) ?? POLIOPLUS;
 
   return (
     <>

@@ -27,7 +27,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
    * ?campania= en la URL. Con la clave maestra se elige, y por defecto se
    * muestra la que esta vendiendo.
    */
-  const { campania, puedeElegir, visibles } = campaniaDelPanel(
+  const { campania, puedeElegir, visibles } = await campaniaDelPanel(
     sesion,
     (await searchParams).campania
   );

@@ -29,7 +29,7 @@ export default async function VentasPorSemanaPage({
 
   // La misma campaña que las ordenes del panel, y por el mismo camino: el
   // que ve una campaña no puede ver las semanas de la otra.
-  const { campania } = campaniaDelPanel(sesion, (await searchParams).campania);
+  const { campania } = await campaniaDelPanel(sesion, (await searchParams).campania);
   /*
    * Puede no tener las compras de ninguna campaña: el que escribe el
    * Informativo, por ejemplo. Antes esto no podia pasar, porque cualquier

@@ -1,5 +1,5 @@
 import { puede, puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { CambiarClave } from "@/components/admin/CambiarClave";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 
@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     return <CambiarClave obligatorio nombre={sesion.actor.nombre} />;
   }
 
-  const campania = sesion.campania ? campaniaDeSlug(sesion.campania) : null;
+  const campania = sesion.campania ? await campaniaDe(sesion.campania) : null;
 
   const secciones = [
     { href: "/admin", texto: "Órdenes", visible: puede(sesion, "ventas.ver") },
@@ -82,6 +82,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       href: "/admin/pagos",
       texto: "Cómo se cobra",
       visible: puede(sesion, "pagos.ver"),
+    },
+    /*
+     * Igual que la cola de pertenencias: alcanza con el permiso sobre un
+     * club, porque el que da de alta su propia rifa es el club.
+     */
+    {
+      href: "/admin/campanias",
+      texto: "Rifas",
+      visible: puede(sesion, "campanias.editar"),
     },
     {
       href: "/admin/secciones",

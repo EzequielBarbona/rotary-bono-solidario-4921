@@ -1,5 +1,5 @@
 import { puede, sesionActiva, TODO } from "@/lib/admin-auth";
-import { CAMPANIAS } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
@@ -59,7 +59,7 @@ export default async function UsuariosPage() {
       <PanelUsuarios
         puedeAdministrar={puedeAdministrar}
         usuarioPropio={sesion.usuarioId ?? null}
-        campanias={CAMPANIAS.map((c) => ({ slug: c.slug, nombre: c.nombreCorto }))}
+        campanias={(await campanias()).map((c) => ({ slug: c.slug, nombre: c.nombreCorto }))}
         clubes={DISTRICT_CLUBS}
         usuarios={cuentas.map((u) => ({
           id: u.id,

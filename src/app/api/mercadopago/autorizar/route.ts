@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sesionUsableDePedido, puede } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { leerTitular } from "@/lib/titular";
 import {
   apodoDeCuenta,
@@ -59,7 +59,7 @@ export async function GET(request: Request) {
   if (leido?.tipo !== "campania") {
     return volver("Ese pedido no corresponde a una rifa.", false);
   }
-  const campania = campaniaDeSlug(leido.valor);
+  const campania = await campaniaDe(leido.valor);
   if (!campania) return volver("Esa rifa no existe.", false);
 
   const sesion = await sesionUsableDePedido(request);

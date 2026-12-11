@@ -105,6 +105,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/sesion-usuario.ts` | Las sesiones, que viven en la base. |
 | `lib/auditoria.ts` | Quién hizo cada cosa. |
 | `lib/panel-sesion.ts` | Qué campaña mira el panel. |
+| `lib/campanias-base.ts` | **Las rifas que se dan de alta en el panel**, y `campanias()`, que las junta con las dos del código. |
 | `lib/tickets.ts` | La grilla y las reservas. **Las de transferencia no vencen solas**: las libera un admin. Las de Mercado Pago vencen a los 30 min. |
 | `lib/mercadopago.ts` | Conectar la cuenta de un club, crear el cobro y preguntar por un pago. |
 | `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
@@ -138,7 +139,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
-campañas, `/subastas` las subastas a beneficio,
+campañas escritas a mano, `/bono/<slug>` cualquier rifa cargada desde el
+panel, `/subastas` las subastas a beneficio,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
 `/orden/[id]` el comprobante, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
@@ -147,7 +149,17 @@ secciones del distrito que todavía no tienen contenido.
 
 ## Las campañas
 
-Dos, las dos en el registro:
+Hay **dos fuentes y un solo tipo**. Las dos primeras están escritas en
+`lib/campanias.ts`, con una página a medida cada una; las que se dan de
+alta desde `/admin/campanias` viven en la tabla `CampaniaBono` y se
+dibujan con la página de molde de `/bono/<slug>`. `campanias()` y
+`campaniaDe(slug)` (`lib/campanias-base.ts`) las juntan y devuelven el
+mismo `Campania`, así que **la compra, la grilla, el panel de ventas, los
+avisos y la tarjeta de WhatsApp no distinguen una de otra**. El precio de
+eso es que buscar una campaña por slug pasó a ser asincrónico: es la
+única diferencia que se nota desde afuera.
+
+Las dos del código:
 
 - **`polioplus`** — la primera, cerrada y sorteada el 24/10/2026. La
   vendían los 119 clubes del distrito, de ahí el ranking entre clubes y
@@ -161,6 +173,56 @@ Dos, las dos en el registro:
 El PolioPlus tiene cosas propias que las demás campañas no comparten:
 textos en `lib/copy.ts`, su tarjeta en `lib/tarjeta.tsx`, el impacto en
 vacunas, el ranking por club y el padrón del distrito.
+
+### Dar de alta una rifa desde el panel
+
+En `/admin/campanias`. El permiso es `campanias.editar`, **acotado a un
+club**: un club carga la suya, sin acotar es el distrito y puede con
+todas. Publicar es otro permiso (`campanias.publicar`), porque es el
+momento en que empieza a entrar plata.
+
+- **Los números se siembran al dar de alta, en la misma transacción.**
+  Los números son filas de `Ticket`; una campaña sin sembrar muestra la
+  grilla vacía y no vende nada, y el que la cargó no se entera hasta que
+  alguien entra a comprar. O queda la campaña con sus mil números, o no
+  queda nada.
+- **La numeración no se edita después.** Las filas ya están creadas y
+  alguna puede estar vendida: bajar la tirada sería borrar un número que
+  alguien pagó, y subirla no crearía las filas nuevas.
+- **Se guarda incompleta y no se publica incompleta**, igual que la ficha
+  de un vendedor de la tienda. Nadie tiene el CBU a mano el día que se le
+  ocurre la rifa. Lo que falta lo lista `faltaParaPublicar()` y lo vuelve
+  a chequear la ruta.
+- **Nace sin publicar y sin publicar da 404**, no una página que dice
+  "próximamente". Es la regla del Informativo y del calendario: el club
+  carga a medias sin que el link circule antes de tiempo. La portada sí
+  la anuncia.
+- **El titular no se cambia después del alta**, por lo mismo que el de un
+  vendedor: los números y las órdenes ya cuelgan de la campaña.
+- **Al que la da de alta se le dan los permisos de ventas de esa
+  campaña**, en el acto y acotados a ella: son los de la plantilla
+  "Organiza una rifa". Sin eso, el que organiza la rifa la carga y no ve
+  una sola compra hasta que el distrito se acuerde, que es el trámite que
+  esta pantalla vino a sacar del medio. Los permisos se leen al entrar,
+  así que hay que volver a entrar: la pantalla lo dice.
+- **Va en `/bono/<slug>` y no en la raíz.** Ahí no puede chocar con
+  `/rotary`, `/becas`, `/admin` ni con una sección que todavía no existe,
+  y el que elige el slug es el que carga la rifa.
+- **Los colores salen de una lista, no de una caja de texto.** Quien
+  carga la rifa es el tesorero de un club: un campo que pide
+  `linear-gradient(...)` se llena mal o se deja vacío. La ruta igual
+  rechaza un color con `;`, `{` o `<`, porque eso se escribe tal cual
+  adentro de un atributo `style`.
+- **El encabezado y el pie reciben las campañas por props.** Son
+  componentes de cliente —miran la ruta— y no pueden consultar: sin eso,
+  la rifa de un club mostraría la barra del distrito encima de su propio
+  hero y el pie ofrecería el WhatsApp de otra campaña. El layout, que es
+  del servidor, les pasa `livianasDeLaBase()`.
+
+```bash
+node ./scripts/respaldo.mjs           # siempre primero
+node ./scripts/migrar-campanias.mjs   # solo crea la tabla CampaniaBono
+```
 
 ## Cómo se cobra
 

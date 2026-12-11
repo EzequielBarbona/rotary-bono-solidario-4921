@@ -1356,3 +1356,100 @@ model OfertaSubasta {
   @@index([subastaId, montoArs])
   @@index([subastaId, creadaAt])
 }
+
+/// Una campaña de bonos dada de alta desde el panel.
+///
+/// Las dos primeras —el PolioPlus y la camiseta— viven en
+/// `src/lib/campanias.ts`, con una pagina escrita a mano cada una. Siguen
+/// ahi a proposito: una esta vendiendo hoy, y sus paginas dicen cosas que
+/// ningun formulario va a preguntar. Lo que se carga aca es todo lo
+/// demas, y se dibuja con la pagina de molde de `/bono/<slug>`.
+///
+/// Las dos fuentes se leen juntas (`campanias()` en `lib/campanias-base.ts`)
+/// y devuelven el mismo tipo `Campania`, asi que la compra, el panel de
+/// ventas, los avisos y la tarjeta de WhatsApp no distinguen una de otra.
+model CampaniaBono {
+  id   Int    @id @default(autoincrement())
+  /// Lo que va en la URL y lo que se guarda en Ticket y Order: no se
+  /// recalcula al editar, porque es el link que alguien reparte.
+  slug String @unique
+
+  titulo      String
+  /// Dos o tres palabras, para las pestañas del panel y los avisos.
+  nombreCorto String
+  bajada      String
+
+  /// Quien la organiza, escrito como un titular: "club:Rotary Club de
+  /// Neuquen" o "distrito". Es el mismo valor con el que se decide quien
+  /// la puede editar, y el mismo vocabulario que usa la cuenta de
+  /// Mercado Pago, asi que un club que ya conecto la suya para la tienda
+  /// no la vuelve a conectar para su rifa.
+  ///
+  /// No se cambia despues del alta: los numeros y las ordenes ya estan
+  /// colgados de la campaña, y mover la rifa de un club a otro le pasaria
+  /// al segundo las ventas del primero, con la plata cobrada en la cuenta
+  /// del primero.
+  titular String
+
+  premio        String
+  /// La letra chica del premio: talle, fechas, condiciones. Va aparte
+  /// porque el premio se dibuja en cuerpo grande en la tarjeta de
+  /// WhatsApp y una linea de mas lo tira todo abajo.
+  premioDetalle String?
+  precioArs     Int
+
+  /// Que documento se le pide al comprador: "dni" o "cuit". String y no
+  /// un tipo nuevo de Postgres para que la migracion no tenga que crear
+  /// un enum sobre una base con una venta en curso; lo valida el codigo.
+  documento String  @default("dni")
+  /// Si el formulario pregunta que club invito al comprador. Solo tiene
+  /// sentido en una rifa que venden varios clubes.
+  pideClub  Boolean @default(false)
+
+  totalNumeros Int
+  /// Como se escribe un numero: del 0 al 999 con 3 digitos, del 1 al 1000
+  /// con 4.
+  primerNumero Int @default(0)
+  digitos      Int @default(3)
+
+  /// Cuando cierra la venta. Vacio: a confirmar, y la campaña no se
+  /// puede publicar sin esto.
+  cierreAt DateTime?
+  /// Como se sortea, tal cual se anuncia.
+  sorteo   String?
+
+  /// La cuenta donde se transfiere. No es un secreto y por eso vive en la
+  /// base y no en una variable de entorno: es justo lo contrario, el dato
+  /// que el comprador tiene que poder copiar de la pantalla.
+  cuentaTitular String
+  cuentaCbu     String
+  cuentaAlias   String
+  cuentaCuit    String?
+  cuentaNumero  String?
+
+  /// A quien le escribe el comprador que se traba: `Contacto[]`. Son
+  /// varios porque una campaña de dos instituciones la atienden las dos.
+  soporte Json
+  /// Fotos del premio: `Foto[]`. Un bono se vende mostrando lo que se
+  /// sortea.
+  fotos   Json
+  /// Los logos que encabezan la campaña: `Institucion[]`.
+  logos   Json
+
+  /// Los colores de su tarjeta y de su pagina.
+  paletaFondo       String
+  paletaTexto       String
+  paletaAcento      String
+  paletaAcentoTexto String
+
+  /// Una campaña sin publicar aparece en la portada como "proximamente" y
+  /// no lleva a ningun lado.
+  publicada Boolean   @default(false)
+  creadoPor String
+  creadoAt  DateTime  @default(now())
+  editadoPor String?
+  editadoAt  DateTime?
+
+  @@index([publicada])
+  @@index([titular])
+}

@@ -122,6 +122,7 @@ node ./scripts/migrar-subastas.mjs   # 3 tablas nuevas: subastas y ofertas
 node ./scripts/migrar-push.mjs       # 1 tabla nueva: avisos al celular
 node ./scripts/migrar-cuentas.mjs    # columnas nuevas en Usuario + tabla CuentaExterna (Google)
 node ./scripts/migrar-perfil.mjs     # 7 columnas nuevas en Usuario, todas opcionales
+node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: rifas dadas de alta desde el panel
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -132,7 +133,7 @@ Puede pasar que falten también migraciones anteriores, si la base nunca
 las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-usuarios` → `migrar-informativo` → `migrar-pagos` →
 `migrar-tienda` → `migrar-subastas` → `migrar-push` →
-`migrar-cuentas` → `migrar-perfil`. Correr solo las que falten; las ya
+`migrar-cuentas` → `migrar-perfil` → `migrar-campanias`. Correr solo las que falten; las ya
 aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente

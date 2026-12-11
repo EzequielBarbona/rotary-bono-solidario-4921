@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sesionConPermiso } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { titularDeCampania } from "@/lib/titular";
 import { hayClaveDePagos } from "@/lib/secreto";
 import { armarEstado, hayAplicacion, urlDeAutorizacion } from "@/lib/mercadopago";
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const op = cuerpo?.op;
   const slug = String(cuerpo?.campania ?? "");
 
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) return malo("Esa rifa no existe.");
 
   const sesion = await sesionConPermiso(request, "pagos.conectar", campania.slug);

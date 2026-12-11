@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 
   // Una planilla por campaña: las ordenes de dos ventas distintas en la
   // misma hoja no se pueden cruzar contra ningun resumen bancario.
-  const { campania } = campaniaDelPanel(
+  const { campania } = await campaniaDelPanel(
     sesion,
     new URL(request.url).searchParams.get("campania") ?? undefined
   );

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTicketGrid } from "@/lib/tickets";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 
 /*
  * La grilla la sondea cada pantalla de compra abierta, cada 20 segundos y
@@ -19,7 +19,7 @@ import { campaniaDeSlug } from "@/lib/campanias";
  */
 export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("campania");
-  const campania = slug ? campaniaDeSlug(slug) : null;
+  const campania = slug ? await campaniaDe(slug) : null;
   if (!campania) {
     return NextResponse.json({ error: "Campaña inválida." }, { status: 400 });
   }

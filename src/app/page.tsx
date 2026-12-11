@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
-import { CAMPANIAS, estadoDe } from "@/lib/campanias";
+import { estadoDe } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 import {
   FONDO,
   FONDOS,
@@ -78,15 +79,15 @@ export default async function Portada() {
   const veoRifas = veo.has("rifas");
 
   const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
-  const abiertas = veoRifas
-    ? CAMPANIAS.filter((c) => estadoDe(c) !== "cerrada").sort(
-        (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
-      )
-    : [];
+  // Las dos del codigo y las que se dieron de alta en el panel, juntas.
+  const todas = veoRifas ? await campanias() : [];
+  const abiertas = todas
+    .filter((c) => estadoDe(c) !== "cerrada")
+    .sort((a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]);
   const ventas = new Map(
     await Promise.all(abiertas.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
   );
-  const hayCerradas = veoRifas && CAMPANIAS.length > abiertas.length;
+  const hayCerradas = todas.length > abiertas.length;
 
   // Los tres que vienen, no todos: la portada avisa que hay calendario,
   // el calendario es el que lo cuenta entero.

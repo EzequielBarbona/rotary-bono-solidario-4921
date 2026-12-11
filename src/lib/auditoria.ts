@@ -112,6 +112,12 @@ export const ACCION = {
   eventoDespublicado: "evento.despublicar",
   eventoBorrado: "evento.borrar",
 
+  campaniaCreada: "campania.crear",
+  campaniaEditada: "campania.editar",
+  campaniaPublicada: "campania.publicar",
+  campaniaDespublicada: "campania.despublicar",
+  campaniaFotoSubida: "campania.foto",
+
   productoCreado: "producto.crear",
   productoEditado: "producto.editar",
   productoPublicado: "producto.publicar",
