@@ -12,6 +12,10 @@ comité.
 - Panel: `/admin` (usuario y contraseña; en producción todavía con una
   clave suelta, ver más abajo)
 - Repo: `EzequielBarbona/rotary-bono-solidario-4921` — **es público**
+- **`PASOS-PENDIENTES.md`**: lo que falta poner en marcha (migraciones
+  de Neon, claves de Google, Blob, push y Mercado Pago, permisos). Nada
+  de eso es escribir código, y hasta que se haga hay funciones que
+  están programadas y apagadas.
 
 Lo usan rotarios voluntarios desde el celular, no gente técnica. Cuando
 hay que elegir entre una pantalla prolija y una que se entienda sola, gana
@@ -71,9 +75,11 @@ PowerShell. Si pasa, llamá al binario directo:
 - El trabajo en curso va en su rama. Si un cambio chico tiene que salir
   ya y la rama está a medias, se hace `cherry-pick` del commit a master
   en vez de arrastrar la rama entera.
-- `comite-y-revista` es la rama donde se trabaja hoy: trae la portada del
-  Comité, el Informativo y el sistema de usuarios. Va adelante de `master`
-  sin divergir, así que la unión va a ser limpia.
+- `tienda` es la rama donde se trabaja hoy: trae la portada del Comité,
+  el Informativo, la tienda, el calendario, las subastas, las cuentas y
+  las secciones. Va adelante de `master` sin divergir, así que la unión
+  va a ser limpia. `comite-y-revista` quedó atrás, es de donde salió
+  ésta.
 - **A `master` no se toca hasta que se sortee la camiseta (19/12/2026).**
   Hay una venta en curso y una sola base de datos para las dos ramas: los
   cambios de esta rama son aditivos justamente por eso.
