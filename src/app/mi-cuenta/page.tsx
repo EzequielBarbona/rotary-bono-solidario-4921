@@ -3,8 +3,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { sesionActiva } from "@/lib/admin-auth";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
-import { ESTADOS, comoSePresenta, pertenenciaDe } from "@/lib/pertenencia";
-import { aparienciaDe, armarApariencia } from "@/lib/tema";
+import {
+  ESTADOS,
+  aparienciaDeCuenta,
+  comoSePresenta,
+  pertenenciaDe,
+} from "@/lib/pertenencia";
+import { perfilDe } from "@/lib/perfil";
+import { MisDatos } from "@/components/cuenta/MisDatos";
 import { ActualizarApariencia } from "@/components/cuenta/ActualizarApariencia";
 import { QuienSos } from "@/components/cuenta/QuienSos";
 import { SalirDeLaCuenta } from "@/components/cuenta/SalirDeLaCuenta";
@@ -36,21 +42,20 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
       vinculo: true,
       club: true,
       vinculoEstado: true,
+      foto: true,
       externas: { select: { proveedor: true, email: true } },
     },
   });
   if (!persona) redirect("/entrar");
 
   const pertenencia = pertenenciaDe(persona);
+  const perfil = await perfilDe(sesion.usuarioId);
+  const apariencia = (await aparienciaDeCuenta(sesion.usuarioId)) ?? "";
   const conGoogle = persona.externas.some((e) => e.proveedor === "google");
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-8">
-      <ActualizarApariencia
-        valor={armarApariencia(
-          aparienciaDe({ nombre: persona.nombre, pertenencia })
-        )}
-      />
+      <ActualizarApariencia valor={apariencia} />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-rotary-ink">
@@ -67,6 +72,18 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
           es lo que después te va a dar acceso a lo que es solo para socios.
         </p>
       )}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold text-rotary-ink">Tus datos</h2>
+        {perfil && (
+          <MisDatos
+            inicial={perfil}
+            foto={persona.foto}
+            deLaCasa={pertenencia.rama !== null}
+            esperando={pertenencia.estado === "DECLARADO"}
+          />
+        )}
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-rotary-ink">Quién sos</h2>

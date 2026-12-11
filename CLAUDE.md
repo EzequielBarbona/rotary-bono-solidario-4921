@@ -116,7 +116,9 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/pertenencia-tipos.ts` | **Rama, vínculo y club** en funciones puras y sin Prisma: las listas, y comparar dos clubes escritos distinto. |
 | `lib/pertenencia.ts` | Declarar, cruzar con el padrón, confirmar y rechazar. |
 | `lib/google.ts` | Entrar con Google. |
-| `lib/tema.ts` | La cookie **no secreta** del color y el nombre. |
+| `lib/tema.ts` | La cookie **no secreta** del color, el nombre y la foto. |
+| `lib/perfil-tipos.ts` | Los datos de la persona en funciones puras y sin Prisma: qué falta, las iniciales. |
+| `lib/perfil.ts` | Leer y guardar el perfil. |
 | `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
@@ -689,9 +691,61 @@ sesión, que sí es httpOnly y vive en la base.
 Solo pinta la pertenencia **verificada**. Si el color saliera de lo
 declarado, cambiar de color sería elegir una opción en un desplegable.
 
+### El perfil de cada uno
+
+Arriba a la derecha de **todas** las pantallas hay un circulito: la foto
+de la persona, o sus iniciales. Lleva a `/mi-cuenta`, al panel si tiene
+permisos, y a salir.
+
+- **Flota y no está adentro del encabezado.** `SiteHeader` no se dibuja
+  en la portada ni en la home de cada campaña, que traen su propia
+  marca, y ahí también hay que poder entrar a la cuenta.
+- **Sale de la cookie, no de la sesión**, por lo mismo que el color:
+  está en el layout raíz y leer la sesión ahí volvería dinámico todo el
+  sitio. Por eso la cookie lleva además de `tema` y `nombre` la `foto`,
+  si `falta` cargar datos y si tiene `panel`. Nada de eso decide acceso:
+  el que la edite a mano consigue verse con otro nombre en su propia
+  pantalla.
+- **No se dibuja en `/admin`**: la barra del panel ya tiene el nombre y
+  el botón de salir, y dos lugares para lo mismo terminan con alguien
+  apretando el que no cierra sesión.
+
+En `/mi-cuenta` se cargan nombre, foto, teléfono, DNI, cumpleaños,
+domicilio y, para el que es de la casa, el número de socio de My Rotary
+y el cargo en su club. Las decisiones:
+
+- **No hay nada obligatorio salvo el nombre.** La persona entró a
+  comprar una rifa, no a llenar una ficha: un formulario que no deja
+  guardar hasta completarlo es un formulario que no se completa. Lo que
+  sí hace la pantalla es decir qué falta y para qué sirve, y el
+  circulito lleva un punto dorado mientras falte algo.
+- **El cumpleaños se guarda a mediodía UTC.** A medianoche, en el huso
+  argentino cae a las 21 del día anterior y el saludo sale un día antes.
+- **El número de socio de My Rotary confirma la pertenencia solo**, y es
+  mejor llave que el correo: el correo cambia, se comparte entre un
+  matrimonio y se reasigna cuando alguien deja el club; el id no.
+  Igual tiene que coincidir el club, o cualquiera se declararía de otro.
+  Como el id se carga en el perfil y el club se declara en otra pantalla
+  —casi siempre antes—, `reintentarPadron()` vuelve a probar el cruce
+  cada vez que se guardan los datos: sin eso, el que se declara el lunes
+  y carga su id el martes se queda en la cola sin entender por qué.
+  **Al RECHAZADO no se le reabre nada**: alguien ya lo miró, y darse
+  vuelta cargando un id es justo lo que no puede pasar sin que nadie lo
+  vea.
+- **El cargo es declarado y no da ningún permiso.** El de My Rotary vive
+  en `ClubSocio.rol` y lo pone el padrón. Que alguien se anote
+  "presidente" no le abre nada: los permisos los da el panel.
+- **En la auditoría van los nombres de los campos cargados, no los
+  valores.** Es la ficha personal de alguien y el registro lo lee
+  cualquiera que administre el panel.
+- **La foto solo puede ser una URL de nuestro propio Blob.** Si se
+  aceptara cualquiera, el perfil de una persona sería la forma de hacer
+  que todo el que abre el panel le pegue a un servidor de afuera.
+
 ```bash
 node ./scripts/respaldo.mjs         # siempre primero
 node ./scripts/migrar-cuentas.mjs   # columnas nuevas en Usuario y CuentaExterna
+node ./scripts/migrar-perfil.mjs    # las siete del perfil, todas opcionales
 ```
 
 ## El panel: cuentas y permisos

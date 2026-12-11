@@ -33,7 +33,26 @@ export const OPCIONES_APARIENCIA = {
   maxAge: 60 * 60 * 24 * 30,
 };
 
-export type Apariencia = { tema: string; nombre: string };
+/*
+ * Lo que viaja en la cookie. Es poco a proposito: cada cosa que se
+ * agrega viaja en **todos** los pedidos, incluidos los de las fotos.
+ * Solo entra lo que hace falta para dibujar el boton de arriba a la
+ * derecha sin ir al servidor.
+ *
+ * Nada de esto decide acceso. Son el color, un nombre, una foto y si
+ * falta completar datos: lo peor que consigue alguien editandolo a mano
+ * es verse en su propia pantalla con otro nombre.
+ */
+export type Apariencia = {
+  tema: string;
+  nombre: string;
+  /** La foto de perfil, si cargo una. */
+  foto?: string | null;
+  /** Si le falta completar datos basicos, para marcarlo con un punto. */
+  falta?: boolean;
+  /** Si tiene algun permiso: decide si el menu ofrece el panel. */
+  panel?: boolean;
+};
 
 /**
  * El valor de la cookie, en JSON y **sin codificar a mano**.
@@ -55,11 +74,17 @@ export const armarApariencia = (a: Apariencia): string => JSON.stringify(a);
 export function aparienciaDe(persona: {
   nombre: string;
   pertenencia: Pertenencia;
+  foto?: string | null;
+  falta?: boolean;
+  panel?: boolean;
 }): Apariencia {
   const p = persona.pertenencia;
   return {
     tema: esMiembro(p) ? ramaDe(p.rama!).id.toLowerCase() : "publico",
     nombre: persona.nombre,
+    ...(persona.foto ? { foto: persona.foto } : {}),
+    ...(persona.falta ? { falta: true } : {}),
+    ...(persona.panel ? { panel: true } : {}),
   };
 }
 

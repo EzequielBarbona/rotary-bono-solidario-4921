@@ -3,6 +3,7 @@ import { Open_Sans } from "next/font/google";
 import { raffleConfig } from "@/lib/config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { MenuDeCuenta } from "@/components/cuenta/MenuDeCuenta";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SCRIPT_APARIENCIA } from "@/lib/tema";
 import "./globals.css";
@@ -86,6 +87,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <ServiceWorker />
+        {/*
+          * Va flotando arriba a la derecha y no adentro del encabezado
+          * porque el encabezado no esta en todas las pantallas: la
+          * portada y la home de cada campaña traen su propia marca y
+          * SiteHeader no se dibuja. Ahi tambien tiene que poder
+          * entrarse a la cuenta.
+          */}
+        <MenuDeCuenta />
         <SiteHeader />
         {children}
         <SiteFooter />

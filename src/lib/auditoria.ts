@@ -82,6 +82,12 @@ export const ACCION = {
   pertenenciaDeclarada: "pertenencia.declarar",
   pertenenciaVerificada: "pertenencia.verificar",
   pertenenciaRechazada: "pertenencia.rechazar",
+  /*
+   * Lo que alguien cargo de si mismo. En el detalle van los nombres de
+   * los campos, nunca sus valores: el registro lo lee cualquiera que
+   * administre el panel, y es la ficha personal de una persona.
+   */
+  perfilGuardado: "perfil.guardar",
 
   padronImportado: "padron.importar",
   padronCruzado: "padron.cruzar",

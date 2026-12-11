@@ -303,10 +303,31 @@ model Usuario {
   /// reconocio el cruce automatico.
   verificadoPor  String?
 
+  /// El numero de socio en My Rotary, que la persona copia de su ficha.
+  ///
+  /// Es lo que confirma la pertenencia sola y sin que nadie la mire: el
+  /// correo cambia y se comparte, el id no. Se guarda tal cual se
+  /// escribe, en ClubSocio.rotaryId tiene el mismo formato.
+  rotaryId       String?
+  /// Fecha de nacimiento, completa. Sirve para saludar y para lo que
+  /// alguna vez se decida por edad (Interact y Rotaract tienen limite).
+  nacimientoAt   DateTime?
+  /// El cargo que la persona dice tener en su club este año rotario.
+  ///
+  /// Declarado, no el de My Rotary: ese vive en ClubSocio.rol y lo pone
+  /// el padron. Que una persona se anote "presidente" no le da ningun
+  /// permiso; los permisos son los de UsuarioPermiso y los da el panel.
+  cargo          String?
+  /// La foto de perfil, en Vercel Blob. Ver lib/subir-foto.ts.
+  foto           String?
+
   /// Para completarle los formularios de compra y de oferta, que es la
   /// mitad de la gracia de tener cuenta en un celular.
   telefono       String?
   documento      String?
+  domicilio      String?
+  localidad      String?
+  provincia      String?
 
   permisos UsuarioPermiso[]
   sesiones SesionUsuario[]
@@ -316,6 +337,14 @@ model Usuario {
   @@index([activo])
   @@index([rama, vinculoEstado])
   @@index([club])
+  /*
+   * No es @unique y es a proposito: dos cuentas con el mismo id de My
+   * Rotary es una persona que se creo la cuenta dos veces, y eso se
+   * arregla juntando las dos cuentas, no rechazando el alta de la
+   * segunda, que deja a alguien afuera sin saber por que. El indice
+   * esta para poder encontrarlas.
+   */
+  @@index([rotaryId])
 }
 
 /// Si es socio o esta en camino a serlo.

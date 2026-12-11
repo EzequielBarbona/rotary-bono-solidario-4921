@@ -5,6 +5,7 @@ import { ACCION, agenteDePedido, ipDePedido, registrar } from "@/lib/auditoria";
 import { COOKIE_SESION, OPCIONES_COOKIE, crearSesion } from "@/lib/sesion-usuario";
 import { registrarse } from "@/lib/usuarios";
 import { aparienciaDeCuenta, declarar, esRama, esVinculo } from "@/lib/pertenencia";
+import { guardarFoto, guardarPerfil } from "@/lib/perfil";
 import { COOKIE_APARIENCIA, OPCIONES_APARIENCIA } from "@/lib/tema";
 
 /*
@@ -22,6 +23,18 @@ const Nueva = z.object({
   nombre: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(160),
   clave: z.string().min(1).max(200),
+});
+
+const Datos = z.object({
+  nombre: z.string().trim().min(2).max(120),
+  telefono: z.string().trim().max(40),
+  documento: z.string().trim().max(20),
+  domicilio: z.string().trim().max(160),
+  localidad: z.string().trim().max(80),
+  provincia: z.string().trim().max(60),
+  nacimiento: z.string().trim().max(10),
+  cargo: z.string().trim().max(60),
+  rotaryId: z.string().trim().max(40),
 });
 
 const Quien = z.object({
@@ -62,6 +75,42 @@ export async function POST(request: Request) {
     const respuesta = NextResponse.json({ ok: true, pertenencia });
     // Declarar no cambia el color —solo lo verificado pinta—, pero si lo
     // puede cambiar si el cruce con el padron confirmo en el acto.
+    const apariencia = await aparienciaDeCuenta(sesion.usuarioId);
+    if (apariencia) respuesta.cookies.set(COOKIE_APARIENCIA, apariencia, OPCIONES_APARIENCIA);
+    return respuesta;
+  }
+
+  // --------------------------------------------------- mis datos
+  if (cuerpo?.op === "perfil" || cuerpo?.op === "foto") {
+    const sesion = await sesionUsableDePedido(request);
+    if (!sesion?.usuarioId) {
+      return malo("Entrá con tu cuenta para poder guardar esto.", 401);
+    }
+
+    if (cuerpo.op === "foto") {
+      const url = typeof cuerpo.url === "string" ? cuerpo.url : null;
+      // Solo una URL de nuestro propio almacenamiento: si se aceptara
+      // cualquiera, el perfil de alguien seria una forma de hacer que
+      // todo el que abre el panel le pegue a un servidor de afuera.
+      if (url !== null && !/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(url)) {
+        return malo("Esa foto no se puede usar.");
+      }
+      await guardarFoto(sesion.usuarioId, url, sesion.actor);
+      return NextResponse.json({ ok: true });
+    }
+
+    const leido = Datos.safeParse(cuerpo);
+    if (!leido.success) return malo("Esos datos no se entienden.");
+
+    const { confirmado } = await guardarPerfil(
+      sesion.usuarioId,
+      leido.data,
+      sesion.actor
+    );
+
+    const respuesta = NextResponse.json({ ok: true, confirmado });
+    // Cargar el id de My Rotary puede confirmar la pertenencia en el
+    // acto, y eso si cambia el color. El nombre tambien va en la cookie.
     const apariencia = await aparienciaDeCuenta(sesion.usuarioId);
     if (apariencia) respuesta.cookies.set(COOKIE_APARIENCIA, apariencia, OPCIONES_APARIENCIA);
     return respuesta;

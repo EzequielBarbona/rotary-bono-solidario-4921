@@ -58,7 +58,7 @@ export async function declarar(
 ): Promise<Pertenencia> {
   const persona = await prisma.usuario.findUnique({
     where: { id: usuarioId },
-    select: { id: true, email: true, vinculoEstado: true },
+    select: { id: true, email: true, rotaryId: true, vinculoEstado: true },
   });
   if (!persona) throw new Error("No existe esa cuenta.");
 
@@ -87,8 +87,8 @@ export async function declarar(
    * cosa seria prometer algo que la base no tiene.
    */
   const delPadron =
-    datos.rama === "ROTARY" && datos.club && persona.email
-      ? await socioDelPadron(datos.club, persona.email)
+    datos.rama === "ROTARY" && datos.club
+      ? await socioDelPadron(datos.club, persona)
       : null;
 
   const guardado = await prisma.usuario.update({
@@ -123,33 +123,108 @@ export async function declarar(
 }
 
 /**
- * La fila del padron que tiene ese correo **y es del club que declaro**.
+ * La fila del padron que es esa persona **y es del club que declaro**.
  *
- * Se busca por correo en todo el padron y recien despues se compara el
- * club, en vez de filtrar por club en la consulta: los dos lados
- * escriben el nombre distinto ("Neuquén" en el padron de My Rotary,
- * "Rotary Club de Neuquen" en la tabla de contactos), asi que un
- * `where club` no encontraria nunca nada. Ver mismoClub().
+ * Dos llaves, y el orden importa:
  *
- * Que el club tenga que coincidir no es un detalle: sin eso, un socio
- * de un club podria declararse de otro y quedar confirmado solo.
+ * 1. **El id de My Rotary**, si la persona lo cargo en su perfil. Es el
+ *    unico identificador que no cambia ni se comparte: un correo pasa de
+ *    mano cuando alguien deja el club, y el de un dominio propio se
+ *    reasigna.
+ * 2. **El correo**, que es lo que tiene el que todavia no cargo el id.
+ *    Mira los dos que trae el padron, el de contacto y el de My Rotary,
+ *    que en la mitad de las fichas es el unico cargado.
  *
- * Mira los dos correos que trae el padron, el de contacto y el de My
- * Rotary, que en la mitad de las fichas es el unico cargado.
+ * Se busca en todo el padron y recien despues se compara el club, en vez
+ * de filtrar por club en la consulta: los dos lados escriben el nombre
+ * distinto ("Neuquén" en el padron de My Rotary, "Rotary Club de
+ * Neuquen" en la tabla de contactos), asi que un `where club` no
+ * encontraria nunca nada. Ver mismoClub().
+ *
+ * Que el club tenga que coincidir no es un detalle, ni siquiera con el
+ * id: sin eso, un socio de un club podria declararse de otro y quedar
+ * confirmado solo.
  */
-async function socioDelPadron(club: string, email: string) {
-  const buscado = email.trim().toLowerCase();
-  if (!buscado) return null;
+async function socioDelPadron(
+  club: string,
+  quien: { email: string | null; rotaryId: string | null }
+) {
+  const id = quien.rotaryId?.trim() ?? "";
+  const correo = quien.email?.trim().toLowerCase() ?? "";
+  if (!id && !correo) return null;
+
   const filas = await prisma.clubSocio.findMany({
     where: {
       OR: [
-        { email: { equals: buscado, mode: "insensitive" } },
-        { onlineId: { equals: buscado, mode: "insensitive" } },
+        ...(id ? [{ rotaryId: { equals: id, mode: "insensitive" as const } }] : []),
+        ...(correo
+          ? [
+              { email: { equals: correo, mode: "insensitive" as const } },
+              { onlineId: { equals: correo, mode: "insensitive" as const } },
+            ]
+          : []),
       ],
     },
-    select: { id: true, nombre: true, club: true },
+    select: { id: true, nombre: true, club: true, rotaryId: true },
   });
-  return filas.find((f) => mismoClub(f.club, club)) ?? null;
+
+  const delClub = filas.filter((f) => mismoClub(f.club, club));
+  // El que coincide por id gana: si el padron tiene dos fichas del mismo
+  // club con ese correo —pasa, porque un matrimonio comparte el correo—,
+  // el id dice cual de las dos es.
+  return delClub.find((f) => id && f.rotaryId?.trim().toLowerCase() === id.toLowerCase())
+    ?? delClub[0]
+    ?? null;
+}
+
+/**
+ * Vuelve a probar el cruce con el padron, para el que ya se declaro.
+ *
+ * Existe porque el id de My Rotary se carga en el perfil, que es una
+ * pantalla distinta de la que pregunta el club, y casi siempre despues:
+ * sin esto, el que se declara el lunes y carga su id el martes se queda
+ * en la cola aunque la base ya lo pueda reconocer, y nadie entiende por
+ * que. Devuelve true si esta llamada fue la que lo confirmo.
+ */
+export async function reintentarPadron(usuarioId: number, actor: Actor): Promise<boolean> {
+  const persona = await prisma.usuario.findUnique({
+    where: { id: usuarioId },
+    select: {
+      email: true,
+      rotaryId: true,
+      rama: true,
+      club: true,
+      vinculoEstado: true,
+    },
+  });
+  // Solo al que espera. El RECHAZADO no se reabre solo: alguien ya lo
+  // miro y dijo que no, y que se de vuelta cargando un id es
+  // exactamente lo que no tiene que poder hacerse sin que nadie lo vea.
+  if (!persona || persona.vinculoEstado !== "DECLARADO") return false;
+  if (persona.rama !== "ROTARY" || !persona.club) return false;
+
+  const delPadron = await socioDelPadron(persona.club, persona);
+  if (!delPadron) return false;
+
+  const tomada = await prisma.usuario.updateMany({
+    where: { id: usuarioId, vinculoEstado: "DECLARADO" },
+    data: {
+      vinculoEstado: "VERIFICADO",
+      socioId: delPadron.id,
+      verificadoAt: new Date(),
+      verificadoPor: "padron",
+    },
+  });
+  if (tomada.count !== 1) return false;
+
+  await registrar({
+    actor,
+    accion: ACCION.pertenenciaVerificada,
+    objeto: "usuario",
+    objetoId: usuarioId,
+    detalle: { via: "padron", socioId: delPadron.id, club: persona.club },
+  });
+  return true;
 }
 
 /** Lo que el panel muestra de cada persona en la cola. */
@@ -309,10 +384,32 @@ export const cuentaEsMiembro = (u: Parameters<typeof pertenenciaDe>[0]): boolean
 export async function aparienciaDeCuenta(usuarioId: number): Promise<string | null> {
   const persona = await prisma.usuario.findUnique({
     where: { id: usuarioId },
-    select: { nombre: true, rama: true, vinculo: true, club: true, vinculoEstado: true },
+    select: {
+      nombre: true,
+      foto: true,
+      telefono: true,
+      documento: true,
+      nacimientoAt: true,
+      rama: true,
+      vinculo: true,
+      club: true,
+      vinculoEstado: true,
+      // Solo si tiene alguno, no cuales: el menu ofrece el panel o no, y
+      // que puede hacer adentro lo decide el panel con la sesion.
+      _count: { select: { permisos: true } },
+    },
   });
   if (!persona) return null;
   return armarApariencia(
-    aparienciaDe({ nombre: persona.nombre, pertenencia: pertenenciaDe(persona) })
+    aparienciaDe({
+      nombre: persona.nombre,
+      panel: persona._count.permisos > 0,
+      foto: persona.foto,
+      // El punto del boton de arriba. Lo decide el servidor y no el
+      // navegador porque la cookie no lleva los datos en si: lleva si
+      // faltan, que es lo unico que hay que dibujar.
+      falta: !persona.telefono || !persona.documento || !persona.nacimientoAt,
+      pertenencia: pertenenciaDe(persona),
+    })
   );
 }

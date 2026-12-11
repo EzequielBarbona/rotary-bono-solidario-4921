@@ -199,7 +199,7 @@ export function QuienSos({
         disabled={guardando}
         className="self-start bg-rotary-azure text-white font-bold rounded-full px-6 py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
       >
-        {guardando ? "Guardando..." : "Guardar"}
+        {guardando ? "Guardando..." : "Guardar quién soy"}
       </button>
     </form>
   );
