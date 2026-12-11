@@ -76,7 +76,8 @@ const huella = (token: string) => createHash("sha256").update(token).digest("hex
 export type SesionDeUsuario = {
   sesionId: number;
   usuarioId: number;
-  usuario: string;
+  /** Vacio en la cuenta que entra con Google y nunca eligio uno. */
+  usuario: string | null;
   nombre: string;
   debeCambiarClave: boolean;
   /** Los permisos concedidos, con su alcance. */

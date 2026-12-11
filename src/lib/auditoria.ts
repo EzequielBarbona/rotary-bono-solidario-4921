@@ -77,6 +77,12 @@ export const ACCION = {
   usuarioReactivado: "usuario.reactivar",
   permisosCambiados: "usuario.permisos",
 
+  cuentaCreada: "cuenta.crear",
+  cuentaVinculada: "cuenta.vincular",
+  pertenenciaDeclarada: "pertenencia.declarar",
+  pertenenciaVerificada: "pertenencia.verificar",
+  pertenenciaRechazada: "pertenencia.rechazar",
+
   padronImportado: "padron.importar",
   padronCruzado: "padron.cruzar",
   contactoEditado: "contacto.editar",

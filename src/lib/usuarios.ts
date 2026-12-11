@@ -125,6 +125,17 @@ export async function ingresar(
     };
   }
 
+  /*
+   * La cuenta que entra con Google no tiene contraseña guardada. Se
+   * contesta lo mismo que a una clave equivocada, y se gasta el mismo
+   * tiempo contra un hash señuelo: si contestara distinto, probar
+   * contraseñas seria la forma de averiguar quien entra con Google.
+   */
+  if (!persona.claveHash) {
+    await verificarClave(clave, await hashSenuelo());
+    return generico;
+  }
+
   const { valida, conviene_rehashear } = await verificarClave(clave, persona.claveHash);
 
   if (!valida) {
@@ -246,15 +257,28 @@ export async function cambiarClave(
   const persona = await prisma.usuario.findUnique({ where: { id: usuarioId } });
   if (!persona) return { ok: false, motivo: "No existe esa cuenta." };
 
-  const { valida } = await verificarClave(claveActual, persona.claveHash);
-  if (!valida) return { ok: false, motivo: "La contraseña actual no es correcta." };
+  /*
+   * Sin contraseña guardada, esto es "ponerle una" a la cuenta que hasta
+   * hoy entraba solo con Google, y no hay actual que pedir. No se afloja
+   * nada: para llegar aca ya hay que tener la sesion abierta, que es
+   * justamente lo que prueba la contraseña.
+   */
+  if (persona.claveHash) {
+    const { valida } = await verificarClave(claveActual, persona.claveHash);
+    if (!valida) return { ok: false, motivo: "La contraseña actual no es correcta." };
+  }
 
-  const debil = motivoClaveDebil(claveNueva, [persona.usuario, persona.nombre]);
+  const debil = motivoClaveDebil(
+    claveNueva,
+    [persona.usuario, persona.nombre].filter((x): x is string => Boolean(x))
+  );
   if (debil) return { ok: false, motivo: debil };
 
-  const { valida: esLaMisma } = await verificarClave(claveNueva, persona.claveHash);
-  if (esLaMisma) {
-    return { ok: false, motivo: "La contraseña nueva es igual a la actual." };
+  if (persona.claveHash) {
+    const { valida: esLaMisma } = await verificarClave(claveNueva, persona.claveHash);
+    if (esLaMisma) {
+      return { ok: false, motivo: "La contraseña nueva es igual a la actual." };
+    }
   }
 
   await prisma.usuario.update({

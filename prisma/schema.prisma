@@ -226,7 +226,7 @@ model ClubSocio {
   @@index([club])
 }
 
-/// Una persona con acceso al panel.
+/// Una persona con cuenta en el sitio.
 ///
 /// Hasta noviembre de 2026 no habia usuarios: la clave *era* la identidad
 /// —una clave maestra y una por campaña, en variables de entorno—. Eso
@@ -244,14 +244,21 @@ model Usuario {
   /// guardar, asi que "JPerez" y "jperez" son la misma cuenta y nadie
   /// queda afuera por el teclado del celular, que gusta de la mayuscula
   /// inicial.
-  usuario          String    @unique
+  ///
+  /// Opcional desde que se entra con Google: al que llega por ahi no se
+  /// le inventa un nombre de usuario que no va a usar nunca.
+  usuario          String?   @unique
   /// Como se lo nombra en las pantallas y en el registro de acciones.
   nombre           String
   /// Tambien sirve para entrar. Opcional porque no todos los rotarios
   /// tienen un correo que usen, y obligar a inventar uno es peor.
   email            String?   @unique
   /// scrypt, con la sal y los parametros adentro. Ver src/lib/clave.ts.
-  claveHash        String
+  ///
+  /// Vacio en la cuenta que solo entra con Google: no hay contraseña que
+  /// guardar, y poner una al azar seria una contraseña que nadie conoce
+  /// pero que igual se puede adivinar.
+  claveHash        String?
   /// Obliga a cambiarla en el proximo ingreso. Se prende en el alta y en
   /// cada reseteo: la clave que alguien le dicta por telefono a otro no
   /// puede ser la definitiva.
@@ -269,11 +276,103 @@ model Usuario {
   /// freno a la fuerza bruta: el panel es publico en internet.
   bloqueadoHasta   DateTime?
 
+  /*
+   * Quien es en la familia rotaria. Son tres datos y no uno solo porque
+   * son independientes: se puede ser aspirante de Rotaract, socio de
+   * Rotary, o nada de eso y solo haber comprado una rifa.
+   */
+
+  /// Rotary, Rotaract o Interact. Vacio es el que no pertenece a la
+  /// institucion, que tambien tiene cuenta: compra, oferta y ve sus
+  /// compras.
+  rama           Rama?
+  /// Socio o aspirante. Vacio cuando no declaro rama.
+  vinculo        Vinculo?
+  /// El club, tal cual se escribe en ClubDatos. Texto y no relacion: los
+  /// clubes de Rotaract e Interact no estan en esa tabla, que viene del
+  /// padron de Rotary, y una clave foranea los dejaria afuera.
+  club           String?
+  /// En que quedo lo que la persona declaro. Ver EstadoVinculo.
+  vinculoEstado  EstadoVinculo @default(SIN_DECLARAR)
+  /// La fila del padron con la que se la reconocio, cuando hubo una. Es
+  /// lo que permite despues decir "este usuario es este socio" sin
+  /// comparar nombres a mano.
+  socioId        Int?
+  verificadoAt   DateTime?
+  /// Quien aprobo, por nombre en el momento, o "padron" cuando lo
+  /// reconocio el cruce automatico.
+  verificadoPor  String?
+
+  /// Para completarle los formularios de compra y de oferta, que es la
+  /// mitad de la gracia de tener cuenta en un celular.
+  telefono       String?
+  documento      String?
+
   permisos UsuarioPermiso[]
   sesiones SesionUsuario[]
   avisos   SuscripcionPush[]
+  externas CuentaExterna[]
 
   @@index([activo])
+  @@index([rama, vinculoEstado])
+  @@index([club])
+}
+
+/// Si es socio o esta en camino a serlo.
+///
+/// El aspirante existe porque el que esta por entrar a un club ya
+/// participa de casi todo, y dejarlo como "no pertenece" lo deja afuera
+/// de lo que justamente tiene que ver para decidir si se suma.
+enum Vinculo {
+  SOCIO
+  ASPIRANTE
+}
+
+/// En que quedo la pertenencia que la persona declaro.
+///
+/// Se declara, y despues alguien o algo la confirma: el cruce con el
+/// padron de My Rotary cuando el correo coincide, o una persona del club
+/// o del distrito cuando no. Mientras no este VERIFICADO, la cuenta
+/// funciona igual para comprar, pero no abre nada reservado a socios: si
+/// alcanzara con declararse, no habria nada reservado.
+enum EstadoVinculo {
+  /// No dijo nada: el que entro a comprar una rifa.
+  SIN_DECLARAR
+  /// Lo dijo y todavia no lo miro nadie.
+  DECLARADO
+  VERIFICADO
+  /// Lo miraron y no es. Se guarda en vez de volver a SIN_DECLARAR para
+  /// no revisar dos veces el mismo caso.
+  RECHAZADO
+}
+
+/// Una identidad de afuera con la que se entra: hoy Google.
+///
+/// En su propia tabla y no en columnas de Usuario por dos razones. Una
+/// persona puede tener Google **y** contraseña, y las dos tienen que
+/// llevar a la misma cuenta. Y manana puede haber Apple o Microsoft, que
+/// con columnas serian tres pares de columnas casi vacias.
+model CuentaExterna {
+  id        Int     @id @default(autoincrement())
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  /// "google" por ahora. En minuscula.
+  proveedor String
+  /// El identificador que da el proveedor y **no cambia nunca**: el "sub"
+  /// de Google. Atar la cuenta al correo seria perderla el dia que la
+  /// persona cambia de correo en Google, y peor: si Google libera ese
+  /// correo, se la quedaria otro.
+  sujeto    String
+  /// Lo que dijo el proveedor en el ultimo ingreso, para mostrarlo. No se
+  /// usa para reconocer a nadie.
+  email     String?
+  nombre    String?
+  foto      String?
+  creadaAt        DateTime  @default(now())
+  ultimoIngresoAt DateTime?
+
+  @@unique([proveedor, sujeto])
+  @@index([usuarioId])
 }
 
 /// Un telefono que pidio recibir avisos del panel.

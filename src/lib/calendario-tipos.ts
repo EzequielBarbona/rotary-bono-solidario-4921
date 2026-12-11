@@ -9,19 +9,13 @@
  */
 
 /** Las ramas, en el orden en que se nombran y con como se leen. */
-export const RAMAS = [
-  { id: "ROTARY", nombre: "Rotary" },
-  { id: "ROTARACT", nombre: "Rotaract" },
-  { id: "INTERACT", nombre: "Interact" },
-] as const;
-
-export type Rama = (typeof RAMAS)[number]["id"];
-
-export const esRama = (texto: string): texto is Rama =>
-  RAMAS.some((r) => r.id === texto);
-
-export const nombreDeRama = (rama: Rama): string =>
-  RAMAS.find((r) => r.id === rama)?.nombre ?? rama;
+/*
+ * La lista de ramas vive en lib/pertenencia-tipos.ts y se re-exporta
+ * desde aca. Es una sola cosa: la rama para la que es un evento y la
+ * rama a la que pertenece una persona son lo mismo, y con dos listas la
+ * que se olvidaba de actualizar siempre iba a ser una.
+ */
+export { RAMAS, esRama, nombreDeRama, type Rama } from "@/lib/pertenencia-tipos";
 
 /*
  * Las fechas limite comparten tabla con los eventos porque van al mismo

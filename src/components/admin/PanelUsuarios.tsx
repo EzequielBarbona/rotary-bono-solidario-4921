@@ -24,7 +24,8 @@ import {
 
 export type UsuarioDeLaLista = {
   id: number;
-  usuario: string;
+  /** Vacio en la cuenta que entra con Google y nunca eligio uno. */
+  usuario: string | null;
   nombre: string;
   email: string | null;
   activo: boolean;
@@ -285,8 +286,7 @@ export function PanelUsuarios({
                     )}
                   </span>
                   <span className="text-sm text-rotary-ink/60">
-                    {u.usuario}
-                    {u.email ? ` · ${u.email}` : ""}
+                    {[u.usuario, u.email].filter(Boolean).join(" · ")}
                   </span>
                 </div>
 

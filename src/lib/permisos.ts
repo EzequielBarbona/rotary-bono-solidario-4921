@@ -107,6 +107,12 @@ export const PERMISOS = {
     alcance: null,
     delicado: true,
   },
+  "socios.verificar": {
+    etiqueta: "Confirmar quién es de un club",
+    detalle:
+      "Aprobar o rechazar la pertenencia que alguien declaró al registrarse. Es lo que decide qué secciones reservadas a socios ve esa persona.",
+    alcance: "club",
+  },
   "socios.editar": {
     etiqueta: "Corregir datos de contacto",
     detalle: "Arreglar el teléfono, el correo o el cargo de una autoridad.",
