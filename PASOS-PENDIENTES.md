@@ -9,6 +9,18 @@ final, en "Lo que todavía no está hecho".
 Si lo lee una IA: leer antes `CLAUDE.md` entero, que explica cómo está
 armado el proyecto y por qué. Este archivo no lo repite.
 
+**Primero de todo, saber en qué estado está esto hoy:**
+
+```bash
+node ./scripts/revisar-pendientes.mjs
+```
+
+Mira el `.env.local` y la base, y contesta con una lista de tildes qué
+clave está cargada, qué migración ya corrió, cuántas cuentas hay, qué
+permisos están repartidos y qué secciones están reservadas. **No
+imprime ninguna clave ni ningún dato de ninguna persona**, solo cuenta
+filas, y no escribe nada. Correrlo de nuevo después de cada paso.
+
 ---
 
 ## Lo que hay que saber antes de tocar nada
@@ -69,6 +81,17 @@ Imprime, sin mostrar credenciales, si las dos URLs de Neon
 (`DATABASE_URL` pooleada y `DATABASE_URL_UNPOOLED` directa) apuntan a la
 misma base. Si apuntan a ramas distintas de Neon, **parar acá**: un
 cambio de esquema se aplicaría en una y no se vería en la otra.
+
+Y después, el estado de todo lo demás:
+
+```bash
+node ./scripts/revisar-pendientes.mjs
+```
+
+Si ese script avisa que la base es **local** y no Neon, el `env pull`
+no trajo lo que tenía que traer: revisar el `vercel link` antes de
+seguir, porque todo lo que sigue se estaría corriendo contra la base
+equivocada.
 
 ---
 
