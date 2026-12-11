@@ -271,8 +271,43 @@ model Usuario {
 
   permisos UsuarioPermiso[]
   sesiones SesionUsuario[]
+  avisos   SuscripcionPush[]
 
   @@index([activo])
+}
+
+/// Un telefono que pidio recibir avisos del panel.
+///
+/// Es por telefono y no por persona: la misma cuenta abierta en la
+/// computadora de la sede y en el celular son dos suscripciones, y el que
+/// apaga los avisos en una los sigue teniendo en la otra, que es lo que
+/// espera cualquiera.
+///
+/// No se guarda nada de lo que se avisa: el aviso se arma en el momento y
+/// se manda. Lo unico que vive aca es a donde mandarlo.
+model SuscripcionPush {
+  id        Int     @id @default(autoincrement())
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  /// La URL del servicio de push del navegador (Google, Mozilla, Apple).
+  /// Unica: si el mismo telefono vuelve a suscribirse, se actualiza la
+  /// fila en vez de dejar dos y mandar el aviso dos veces.
+  endpoint  String  @unique
+  /// Las dos claves con las que se cifra el aviso para ese telefono. Sin
+  /// ellas el servicio de push no entrega nada, y con ellas solo se puede
+  /// escribirle a ese telefono: no abren nada de la cuenta.
+  p256dh    String
+  auth      String
+  /// Para que la persona reconozca cual apagar ("Android · Chrome").
+  aparato     String?
+  creadaAt    DateTime  @default(now())
+  ultimoEnvio DateTime?
+  /// Cuantos avisos seguidos fallaron. A la tercera se borra la fila: un
+  /// telefono que no contesta mas no tiene que seguir frenando los envios
+  /// de los demas cada vez que pasa algo.
+  fallos      Int       @default(0)
+
+  @@index([usuarioId])
 }
 
 /// Un permiso concedido a una persona, con su alcance.

@@ -3,6 +3,8 @@ import { z } from "zod";
 import { raffleConfig } from "@/lib/config";
 import { ReservationConflictError, reserveTickets } from "@/lib/tickets";
 import { prisma } from "@/lib/prisma";
+import { avisarPorCampania } from "@/lib/push";
+import { pesos } from "@/lib/pesos";
 import { cuentaDeCobro, crearPreferencia } from "@/lib/mercadopago";
 import { titularDeCampania } from "@/lib/titular";
 import { conRecargo } from "@/lib/recargo";
@@ -185,6 +187,21 @@ export async function POST(request: Request) {
     });
 
     if (!porMercadoPago || !cuenta) {
+      /*
+       * El aviso al que confirma. Va aca y no al confirmar: una reserva
+       * por transferencia se queda quieta hasta que **una persona** mira
+       * el comprobante, y mientras nadie lo mira el comprador tiene la
+       * plata puesta. Es el unico caso del sitio donde la demora la
+       * provoca que no nos enteramos.
+       */
+      await avisarPorCampania("ventas.confirmar", campania.slug, {
+        titulo: "Comprobante para revisar",
+        cuerpo: `${order.buyerName} subió el comprobante de ${order.ticketCount} ${
+          order.ticketCount === 1 ? "número" : "números"
+        } de ${campania.nombreCorto} (${pesos(order.totalAmount)}).`,
+        url: "/admin",
+        etiqueta: `orden-${order.id}`,
+      });
       return NextResponse.json({ orderId: order.id, expiresAt: order.expiresAt });
     }
 

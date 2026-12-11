@@ -111,7 +111,9 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
 | `lib/subastas-tipos.ts` | **Las reglas de las 5 modalidades**, en funciones puras y **sin Prisma**: cuánto hay que ofertar, quién gana y cuánto paga. |
 | `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular. |
-| `public/sw.js` | El service worker. **No cachea ninguna pantalla**, a proposito. |
+| `public/sw.js` | El service worker. **No cachea ninguna pantalla**, a proposito. Ahi se dibuja el aviso que llega. |
+| `lib/push.ts` | Los avisos al celular de los del panel. Quien recibe sale de los permisos. |
+| `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
@@ -502,6 +504,63 @@ Son tres piezas: `app/manifest.ts`, los iconos de `public/` y
 Si algun dia se quiere en Google Play, desde acá el salto es corto: se
 empaqueta la misma PWA con Bubblewrap (TWA) y se publica. No se rehace
 nada.
+
+## Los avisos al celular
+
+Lo que hay que ir a hacer le llega al teléfono del que lo puede hacer:
+un comprobante esperando que lo miren, un pago de Mercado Pago que
+entró, una oferta nueva, una subasta que cerró. Se prenden en
+`/admin/avisos`.
+
+- **Son solo para los del panel.** Al que compra o oferta no le llega
+  nada: no tiene cuenta, y pedirle que acepte notificaciones de un sitio
+  donde entra una vez es perder la venta. Con esa persona se habla por
+  teléfono.
+- **Quién recibe sale de los permisos que ya existen**, no de una lista
+  de suscriptores: el que puede confirmar las ventas de una campaña
+  recibe los avisos de esa campaña (`ventas.confirmar`), y el que maneja
+  las subastas de un club recibe las de ese club (`tienda.subastas`). Una
+  lista aparte es lo que queda viejo cuando cambia la comisión del club.
+  Por eso tampoco hay un permiso `avisos.*`: un casillero más que alguien
+  se olvida de tildar, y el resultado de olvidarlo es que no se entera.
+- **Se prenden por teléfono, no por cuenta.** Lo que se guarda en
+  `SuscripcionPush` es la dirección que da el navegador de ese aparato.
+  La misma persona entra desde la computadora del club y desde su
+  celular: la pantalla dice "en este teléfono" y lista los otros, porque
+  si no, el que ya los prendió en el celular ve el botón apagado en la
+  computadora y cree que no le andan.
+- **En el aviso no van datos de nadie.** Se ve en la pantalla bloqueada
+  del teléfono, que mira cualquiera que pase: van el monto y el título,
+  nunca el nombre, el teléfono ni el DNI del que ofertó. Para eso está el
+  panel, con sesión.
+- **Un aviso que no sale no puede voltear nada.** `avisarA()` nunca tira
+  y tiene techo de 4 segundos (`conLimite`): un pago se confirma igual si
+  el servicio de push no contesta, y el comprador no espera por un aviso
+  que no es para él. Si el teléfono ya no existe (404 o 410 del servicio
+  de push) la fila se borra en el acto, y a los 3 fallos seguidos
+  también: reintentarla para siempre es frenar los avisos de los demás.
+- **La etiqueta es lo que evita la pila de avisos.** Todos los de una
+  subasta llevan `subasta-<id>`, así que en una puja movida queda el
+  último y no veinte apilados.
+- **El aviso de "cerró una subasta" sale una vez.** `cerrarVencidas()`
+  la dispara cualquiera que abra la pantalla pública, así que cierra cada
+  subasta con un `updateMany` que vuelve a pedir el estado y avisa solo si
+  esa llamada fue la que la cerró. Sin eso, el aviso salía una vez por
+  visitante.
+- **La llave de emergencia no recibe avisos.** No es una persona: no hay
+  a quién colgarle la suscripción. La pantalla lo dice en vez de mostrar
+  un botón que no va a andar.
+- En iPhone **solo funcionan si el sitio está agregado a la pantalla de
+  inicio** y se abre desde ese ícono. Es de Apple, no nuestro.
+
+Hacen falta `PUSH_VAPID_PUBLICA` y `PUSH_VAPID_PRIVADA` (están
+explicadas en `.env.example`). Sin ellas la pantalla avisa que faltan y
+el resto del sitio no se entera.
+
+```bash
+node ./scripts/respaldo.mjs       # siempre primero
+node ./scripts/migrar-push.mjs    # solo crea la tabla de suscripciones
+```
 
 ## El panel: cuentas y permisos
 

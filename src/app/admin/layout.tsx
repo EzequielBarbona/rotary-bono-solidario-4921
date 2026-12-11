@@ -78,6 +78,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       texto: "Usuarios",
       visible: puede(sesion, "usuarios.ver"),
     },
+    /*
+     * Los avisos los ve cualquiera que tenga cuenta: no hay permiso que
+     * los habilite, lo que cambia es que le llega. Va al final porque se
+     * entra una vez, a prenderlos, y no todos los dias.
+     */
+    { href: "/admin/avisos", texto: "Avisos", visible: true },
   ]
     .filter((s) => s.visible)
     .map(({ href, texto }) => ({ href, texto }));

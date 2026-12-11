@@ -74,3 +74,64 @@ self.addEventListener("fetch", (evento) => {
     )
   );
 });
+
+/*
+ * Los avisos del panel.
+ *
+ * El aviso llega cifrado y con el texto ya armado por el servidor: aca
+ * no se consulta nada. Es a proposito —el telefono puede estar con la
+ * pantalla apagada y sin sesion fresca— y ademas asi el aviso no puede
+ * filtrar nada que la persona no pueda ver: el servidor ya decidio a
+ * quien se lo manda.
+ */
+self.addEventListener("push", (evento) => {
+  let aviso = {};
+  try {
+    aviso = evento.data ? evento.data.json() : {};
+  } catch {
+    aviso = {};
+  }
+
+  const titulo = aviso.titulo || "Distrito 4921";
+  evento.waitUntil(
+    self.registration.showNotification(titulo, {
+      body: aviso.cuerpo || "",
+      icon: "/icono-192.png",
+      // El badge es el monocromo chiquito de la barra de estado de
+      // Android. Va el mismo: uno propio es un archivo mas que mantener
+      // para algo que se ve de 2 mm.
+      badge: "/icono-192.png",
+      // Con la misma etiqueta, el aviso nuevo reemplaza al anterior en
+      // vez de apilarse. Treinta avisos de la misma subasta no se leen:
+      // se apagan.
+      tag: aviso.etiqueta || "distrito-4921",
+      data: { url: aviso.url || "/admin" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  const destino = new URL(evento.notification.data?.url || "/admin", self.location.origin);
+
+  /*
+   * Si el panel ya esta abierto en alguna pestaña, se lo lleva a la
+   * pantalla que corresponde en vez de abrir una ventana nueva: la
+   * persona termina con ocho pestañas del panel abiertas si no.
+   */
+  evento.waitUntil(
+    (async () => {
+      const abiertas = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      for (const pestania of abiertas) {
+        if (new URL(pestania.url).origin !== destino.origin) continue;
+        await pestania.focus();
+        if ("navigate" in pestania) await pestania.navigate(destino.href);
+        return;
+      }
+      await self.clients.openWindow(destino.href);
+    })()
+  );
+});

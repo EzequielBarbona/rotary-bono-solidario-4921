@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { avisarPorTitular } from "@/lib/push";
 import type { OfertaParaCalculo, ReglasDeSubasta } from "@/lib/subastas-tipos";
 
 export * from "@/lib/subastas-tipos";
@@ -121,11 +122,44 @@ export async function ofertasDelPanel(subastaId: number): Promise<Oferta[]> {
  * que el club haya podido mirar si hubo una oferta en broma.
  */
 export async function cerrarVencidas(ahora = new Date()): Promise<number> {
-  const { count } = await prisma.subasta.updateMany({
+  const vencidas = await prisma.subasta.findMany({
     where: { estado: "PUBLICADA", cierraAt: { lte: ahora } },
-    data: { estado: "CERRADA", cerradaAt: ahora },
+    select: { id: true, slug: true, titulo: true, titular: true },
   });
-  return count;
+  if (vencidas.length === 0) return 0;
+
+  let cerradas = 0;
+  for (const s of vencidas) {
+    /*
+     * El `where` vuelve a pedir el estado a proposito. Esta funcion la
+     * dispara cualquiera que abra la pantalla, asi que dos visitas en el
+     * mismo segundo entran aca con la misma subasta: la condicion hace
+     * que una sola la cierre, y por lo tanto que el aviso de "hay que
+     * adjudicar" salga una vez y no una por visitante.
+     */
+    const { count } = await prisma.subasta.updateMany({
+      where: { id: s.id, estado: "PUBLICADA" },
+      data: { estado: "CERRADA", cerradaAt: ahora },
+    });
+    if (count !== 1) continue;
+    cerradas++;
+
+    const cuantas = await prisma.ofertaSubasta.count({
+      where: { subastaId: s.id, anulada: false },
+    });
+    await avisarPorTitular("tienda.subastas", s.titular, {
+      titulo: "Cerró una subasta",
+      cuerpo:
+        cuantas === 0
+          ? `“${s.titulo}” cerró sin ofertas.`
+          : `“${s.titulo}” cerró con ${cuantas} ${
+              cuantas === 1 ? "oferta" : "ofertas"
+            }. Hay que adjudicar.`,
+      url: "/admin/tienda/subastas",
+      etiqueta: `subasta-${s.id}`,
+    });
+  }
+  return cerradas;
 }
 
 /** Las que se ven en /subastas: abiertas primero, despues las cerradas. */

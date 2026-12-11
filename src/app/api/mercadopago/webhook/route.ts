@@ -5,6 +5,8 @@ import { confirmarOrden } from "@/lib/confirmar-orden";
 import { comoTitular, titularDeCampania } from "@/lib/titular";
 import { ACCION, registrar } from "@/lib/auditoria";
 import { cuentaDeCobro, traerPago } from "@/lib/mercadopago";
+import { avisarPorCampania } from "@/lib/push";
+import { pesos } from "@/lib/pesos";
 
 /**
  * El aviso de Mercado Pago cuando pasa algo con un pago.
@@ -183,6 +185,20 @@ export async function POST(request: Request) {
       console.log(`[mercadopago] la orden ${orden.id} ya no estaba pendiente`, resultado);
       return NextResponse.json({ ok: true, aviso: resultado.motivo });
     }
+
+    /*
+     * Se avisa aunque nadie tenga que hacer nada: es la unica forma de
+     * ver que la rifa esta vendiendo. El aviso va despues de confirmar y
+     * con techo de tiempo, porque MP reintenta el aviso si tardamos en
+     * contestarle y un reintento no puede depender de que el servicio de
+     * push este rapido.
+     */
+    await avisarPorCampania("ventas.confirmar", orden.campania, {
+      titulo: "Entró un pago",
+      cuerpo: `Mercado Pago acreditó ${pesos(orden.totalAmount)} de la orden ${orden.id}. Los números ya salieron.`,
+      url: "/admin",
+      etiqueta: `orden-${orden.id}`,
+    });
     return NextResponse.json({ ok: true, acreditada: orden.id });
   }
 

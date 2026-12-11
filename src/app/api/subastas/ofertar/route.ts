@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { ipDePedido } from "@/lib/auditoria";
+import { avisarPorTitular } from "@/lib/push";
+import { pesos } from "@/lib/pesos";
 import {
   CAMPOS,
   montoMinimo,
@@ -118,6 +120,23 @@ export async function POST(request: Request) {
 
   revalidatePath("/subastas");
   revalidatePath(`/subastas/${subasta.slug}`);
+
+  /*
+   * El aviso al club. Lleva el monto y no los datos del que oferto: el
+   * aviso se ve en la pantalla bloqueada del telefono, y ahi no van el
+   * nombre ni el DNI de nadie. Para eso esta el panel, con sesion.
+   *
+   * La etiqueta es la subasta y no la oferta: en una puja movida quedan
+   * veinte avisos apilados y el que importa es el ultimo.
+   */
+  await avisarPorTitular("tienda.subastas", subasta.titular, {
+    titulo: cierraYa ? "Se cerró una subasta" : "Oferta nueva",
+    cuerpo: cierraYa
+      ? `“${subasta.titulo}” se cerró con una oferta de ${pesos(d.montoArs)}. Hay que adjudicar.`
+      : `Entró una oferta de ${pesos(d.montoArs)} en “${subasta.titulo}”.`,
+    url: "/admin/tienda/subastas",
+    etiqueta: `subasta-${subasta.id}`,
+  });
 
   const conLaNueva = [
     ...ofertas,
