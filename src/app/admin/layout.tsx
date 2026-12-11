@@ -68,6 +68,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       texto: "Tienda",
       visible: puedeSinAcotar(sesion, "tienda.ver"),
     },
+    /*
+     * Alcanza con tener el permiso sobre un club: el presidente de un
+     * club tiene que ver la cola de su club. `puedeSinAcotar` esconderia
+     * el link justo a quien mas lo usa.
+     */
+    {
+      href: "/admin/pertenencias",
+      texto: "Por confirmar",
+      visible: puede(sesion, "socios.verificar"),
+    },
     {
       href: "/admin/pagos",
       texto: "Cómo se cobra",

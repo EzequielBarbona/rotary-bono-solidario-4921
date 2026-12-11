@@ -152,36 +152,99 @@ async function socioDelPadron(club: string, email: string) {
   return filas.find((f) => mismoClub(f.club, club)) ?? null;
 }
 
-/** Las que esperan que alguien las mire, de los clubes que le tocan. */
+/** Lo que el panel muestra de cada persona en la cola. */
+const EN_LA_COLA = {
+  id: true,
+  nombre: true,
+  email: true,
+  rama: true,
+  vinculo: true,
+  club: true,
+  creadoAt: true,
+  vinculoEstado: true,
+  verificadoAt: true,
+  verificadoPor: true,
+} as const;
+
+/**
+ * Si uno de los clubes que le toca a esa persona es ese club.
+ *
+ * `null` quiere decir todos los clubes: es el permiso sin acotar.
+ *
+ * Se compara con mismoClub() y no con un `===` por lo de siempre —las
+ * dos listas escriben el mismo club distinto— y eso tiene un efecto
+ * buscado: el club Rotary y su Rotaract apadrinado cuentan como el
+ * mismo. Es quien tiene que confirmar a un rotaractiano, porque Rotaract
+ * no esta en el padron y nadie mas lo conoce de cerca.
+ */
+export const alcanzaElClub = (clubes: string[] | null, club: string | null) =>
+  clubes === null || clubes.some((c) => mismoClub(c, club));
+
+/**
+ * Las que esperan que alguien las mire, de los clubes que le tocan.
+ *
+ * El club no se filtra en la consulta sino aca: los nombres de los dos
+ * lados no coinciden letra por letra (ver socioDelPadron) y un
+ * `where club in [...]` dejaria la cola vacia sin decir por que. Son
+ * unas pocas filas en estado DECLARADO, no vale una consulta mas fina.
+ */
 export async function pendientes(clubes: string[] | null) {
-  return prisma.usuario.findMany({
-    where: {
-      vinculoEstado: "DECLARADO",
-      activo: true,
-      ...(clubes ? { club: { in: clubes } } : {}),
-    },
-    select: {
-      id: true,
-      nombre: true,
-      email: true,
-      rama: true,
-      vinculo: true,
-      club: true,
-      creadoAt: true,
-    },
+  const filas = await prisma.usuario.findMany({
+    where: { vinculoEstado: "DECLARADO", activo: true },
+    select: EN_LA_COLA,
     orderBy: { creadoAt: "asc" },
   });
+  return filas.filter((f) => alcanzaElClub(clubes, f.club));
 }
 
-/** Alguien del club o del distrito dice que si. */
-export async function verificar(usuarioId: number, actor: Actor): Promise<void> {
+/**
+ * Las ultimas que alguien ya decidio.
+ *
+ * Van abajo de la cola porque es lo que deja ver que la decision se
+ * guardo, y porque el error que se comete al aprobar en serie —apretar
+ * el boton de la fila de al lado— solo se nota mirando lo que quedo
+ * hecho. Las que confirmo el padron no entran: no las decidio nadie, y
+ * son muchas mas.
+ */
+export async function ultimasDecididas(clubes: string[] | null, cuantas = 10) {
+  const filas = await prisma.usuario.findMany({
+    where: {
+      vinculoEstado: { in: ["VERIFICADO", "RECHAZADO"] },
+      verificadoPor: { not: "padron" },
+      verificadoAt: { not: null },
+      activo: true,
+    },
+    select: EN_LA_COLA,
+    orderBy: { verificadoAt: "desc" },
+    take: cuantas * 4,
+  });
+  return filas.filter((f) => alcanzaElClub(clubes, f.club)).slice(0, cuantas);
+}
+
+/**
+ * Alguien del club o del distrito dice que si.
+ *
+ * El `where` vuelve a pedir DECLARADO: la cola se abre en dos pestañas
+ * y en dos telefonos, y sin eso el segundo clic vuelve a anotar en la
+ * auditoria una decision que ya habia tomado otro, con su nombre encima
+ * del anterior. Devuelve false cuando no fue esta llamada la que
+ * decidio, que es lo que la pantalla necesita para decir "ya lo miro
+ * alguien" en vez de un error.
+ */
+export async function verificar(
+  usuarioId: number,
+  actor: Actor,
+  ip?: string | null
+): Promise<boolean> {
+  const tomada = await prisma.usuario.updateMany({
+    where: { id: usuarioId, vinculoEstado: "DECLARADO", activo: true },
+    data: { vinculoEstado: "VERIFICADO" },
+  });
+  if (tomada.count !== 1) return false;
+
   const guardado = await prisma.usuario.update({
     where: { id: usuarioId },
-    data: {
-      vinculoEstado: "VERIFICADO",
-      verificadoAt: new Date(),
-      verificadoPor: actor.nombre,
-    },
+    data: { verificadoAt: new Date(), verificadoPor: actor.nombre },
     select: { rama: true, vinculo: true, club: true },
   });
   await registrar({
@@ -190,7 +253,9 @@ export async function verificar(usuarioId: number, actor: Actor): Promise<void> 
     objeto: "usuario",
     objetoId: usuarioId,
     detalle: { ...guardado, via: "persona" },
+    ip,
   });
+  return true;
 }
 
 /**
@@ -202,12 +267,18 @@ export async function verificar(usuarioId: number, actor: Actor): Promise<void> 
 export async function rechazar(
   usuarioId: number,
   motivo: string,
-  actor: Actor
-): Promise<void> {
+  actor: Actor,
+  ip?: string | null
+): Promise<boolean> {
+  const tomada = await prisma.usuario.updateMany({
+    where: { id: usuarioId, vinculoEstado: "DECLARADO", activo: true },
+    data: { vinculoEstado: "RECHAZADO" },
+  });
+  if (tomada.count !== 1) return false;
+
   const guardado = await prisma.usuario.update({
     where: { id: usuarioId },
     data: {
-      vinculoEstado: "RECHAZADO",
       socioId: null,
       verificadoAt: new Date(),
       verificadoPor: actor.nombre,
@@ -220,7 +291,9 @@ export async function rechazar(
     objeto: "usuario",
     objetoId: usuarioId,
     detalle: { ...guardado, motivo },
+    ip,
   });
+  return true;
 }
 
 /** Atajo para las pantallas: si esta cuenta abre lo reservado a socios. */

@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { sesionActiva } from "@/lib/admin-auth";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 import { ESTADOS, comoSePresenta, pertenenciaDe } from "@/lib/pertenencia";
+import { aparienciaDe, armarApariencia } from "@/lib/tema";
+import { ActualizarApariencia } from "@/components/cuenta/ActualizarApariencia";
 import { QuienSos } from "@/components/cuenta/QuienSos";
 import { SalirDeLaCuenta } from "@/components/cuenta/SalirDeLaCuenta";
 
@@ -44,6 +46,11 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-8">
+      <ActualizarApariencia
+        valor={armarApariencia(
+          aparienciaDe({ nombre: persona.nombre, pertenencia })
+        )}
+      />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-rotary-ink">

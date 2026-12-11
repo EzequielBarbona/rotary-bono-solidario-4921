@@ -303,7 +303,12 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "socios",
     titulo: "Socios y autoridades",
-    permisos: ["socios.ver", "socios.importar", "socios.editar"],
+    permisos: [
+      "socios.ver",
+      "socios.importar",
+      "socios.verificar",
+      "socios.editar",
+    ],
   },
   {
     id: "difusion",
@@ -453,6 +458,14 @@ export const PLANTILLAS: {
       "informativo.importar",
       "informativo.publicar",
     ],
+  },
+  {
+    id: "autoridad-de-club",
+    nombre: "Autoridad de un club",
+    detalle:
+      "El presidente o el secretario de un club: corrige los datos de contacto de su club y confirma quién es socio de ahí. No ve nada de los otros clubes.",
+    pideAlcance: "club",
+    permisos: ["socios.ver", "socios.editar", "socios.verificar"],
   },
   {
     id: "solo-lectura",

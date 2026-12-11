@@ -614,6 +614,32 @@ Confirma una de dos cosas:
   Rotaract pero no a sus socios, e Interact no figura. No es una
   limitación a arreglar, es cómo es el padrón.
 
+La cola está en **`/admin/pertenencias`** ("Por confirmar"). Tres cosas
+decididas ahí:
+
+- **El link se ofrece con el permiso sobre un solo club**, no con el
+  permiso sin acotar: el que más lo usa es el presidente de un club, y
+  con `puedeSinAcotar` el único que vería la sección es el distrito.
+- **El club que manda es el que declaró la persona, leído de la base**, no
+  uno que venga en el pedido. Si llegara de afuera, cualquiera con
+  permiso sobre un club podría confirmar al que dijo ser de otro.
+  Comparar con `mismoClub()` tiene además un efecto buscado: el Rotary
+  club y su Rotaract apadrinado cuentan como el mismo, y es justo quien
+  tiene que confirmar a un rotaractiano.
+- **No se decide dos veces.** `verificar()` y `rechazar()` vuelven a
+  pedir DECLARADO en el `where` y devuelven false si no fueron ellas las
+  que decidieron: la cola se abre en dos pestañas, y sin eso el segundo
+  clic pisa en la auditoría el nombre del que había decidido primero.
+  La pantalla dice "ya lo miró alguien" en vez de un error.
+
+Y **la cookie del color se reescribe al abrir `/mi-cuenta`**
+(`ActualizarApariencia`), porque entre que alguien entró y que le
+confirmaron el club pasan días: sin eso tendría que cerrar la sesión y
+volver a entrar para ver los colores de su rama, que es lo último que se
+le ocurre probar. La escribe el navegador y no el servidor porque una
+pantalla no puede escribir cookies mientras se dibuja, y **se puede
+justamente porque esa cookie no es secreta**.
+
 **Dos listas de clubes conviven y hay que poder cruzarlas.**
 `DISTRICT_CLUBS` (`lib/clubs.ts`) viene del padrón y escribe "Neuquén" o
 "Cipolletti (Rotaract)". `ClubDatos`, que es la de contactos, escribe
