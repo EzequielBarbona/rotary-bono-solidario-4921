@@ -19,6 +19,31 @@
   --color-rotary-ink: #393a4a;
 }
 
+/*
+ * Los colores de cada rama, con los valores oficiales del brand center
+ * de Rotary: Rotaract es cranberry (#d41367) e Interact es sky blue
+ * (#00a2e0). No se inventan ni se sacan de una captura de pantalla.
+ *
+ * Es la misma pagina con otra paleta: se pisan las variables y cambia
+ * todo lo que usa `bg-rotary-azure`, sin tocar una sola pantalla. Lo
+ * pone `data-rama` en el <html>, desde la cookie de apariencia (ver
+ * lib/tema.ts), y solo si la pertenencia esta verificada.
+ */
+html[data-rama="rotaract"] {
+  --color-rotary-azure: #d41367;
+  --color-rotary-azure-dark: #a40f50;
+  /* El turquesa de los bloques de seccion desentona con el cranberry. */
+  --color-rotary-teal: #8a1253;
+  --color-rotary-teal-dark: #6d0e41;
+}
+
+html[data-rama="interact"] {
+  --color-rotary-azure: #00a2e0;
+  --color-rotary-azure-dark: #0077a8;
+  --color-rotary-teal: #00adbb;
+  --color-rotary-teal-dark: #00838f;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

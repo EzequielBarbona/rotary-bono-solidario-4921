@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { ACCION, registrar, type Actor } from "@/lib/auditoria";
-import { esMiembro, type Pertenencia, type Rama, type Vinculo } from "@/lib/pertenencia-tipos";
+import { armarApariencia, aparienciaDe } from "@/lib/tema";
+import {
+  esMiembro,
+  mismoClub,
+  type Pertenencia,
+  type Rama,
+  type Vinculo,
+} from "@/lib/pertenencia-tipos";
 
 export * from "@/lib/pertenencia-tipos";
 
@@ -73,6 +80,12 @@ export async function declarar(
     return pertenenciaDe(limpio);
   }
 
+  /*
+   * El cruce automatico solo para Rotary. El padron de My Rotary tiene
+   * los clubes Rotaract listados, pero no a sus socios, e Interact ni
+   * siquiera aparece: ahi confirma siempre una persona, y decir otra
+   * cosa seria prometer algo que la base no tiene.
+   */
   const delPadron =
     datos.rama === "ROTARY" && datos.club && persona.email
       ? await socioDelPadron(datos.club, persona.email)
@@ -110,25 +123,33 @@ export async function declarar(
 }
 
 /**
- * La fila del padron de ese club que tiene ese correo, si la hay.
+ * La fila del padron que tiene ese correo **y es del club que declaro**.
  *
- * Compara en minuscula y contra los dos correos que trae el padron: el
- * de contacto y el de My Rotary, que en la mitad de las fichas es el
- * unico cargado.
+ * Se busca por correo en todo el padron y recien despues se compara el
+ * club, en vez de filtrar por club en la consulta: los dos lados
+ * escriben el nombre distinto ("Neuquén" en el padron de My Rotary,
+ * "Rotary Club de Neuquen" en la tabla de contactos), asi que un
+ * `where club` no encontraria nunca nada. Ver mismoClub().
+ *
+ * Que el club tenga que coincidir no es un detalle: sin eso, un socio
+ * de un club podria declararse de otro y quedar confirmado solo.
+ *
+ * Mira los dos correos que trae el padron, el de contacto y el de My
+ * Rotary, que en la mitad de las fichas es el unico cargado.
  */
 async function socioDelPadron(club: string, email: string) {
   const buscado = email.trim().toLowerCase();
   if (!buscado) return null;
-  return prisma.clubSocio.findFirst({
+  const filas = await prisma.clubSocio.findMany({
     where: {
-      club,
       OR: [
         { email: { equals: buscado, mode: "insensitive" } },
         { onlineId: { equals: buscado, mode: "insensitive" } },
       ],
     },
-    select: { id: true, nombre: true },
+    select: { id: true, nombre: true, club: true },
   });
+  return filas.find((f) => mismoClub(f.club, club)) ?? null;
 }
 
 /** Las que esperan que alguien las mire, de los clubes que le tocan. */
@@ -205,3 +226,20 @@ export async function rechazar(
 /** Atajo para las pantallas: si esta cuenta abre lo reservado a socios. */
 export const cuentaEsMiembro = (u: Parameters<typeof pertenenciaDe>[0]): boolean =>
   esMiembro(pertenenciaDe(u));
+
+/**
+ * El valor de la cookie de apariencia para esa cuenta.
+ *
+ * Vive aca y no en lib/tema.ts para que ese archivo no arrastre Prisma:
+ * lo importa el layout raiz, que es de lo primero que se dibuja.
+ */
+export async function aparienciaDeCuenta(usuarioId: number): Promise<string | null> {
+  const persona = await prisma.usuario.findUnique({
+    where: { id: usuarioId },
+    select: { nombre: true, rama: true, vinculo: true, club: true, vinculoEstado: true },
+  });
+  if (!persona) return null;
+  return armarApariencia(
+    aparienciaDe({ nombre: persona.nombre, pertenencia: pertenenciaDe(persona) })
+  );
+}

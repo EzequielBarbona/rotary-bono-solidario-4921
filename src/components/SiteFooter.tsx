@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { soporteDeRuta } from "@/lib/campanias";
+import { EnlaceDeCuenta } from "@/components/cuenta/EnlaceDeCuenta";
 
 export function SiteFooter() {
   const pathname = usePathname();
@@ -40,9 +41,15 @@ export function SiteFooter() {
           </div>
         </div>
       )}
-      <Link href="/admin" className="text-xs text-rotary-ink/40 hover:text-rotary-ink/70">
-        Administradores
-      </Link>
+      <div className="flex items-center gap-3">
+        <EnlaceDeCuenta />
+        <span aria-hidden className="text-rotary-ink/20">
+          ·
+        </span>
+        <Link href="/admin" className="text-xs text-rotary-ink/40 hover:text-rotary-ink/70">
+          Administradores
+        </Link>
+      </div>
     </footer>
   );
 }

@@ -113,6 +113,10 @@ Otros lugares que conviene conocer antes de tocar:
 | `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular. |
 | `public/sw.js` | El service worker. **No cachea ninguna pantalla**, a proposito. Ahi se dibuja el aviso que llega. |
 | `lib/push.ts` | Los avisos al celular de los del panel. Quien recibe sale de los permisos. |
+| `lib/pertenencia-tipos.ts` | **Rama, vínculo y club** en funciones puras y sin Prisma: las listas, y comparar dos clubes escritos distinto. |
+| `lib/pertenencia.ts` | Declarar, cruzar con el padrón, confirmar y rechazar. |
+| `lib/google.ts` | Entrar con Google. |
+| `lib/tema.ts` | La cookie **no secreta** del color y el nombre. |
 | `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
@@ -125,8 +129,8 @@ Otros lugares que conviene conocer antes de tocar:
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
 campañas, `/subastas` las subastas a beneficio,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
-`/orden/[id]` el comprobante, `/admin/*` el panel, `/flyer/*` los
-volantes.
+`/orden/[id]` el comprobante, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
+la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 
 ## Las campañas
 
@@ -560,6 +564,108 @@ el resto del sitio no se entera.
 ```bash
 node ./scripts/respaldo.mjs       # siempre primero
 node ./scripts/migrar-push.mjs    # solo crea la tabla de suscripciones
+```
+
+## Las cuentas y quién es cada uno
+
+Cualquiera puede tener cuenta: el que organiza una rifa, el que escribe
+el Informativo y el que entró una vez a comprar un bono. **Es una sola
+clase de cuenta.** Lo que cambia es lo que tiene colgado: los permisos
+(qué puede hacer en el panel) y la pertenencia (quién es en la familia
+rotaria). Dos sistemas de login hubieran sido dos tablas de sesión y
+gente con dos cuentas.
+
+Se entra de dos maneras y las dos llevan a la misma cuenta: con Google o
+con correo y contraseña. `/entrar` y `/crear-cuenta` son las pantallas
+públicas; `/admin` sigue teniendo su propio formulario porque es el
+único con la clave de emergencia, que es la puerta de servicio y no
+tiene que estar a la vista.
+
+### La pertenencia son tres datos, no una categoría
+
+`rama` (Rotary, Rotaract, Interact o vacío), `vinculo` (socio o
+aspirante) y `club`. Sueltos porque se mueven por separado: se puede ser
+aspirante de Rotaract hoy y socio en marzo sin cambiar de rama. Con una
+sola lista de "tipos de usuario" habría que inventar "rotaractiano
+aspirante sin verificar" y las otras once combinaciones.
+
+**El aspirante existe** porque el que está por entrar a un club ya
+participa de casi todo, y dejarlo como "no pertenece" lo deja afuera
+justo de lo que tiene que ver para decidir si se suma.
+
+### Se declara, pero lo confirma otro
+
+`vinculoEstado` va de `SIN_DECLARAR` a `DECLARADO`, y de ahí a
+`VERIFICADO` o `RECHAZADO`. Lo reservado a socios se abre **solo con
+VERIFICADO**: si alcanzara con declararse, no habría nada reservado,
+porque cualquiera elige "Rotary" en un desplegable. Declararse igual
+sirve: la cuenta funciona, la persona compra y oferta, y queda en la
+cola.
+
+Confirma una de dos cosas:
+
+- **El cruce con el padrón de My Rotary**, cuando el correo de la cuenta
+  está en `ClubSocio` y es del club que declaró. Queda anotado como
+  `verificadoPor = "padron"`. Hacer esperar a alguien para que una
+  persona confirme lo que la base ya sabe es la forma más segura de que
+  la cola no se mire nunca.
+- **Una persona con `socios.verificar` sobre ese club.** Es el camino de
+  Rotaract e Interact siempre: el padrón de My Rotary lista los clubes
+  Rotaract pero no a sus socios, e Interact no figura. No es una
+  limitación a arreglar, es cómo es el padrón.
+
+**Dos listas de clubes conviven y hay que poder cruzarlas.**
+`DISTRICT_CLUBS` (`lib/clubs.ts`) viene del padrón y escribe "Neuquén" o
+"Cipolletti (Rotaract)". `ClubDatos`, que es la de contactos, escribe
+"Rotary Club de Neuquen". Ninguna se puede renombrar: una es la fuente
+oficial para cotejar y la otra es lo que ya está cargado. Por eso
+comparar clubes es `mismoClub()` y no un `===`.
+
+### Entrar con Google
+
+A mano y sin librería, como el OAuth de Mercado Pago: son dos pedidos y
+una cuenta de validaciones, y una librería de autenticación traería su
+propio modelo de usuarios y sesiones justo donde ya hay uno que funciona.
+
+- **La cuenta se reconoce por el `sub` de Google, no por el correo.** El
+  `sub` no cambia nunca; el correo sí. Y en un dominio propio, un correo
+  que se libera puede terminar en manos de otro, que entraría a la
+  cuenta del anterior.
+- **El correo se usa una sola vez, para enganchar.** Si ya hay cuenta con
+  ese correo y Google dice que está verificado, se enganchan las dos en
+  vez de crear otra: es la misma persona, y dos cuentas significan
+  permisos en una y compras en la otra.
+- **El `id_token` no se verifica contra la firma de Google** y está bien:
+  no llega por el navegador, llega de contestarnos el endpoint de token
+  por TLS con nuestro secreto. Igual se chequean `aud`, `iss` y `exp`.
+- Hacen falta `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (están
+  explicadas en `.env.example`, con las dos URL de redirección). Sin
+  ellas el botón no aparece y se entra con contraseña.
+
+### El color de la página según la rama
+
+Rotary azure, Rotaract cranberry (#d41367) e Interact sky blue
+(#00a2e0), los tres del brand center de Rotary. Es la misma página con
+otra paleta: se pisan las variables CSS de `:root` sobre
+`html[data-rama=...]` y cambia todo lo que usa `bg-rotary-azure`, sin
+tocar una pantalla.
+
+**Y no se lee de la sesión.** Leer la sesión en el layout raíz volvería
+dinámica toda la página —portada, Informativo, calendario, todo lo que
+hoy se sirve cacheado— para pintar unos colores. Va en una cookie
+**que no es secreta a propósito** (`apariencia`, ver `lib/tema.ts`), y un
+script de dos líneas en el `<head>` le pone `data-rama` al `<html>` antes
+del primer dibujado: sin parpadeo y sin volver dinámico nada. Que
+cualquiera la pueda editar no importa: lo único que consigue es ver su
+propia pantalla de otro color. **No abre nada** — eso lo decide la
+sesión, que sí es httpOnly y vive en la base.
+
+Solo pinta la pertenencia **verificada**. Si el color saliera de lo
+declarado, cambiar de color sería elegir una opción en un desplegable.
+
+```bash
+node ./scripts/respaldo.mjs         # siempre primero
+node ./scripts/migrar-cuentas.mjs   # columnas nuevas en Usuario y CuentaExterna
 ```
 
 ## El panel: cuentas y permisos

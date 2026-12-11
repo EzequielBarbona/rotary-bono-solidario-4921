@@ -1,11 +1,19 @@
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE_NAME, sesionDeClave } from "@/lib/admin-auth";
 import { ACCION, agenteDePedido, ipDePedido, registrar } from "@/lib/auditoria";
-import { COOKIE_SESION, crearSesion } from "@/lib/sesion-usuario";
+import { COOKIE_SESION, OPCIONES_COOKIE, crearSesion } from "@/lib/sesion-usuario";
 import { ingresar } from "@/lib/usuarios";
+import { aparienciaDeCuenta } from "@/lib/pertenencia";
+import { COOKIE_APARIENCIA, OPCIONES_APARIENCIA } from "@/lib/tema";
 
 /*
- * El ingreso al panel.
+ * El ingreso al sitio, con cuenta.
+ *
+ * Vivia en /api/admin/login, de cuando la unica cuenta era la del
+ * panel. Es una sola ruta y no una para el panel y otra para el que
+ * compra: la cuenta es la misma, las reglas de intentos fallidos y
+ * bloqueo son las mismas, y dos rutas iguales terminan con una de las
+ * dos sin el limite de intentos.
  *
  * Dos caminos, y el orden importa:
  *
@@ -21,16 +29,8 @@ import { ingresar } from "@/lib/usuarios";
  * tiene que elegir "quien soy" antes de escribir su clave.
  */
 
-/** Doce horas, lo mismo que dura la sesion. */
-const HORAS = 12;
-
-const opcionesCookie = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
-  path: "/",
-  maxAge: 60 * 60 * HORAS,
-};
+// Las mismas que usa el ingreso con Google: viven en sesion-usuario.
+const opcionesCookie = OPCIONES_COOKIE;
 
 export async function POST(request: Request) {
   const cuerpo = await request.json().catch(() => null);
@@ -79,6 +79,8 @@ export async function POST(request: Request) {
     respuesta.cookies.set(COOKIE_SESION, token, opcionesCookie);
     // Por si quedo la cookie del sistema viejo: una sola sesion a la vez.
     respuesta.cookies.set(ADMIN_COOKIE_NAME, "", { path: "/", maxAge: 0 });
+    const apariencia = await aparienciaDeCuenta(resultado.usuarioId);
+    if (apariencia) respuesta.cookies.set(COOKIE_APARIENCIA, apariencia, OPCIONES_APARIENCIA);
     return respuesta;
   }
 
@@ -112,5 +114,8 @@ export async function POST(request: Request) {
   // sesion. Se conserva tal cual para no romper las sesiones abiertas
   // durante la transicion, y se va cuando se borren las claves viejas.
   respuesta.cookies.set(ADMIN_COOKIE_NAME, clave, opcionesCookie);
+  // La llave de emergencia no es una persona: ni nombre que mostrar ni
+  // rama que pintar.
+  respuesta.cookies.set(COOKIE_APARIENCIA, "", { path: "/", maxAge: 0 });
   return respuesta;
 }

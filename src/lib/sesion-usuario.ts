@@ -38,6 +38,22 @@ export const COOKIE_SESION = "panel_sesion";
 const HORAS_DE_VIDA = 12;
 
 /**
+ * Las opciones de la cookie de sesion, en un solo lugar.
+ *
+ * Estaban escritas en la ruta del login, y despues aparecio el ingreso
+ * con Google: dos copias de lo mismo es una que algun dia queda sin
+ * `secure` o sin `httpOnly` y nadie lo nota, porque la sesion funciona
+ * igual.
+ */
+export const OPCIONES_COOKIE = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * HORAS_DE_VIDA,
+};
+
+/**
  * Pero nunca mas de una semana desde que se abrio, se use o no.
  *
  * Sin este techo, quien entra todos los dias tiene una sesion eterna, y

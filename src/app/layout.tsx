@@ -4,6 +4,7 @@ import { raffleConfig } from "@/lib/config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { SCRIPT_APARIENCIA } from "@/lib/tema";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -73,6 +74,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${openSans.variable} h-full antialiased`}>
+      <head>
+        {/*
+          * Los colores de la rama, antes del primer dibujado. Va inline y
+          * en el <head> porque cualquier cosa que haya que bajar llega
+          * despues de la primera pintura, y se veria el cambio de color
+          * en la cara. No lee la sesion: lee una cookie que no decide
+          * nada (ver lib/tema.ts).
+          */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARIENCIA }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <ServiceWorker />
         <SiteHeader />

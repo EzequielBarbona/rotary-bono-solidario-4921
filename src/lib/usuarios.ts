@@ -172,6 +172,65 @@ export async function ingresar(
 }
 
 /**
+ * Alguien se crea su propia cuenta desde el sitio.
+ *
+ * Es distinto del alta del panel y no es el mismo camino con un
+ * parametro: aca la persona **elige** su contraseña (nadie se la dicta,
+ * asi que no hay provisoria que cambiar), no hay nombre de usuario que
+ * inventar —se entra con el correo— y no se le da ningun permiso. El
+ * correo si es obligatorio: es con lo que entra, y es lo que engancha
+ * esta cuenta con la de Google el dia que use ese boton.
+ *
+ * No declara pertenencia: eso se pregunta despues, en su cuenta. Pedir
+ * club y rama antes de dejar entrar es la pantalla que se abandona.
+ */
+export async function registrarse(datos: {
+  nombre: string;
+  email: string;
+  clave: string;
+}): Promise<{ ok: true; usuarioId: number } | { ok: false; motivo: string }> {
+  const nombre = datos.nombre.trim();
+  if (nombre.length < 2) return { ok: false, motivo: "Falta tu nombre y apellido." };
+
+  const email = normalizarEmail(datos.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, motivo: "Ese correo no tiene forma de correo." };
+  }
+
+  const debil = motivoClaveDebil(datos.clave, [nombre, email]);
+  if (debil) return { ok: false, motivo: debil };
+
+  const tomado = await prisma.usuario.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (tomado) {
+    /*
+     * Se dice que ya existe en vez de callar. Es un correo que la
+     * persona acaba de escribir y que es suyo: lo util es mandarla a
+     * entrar, y esconderlo no protege nada que el "olvidé mi
+     * contraseña" no vaya a contar igual.
+     */
+    return {
+      ok: false,
+      motivo: "Ya hay una cuenta con ese correo. Entrá con tu contraseña o con Google.",
+    };
+  }
+
+  const creada = await prisma.usuario.create({
+    data: {
+      nombre,
+      email,
+      claveHash: await hashearClave(datos.clave),
+      creadoPor: "registro",
+    },
+    select: { id: true },
+  });
+
+  return { ok: true, usuarioId: creada.id };
+}
+
+/**
  * Da de alta una cuenta y devuelve la clave provisoria.
  *
  * La clave la genera el sistema y no la elige quien da el alta: la que

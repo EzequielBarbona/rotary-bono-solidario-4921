@@ -3,9 +3,10 @@ import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME, sesionActiva } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { cerrarSesion, COOKIE_SESION } from "@/lib/sesion-usuario";
+import { COOKIE_APARIENCIA } from "@/lib/tema";
 
 /*
- * Salir del panel.
+ * Salir.
  *
  * Borra las dos cookies —la de la cuenta y la de las claves viejas— y,
  * cuando hay sesion de cuenta, la borra tambien de la base. Si solo se
@@ -32,5 +33,8 @@ export async function POST(request: Request) {
   const respuesta = NextResponse.json({ ok: true });
   respuesta.cookies.set(COOKIE_SESION, "", { path: "/", maxAge: 0 });
   respuesta.cookies.set(ADMIN_COOKIE_NAME, "", { path: "/", maxAge: 0 });
+  // Tambien el nombre y el color: dejarlos seria mostrar el nombre de
+  // quien ya se fue en la computadora compartida de la sede.
+  respuesta.cookies.set(COOKIE_APARIENCIA, "", { path: "/", maxAge: 0 });
   return respuesta;
 }

@@ -133,3 +133,46 @@ export function comoSePresenta(p: Pertenencia): string {
  */
 export const temaDe = (p: Pertenencia): string =>
   esMiembro(p) ? rama(p.rama!).id.toLowerCase() : "publico";
+
+/*
+ * Dos listas de clubes conviven en el sitio y hay que poder cruzarlas.
+ *
+ * `DISTRICT_CLUBS` (lib/clubs.ts) viene del padron de My Rotary y
+ * escribe "Neuquén" o "Cipolletti (Rotaract)". La tabla ClubDatos, que
+ * es la de contactos, escribe "Rotary Club de Neuquen". Son la misma
+ * institucion escrita de dos maneras, y ninguna de las dos se puede
+ * renombrar: una es la fuente oficial para cotejar y la otra es lo que
+ * ya esta cargado.
+ *
+ * Por eso comparar clubes es una funcion y no un `===`. Saca acentos,
+ * el "Rotary Club de" de adelante y el "(Rotaract)" de atras, que es lo
+ * que sobra en uno y falta en el otro.
+ */
+const desnudarClub = (texto: string): string =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\((rotaract|interact|satelite)\)/g, " ")
+    .replace(/\b(rotary|rotaract|interact)\b/g, " ")
+    .replace(/\bclub\b/g, " ")
+    .replace(/\bde\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/** Si los dos textos nombran al mismo club, escritos como sea. */
+export const mismoClub = (a: string | null, b: string | null): boolean => {
+  if (!a || !b) return false;
+  const x = desnudarClub(a);
+  const y = desnudarClub(b);
+  return x.length > 0 && x === y;
+};
+
+/** Los clubes de esa rama, de la lista del padron del distrito. */
+export function clubesDe(lista: string[], r: Rama | null): string[] {
+  if (r === "ROTARACT") return lista.filter((c) => /\(rotaract\)/i.test(c));
+  if (r === "ROTARY") return lista.filter((c) => !/\(rotaract\)/i.test(c));
+  // Los Interact no figuran en el padron del distrito: Rotary los
+  // registra aparte, apadrinados por su club. Se escriben a mano.
+  return [];
+}
