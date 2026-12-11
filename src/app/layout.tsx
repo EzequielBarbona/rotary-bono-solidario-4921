@@ -4,6 +4,7 @@ import { raffleConfig } from "@/lib/config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MenuDeCuenta } from "@/components/cuenta/MenuDeCuenta";
+import { MenuDelSitio } from "@/components/MenuDelSitio";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SCRIPT_APARIENCIA } from "@/lib/tema";
 import "./globals.css";
@@ -72,6 +73,24 @@ export const viewport: Viewport = {
   themeColor: "#0067c8",
 };
 
+/*
+ * Dinamico porque la barra de secciones muestra distinto segun quien
+ * mira, y esta en el layout raiz: una pagina que se sirve de un cache
+ * compartido le mostraria a todos el menu del primero que entro.
+ *
+ * Costaba caro cuando el sitio era casi todo estatico; hoy no: las
+ * pantallas que podrian cachearse pasaron a dinamicas al poder
+ * reservarse (ver "Quien ve cada seccion" en CLAUDE.md), asi que lo
+ * unico que esto agrega es una consulta por visita que la memoria
+ * corta de lib/secciones.ts ya amortigua.
+ *
+ * Lo que **no** cambia: el color de la rama y el circulito de la
+ * cuenta siguen saliendo de la cookie y no de la sesion. Leer la
+ * sesion aca seguiria estando mal, porque haria una consulta mas por
+ * visita para pintar colores.
+ */
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${openSans.variable} h-full antialiased`}>
@@ -95,6 +114,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           * entrarse a la cuenta.
           */}
         <MenuDeCuenta />
+        <MenuDelSitio />
         <SiteHeader />
         {children}
         <SiteFooter />

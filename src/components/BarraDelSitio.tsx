@@ -1,0 +1,101 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/*
+ * La barra con las secciones del sitio.
+ *
+ * Que secciones van adentro lo decide el servidor (MenuDelSitio): acá
+ * solo llegan las que esta persona puede abrir, porque un link que
+ * lleva a un 404 hace parecer que el sitio esta roto.
+ *
+ * En el celular se despliega con un boton en vez de una fila que se
+ * corre al costado: con nueve secciones, una fila con scroll esconde
+ * justo las ultimas y nadie se entera de que hay mas.
+ */
+const SIN_BARRA = ["/admin", "/flyer", "/entrar", "/crear-cuenta"];
+
+export function BarraDelSitio({
+  enlaces,
+}: {
+  enlaces: { href: string; texto: string }[];
+}) {
+  const pathname = usePathname();
+  /*
+   * Se guarda en que pantalla se abrio, no un si/no: al navegar cambia
+   * el pathname y el menu queda cerrado solo. Con un booleano haria
+   * falta un efecto que lo cierre, y un efecto que escribe estado
+   * vuelve a dibujar la pagina entera al entrar.
+   */
+  const [abiertoEn, setAbiertoEn] = useState<string | null>(null);
+  const abierto = abiertoEn !== null && abiertoEn === pathname;
+
+  if (enlaces.length === 0) return null;
+  if (pathname && SIN_BARRA.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return null;
+  }
+
+  const activo = (href: string) =>
+    pathname === href || pathname?.startsWith(`${href}/`);
+
+  return (
+    <nav
+      aria-label="Secciones del sitio"
+      className="bg-rotary-azure-dark text-white"
+    >
+      {/*
+        * El padding de la derecha deja libre la esquina donde flota el
+        * circulito de la cuenta (o el boton "Entrar", que es mas
+        * ancho), que va fijo arriba de todo. Con menos, la cruz de
+        * cerrar el menu queda justo abajo del boton y no se puede
+        * apretar.
+        */}
+      <div className="max-w-5xl mx-auto px-4 pr-28 sm:pr-32">
+        <button
+          type="button"
+          onClick={() => setAbiertoEn(abierto ? null : pathname)}
+          aria-expanded={abierto}
+          className="sm:hidden w-full flex items-center justify-between py-3 font-bold"
+        >
+          <span>Secciones</span>
+          <span aria-hidden className="text-lg leading-none">
+            {abierto ? "✕" : "☰"}
+          </span>
+        </button>
+
+        <ul
+          className={`${
+            abierto ? "flex" : "hidden"
+          } sm:flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-5 gap-y-1 pb-3 sm:py-2.5`}
+        >
+          <li>
+            <Link
+              href="/"
+              aria-current={pathname === "/" ? "page" : undefined}
+              className={`block py-1.5 text-sm font-bold hover:underline ${
+                pathname === "/" ? "text-rotary-gold" : "text-white/90"
+              }`}
+            >
+              Inicio
+            </Link>
+          </li>
+          {enlaces.map((e) => (
+            <li key={e.href}>
+              <Link
+                href={e.href}
+                aria-current={activo(e.href) ? "page" : undefined}
+                className={`block py-1.5 text-sm font-bold hover:underline ${
+                  activo(e.href) ? "text-rotary-gold" : "text-white/90"
+                }`}
+              >
+                {e.texto}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}

@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RAMAS } from "@/lib/pertenencia-tipos";
-import { SECCIONES, comoSeLee, type Acceso, type SeccionId } from "@/lib/secciones-tipos";
+import {
+  SECCIONES,
+  comoSeLee,
+  siempreAbierta,
+  type Acceso,
+  type SeccionId,
+} from "@/lib/secciones-tipos";
 
 /*
  * Para quien es cada seccion del sitio.
@@ -91,6 +97,15 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
                 <p className="text-sm text-rotary-ink/60">{s.detalle}</p>
               </div>
 
+              {siempreAbierta(s.id) ? (
+                <p className="rounded-lg border border-rotary-ink/15 bg-rotary-ink/[0.03] px-3 py-2 text-sm text-rotary-ink/70">
+                  <strong className="text-rotary-ink">
+                    Esta sección es para todo el mundo y no se reserva.
+                  </strong>{" "}
+                  El que compra un bono casi nunca tiene cuenta: es el vecino al
+                  que un socio le pasó el link.
+                </p>
+              ) : (
               <div className="flex flex-col gap-2">
                 {[
                   { publico: true, etiqueta: "Todo el mundo", detalle: "También el que entra sin cuenta." },
@@ -122,6 +137,7 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
                   </label>
                 ))}
               </div>
+              )}
 
               {!a.publico && (
                 <div className="flex flex-col gap-2 pl-1">

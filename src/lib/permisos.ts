@@ -120,6 +120,21 @@ export const PERMISOS = {
   },
 
   // ---------------------------------------------------------- secciones
+  /*
+   * Las paginas del distrito que todavia no tienen contenido (Rotary,
+   * Rotaract, Interact, intercambios, becas) comparten un solo permiso
+   * y no uno cada una: hoy no hay nada que editar, y cinco casilleros
+   * que no abren nada son cinco casilleros que alguien tilda sin saber
+   * para que. Cuando una crezca y tenga su propio formulario, se le
+   * agrega el suyo.
+   */
+  "paginas.editar": {
+    etiqueta: "Editar las páginas del distrito",
+    detalle:
+      "Las secciones de Rotary, Rotaract, Interact, intercambios y becas. Todavía no tienen contenido para cargar.",
+    alcance: null,
+  },
+
   "secciones.configurar": {
     etiqueta: "Decidir qué sección ve quién",
     detalle:
@@ -322,7 +337,7 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "secciones",
     titulo: "Secciones del sitio",
-    permisos: ["secciones.configurar"],
+    permisos: ["paginas.editar", "secciones.configurar"],
   },
   {
     id: "difusion",

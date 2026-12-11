@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sesionConPermiso } from "@/lib/admin-auth";
 import { ipDePedido } from "@/lib/auditoria";
-import { comoAcceso, esSeccion, guardarAcceso } from "@/lib/secciones";
+import { comoAcceso, esSeccion, guardarAcceso, siempreAbierta } from "@/lib/secciones";
 
 /**
  * Guarda para quien es una seccion del sitio.
@@ -20,6 +20,12 @@ export async function POST(request: Request) {
   const id = typeof cuerpo?.id === "string" ? cuerpo.id : "";
   if (!esSeccion(id)) {
     return NextResponse.json({ error: "Esa sección no existe." }, { status: 400 });
+  }
+  if (siempreAbierta(id)) {
+    return NextResponse.json(
+      { error: "Esa sección es para todo el mundo y no se reserva." },
+      { status: 400 }
+    );
   }
 
   // comoAcceso() limpia lo que llega: una rama inventada o un campo de

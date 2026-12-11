@@ -10,6 +10,7 @@ import {
   comoAcceso,
   puedeVerSeccion,
   seccion,
+  siempreAbierta,
   type Acceso,
   type SeccionId,
 } from "@/lib/secciones-tipos";
@@ -66,7 +67,10 @@ export async function accesosFrescos(): Promise<Record<SeccionId, Acceso>> {
       // escribiera.
       leido = null;
     }
-    salida[s.id] = leido ? comoAcceso(leido) : ABIERTA;
+    // El candado se aplica al leer y no solo al guardar: una fila
+    // escrita a mano en la base tampoco puede cerrar la venta.
+    salida[s.id] =
+      siempreAbierta(s.id) || !leido ? ABIERTA : comoAcceso(leido);
   }
   return salida;
 }

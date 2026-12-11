@@ -57,6 +57,43 @@ export const SECCIONES = [
     detalle: "Los eventos y las fechas importantes, y el archivo para suscribirse.",
     permiso: "calendario.ver",
   },
+  /*
+   * Las cinco de abajo todavia no tienen contenido: estan para que el
+   * lugar quede designado, con su link en el menu y su pantalla
+   * diciendo que viene. Aparecen igual aca porque el dia que se
+   * escriban, quien las ve ya va a estar decidido y no va a haber que
+   * acordarse de agregarlas.
+   */
+  {
+    id: "rotary",
+    nombre: "Rotary",
+    detalle: "Que es Rotary en el distrito, los clubes y como sumarse. Todavía no tiene contenido.",
+    permiso: "paginas.editar",
+  },
+  {
+    id: "rotaract",
+    nombre: "Rotaract",
+    detalle: "Los clubes Rotaract del distrito y que hacen. Todavía no tiene contenido.",
+    permiso: "paginas.editar",
+  },
+  {
+    id: "interact",
+    nombre: "Interact",
+    detalle: "Los clubes Interact del distrito y que hacen. Todavía no tiene contenido.",
+    permiso: "paginas.editar",
+  },
+  {
+    id: "intercambios",
+    nombre: "Programa de intercambios",
+    detalle: "El intercambio de jóvenes: como postularse y las fechas. Todavía no tiene contenido.",
+    permiso: "paginas.editar",
+  },
+  {
+    id: "becas",
+    nombre: "Becas",
+    detalle: "Las becas de La Fundación Rotaria y del distrito. Todavía no tiene contenido.",
+    permiso: "paginas.editar",
+  },
   // El "satisfies" es lo que hace que un permiso mal escrito aca no
   // compile: sin el, la seccion quedaria con una llave que nadie tiene
   // y el que la carga no podria ver su propia pantalla.
@@ -68,6 +105,19 @@ export const esSeccion = (x: string): x is SeccionId =>
   SECCIONES.some((s) => s.id === x);
 
 export const seccion = (id: SeccionId) => SECCIONES.find((s) => s.id === id)!;
+
+/**
+ * Las que no se pueden reservar, ni siquiera por error.
+ *
+ * Las rifas son la venta, y el que compra un bono casi nunca tiene
+ * cuenta: es el vecino al que un socio le pasa el link por WhatsApp.
+ * Reservarlas con un clic seria cortar la venta sin darse cuenta, asi
+ * que el panel ni siquiera ofrece el casillero. Si algun dia hace falta
+ * reservarlas, se saca este id de aca y la pantalla vuelve sola.
+ */
+const SIEMPRE_ABIERTAS = new Set<SeccionId>(["rifas"]);
+
+export const siempreAbierta = (id: SeccionId): boolean => SIEMPRE_ABIERTAS.has(id);
 
 /**
  * Quien puede ver una seccion.

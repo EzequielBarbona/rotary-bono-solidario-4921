@@ -121,6 +121,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/perfil.ts` | Leer y guardar el perfil. |
 | `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
 | `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
+| `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
 | `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
@@ -135,6 +136,8 @@ campañas, `/subastas` las subastas a beneficio,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
 `/orden/[id]` el comprobante, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
+`/rotary`, `/rotaract`, `/interact`, `/intercambios` y `/becas` son las
+secciones del distrito que todavía no tienen contenido.
 
 ## Las campañas
 
@@ -680,15 +683,17 @@ otra paleta: se pisan las variables CSS de `:root` sobre
 `html[data-rama=...]` y cambia todo lo que usa `bg-rotary-azure`, sin
 tocar una pantalla.
 
-**Y no se lee de la sesión.** Leer la sesión en el layout raíz volvería
-dinámica toda la página —portada, Informativo, calendario, todo lo que
-hoy se sirve cacheado— para pintar unos colores. Va en una cookie
-**que no es secreta a propósito** (`apariencia`, ver `lib/tema.ts`), y un
-script de dos líneas en el `<head>` le pone `data-rama` al `<html>` antes
-del primer dibujado: sin parpadeo y sin volver dinámico nada. Que
-cualquiera la pueda editar no importa: lo único que consigue es ver su
-propia pantalla de otro color. **No abre nada** — eso lo decide la
-sesión, que sí es httpOnly y vive en la base.
+**Y no se lee de la sesión.** Leer la sesión en el layout raíz sería una
+consulta más en cada visita, de cada persona, para pintar unos colores,
+y encima un parpadeo: el color llegaría después del primer dibujado.
+(Que el layout hoy sea dinámico por la barra de secciones no cambia
+esto: lo que cuesta no es ser dinámico, es la consulta y el parpadeo.)
+Va en una cookie **que no es secreta a propósito** (`apariencia`, ver
+`lib/tema.ts`), y un script de dos líneas en el `<head>` le pone
+`data-rama` al `<html>` antes del primer dibujado. Que cualquiera la
+pueda editar no importa: lo único que consigue es ver su propia
+pantalla de otro color. **No abre nada** — eso lo decide la sesión, que
+sí es httpOnly y vive en la base.
 
 Solo pinta la pertenencia **verificada**. Si el color saliera de lo
 declarado, cambiar de color sería elegir una opción en un desplegable.
@@ -703,11 +708,11 @@ permisos, y a salir.
   en la portada ni en la home de cada campaña, que traen su propia
   marca, y ahí también hay que poder entrar a la cuenta.
 - **Sale de la cookie, no de la sesión**, por lo mismo que el color:
-  está en el layout raíz y leer la sesión ahí volvería dinámico todo el
-  sitio. Por eso la cookie lleva además de `tema` y `nombre` la `foto`,
-  si `falta` cargar datos y si tiene `panel`. Nada de eso decide acceso:
-  el que la edite a mano consigue verse con otro nombre en su propia
-  pantalla.
+  está en el layout raíz y leer la sesión ahí sería una consulta más por
+  visita, más el parpadeo de dibujarlo después. Por eso la cookie lleva,
+  además de `tema` y `nombre`, la `foto`, si `falta` cargar datos y si
+  tiene `panel`. Nada de eso decide acceso: el que la edite a mano
+  consigue verse con otro nombre en su propia pantalla.
 - **No se dibuja en `/admin`**: la barra del panel ya tiene el nombre y
   el botón de salir, y dos lugares para lo mismo terminan con alguien
   apretando el que no cierra sesión.
@@ -757,12 +762,14 @@ elige en **`/admin/secciones`**, sección por sección y rama por rama.
 Con una lista cableada, abrirle el Informativo a los rotaractianos en
 marzo sería un deploy; acá es un casillero.
 
-Las cinco secciones están en `lib/secciones-tipos.ts`: rifas, subastas,
-tienda, Informativo y calendario. Cada una se guarda con tres datos
-—`publico`, qué `ramas` y si es `soloSocios`— por lo mismo que la
-pertenencia son tres: "Rotary y Rotaract, solo socios" y "cualquiera de
-la familia" son dos combinaciones de los mismos campos, y con una lista
-de categorías habría que inventar una por cada cruce.
+Las secciones están en `lib/secciones-tipos.ts`: rifas, subastas,
+tienda, Informativo, calendario, y las cinco del distrito que todavía no
+tienen contenido (Rotary, Rotaract, Interact, intercambios y becas).
+Cada una se guarda con tres datos —`publico`, qué `ramas` y si es
+`soloSocios`— por lo mismo que la pertenencia son tres: "Rotary y
+Rotaract, solo socios" y "cualquiera de la familia" son dos
+combinaciones de los mismos campos, y con una lista de categorías habría
+que inventar una por cada cruce.
 
 - **El que no entra no ve nada.** La pantalla da 404, no un cartel de
   "esto es para socios", y el link tampoco se dibuja en la portada. Un
@@ -783,10 +790,16 @@ de categorías habría que inventar una por cada cruce.
   lo que hace que un permiso mal escrito no compile.
 - **Destildar la última rama no hace nada.** Eso sería "reservada para
   nadie", que no es lo que quiso hacer el que destildó.
+- **Las rifas no se pueden reservar, ni por error.** Están en
+  `SIEMPRE_ABIERTAS`: el panel no ofrece el casillero, la ruta rechaza
+  el pedido y hasta una fila escrita a mano en la base se ignora al
+  leer. El que compra un bono casi nunca tiene cuenta —es el vecino al
+  que un socio le pasó el link por WhatsApp—, así que un clic de más
+  ahí sería cortar la venta sin darse cuenta.
 - **Se guarda en `Setting`, una fila por sección**, y no en una tabla
-  propia: son cinco filas de configuración, que es exactamente para lo
-  que existe `Setting`, y una tabla nueva sería otra migración sobre una
-  base con una venta en curso.
+  propia: son unas pocas filas de configuración, que es exactamente para
+  lo que existe `Setting`, y una tabla nueva sería otra migración sobre
+  una base con una venta en curso.
 
 **Reservar una sección la saca del caché, y eso no se puede evitar.**
 Una pantalla que muestra distinto según quién mira no se puede servir
@@ -806,8 +819,40 @@ avisa a la persona que el cambio tarda hasta medio minuto en verse.
 
 El portón es una línea arriba de todo en cada pantalla:
 `await exigirSeccion("informativo")`. Para esconder los links está
-`seccionesQueVeo()`, que es lo que usa la portada: ofrecer un link que
-lleva a un 404 hace parecer que el sitio está roto.
+`seccionesQueVeo()`, que es lo que usan la portada y la barra de
+arriba: ofrecer un link que lleva a un 404 hace parecer que el sitio
+está roto.
+
+### La barra de secciones y las que todavía no tienen contenido
+
+Arriba de todo, en todas las pantallas menos el panel, está la barra con
+las secciones (`components/MenuDelSitio.tsx` arma la lista,
+`BarraDelSitio.tsx` la dibuja). En el celular se despliega con un botón:
+con nueve secciones, una fila que se corre al costado esconde justo las
+últimas y nadie se entera de que hay más. El orden es el del distrito
+—primero quiénes somos, después los programas, al final lo que se hace
+hoy— y no el de `SECCIONES`.
+
+**Esa barra es lo que volvió dinámico el layout raíz.** Una barra que
+muestra distinto según quién mira no puede venir de un caché
+compartido. Hoy casi no cuesta nada: al poder reservarse, las pantallas
+que se cacheaban ya habían pasado a dinámicas. Lo que **no** cambió es
+que el color de la rama y el circulito de la cuenta siguen saliendo de
+la cookie: leer la sesión en el layout sigue siendo una consulta más por
+visita para pintar colores.
+
+**Las cinco secciones del distrito existen sin contenido a propósito.**
+`/rotary`, `/rotaract`, `/interact`, `/intercambios` y `/becas` muestran
+`components/EnPreparacion.tsx`: un cartel que dice que la sección viene
+y qué va a estar ahí. El lugar se designa antes de escribirlo, así el
+menú ya la lista y el link lleva a algún lado en vez de a un 404. No es
+un armazón para ir rellenando: cuando una se escriba de verdad, se
+reemplaza la pantalla entera.
+
+Las cinco comparten el permiso `paginas.editar` y no uno cada una:
+todavía no hay nada que editar, y cinco casilleros que no abren nada son
+cinco casilleros que alguien tilda sin saber para qué. Cuando una crezca
+y tenga formulario propio, se le agrega el suyo.
 
 ## El panel: cuentas y permisos
 
