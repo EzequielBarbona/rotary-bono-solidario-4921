@@ -9,6 +9,7 @@ import { ventasDe } from "@/lib/ventas-campania";
 import { cierreDe } from "@/lib/cierre";
 import { formatArtDayTime } from "@/lib/dates";
 import { formatArs } from "@/lib/format";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * La campaña de la camiseta: Rotary Club de Neuquen con la Asociacion
@@ -61,6 +62,10 @@ const CIERRE_TEXTO =
   "Porque cuando las instituciones trabajan juntas y la comunidad se involucra, las buenas acciones se multiplican.";
 
 export default async function CamisetaSolidaria() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   const campania = campaniaDeSlug(SLUG);
   if (!campania) notFound();
 

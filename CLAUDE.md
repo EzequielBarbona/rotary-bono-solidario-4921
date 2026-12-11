@@ -119,6 +119,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/tema.ts` | La cookie **no secreta** del color, el nombre y la foto. |
 | `lib/perfil-tipos.ts` | Los datos de la persona en funciones puras y sin Prisma: qué falta, las iniciales. |
 | `lib/perfil.ts` | Leer y guardar el perfil. |
+| `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
+| `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
 | `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
@@ -747,6 +749,65 @@ node ./scripts/respaldo.mjs         # siempre primero
 node ./scripts/migrar-cuentas.mjs   # columnas nuevas en Usuario y CuentaExterna
 node ./scripts/migrar-perfil.mjs    # las siete del perfil, todas opcionales
 ```
+
+## Quién ve cada sección
+
+No está escrito en el código para quién es cada sección del sitio: se
+elige en **`/admin/secciones`**, sección por sección y rama por rama.
+Con una lista cableada, abrirle el Informativo a los rotaractianos en
+marzo sería un deploy; acá es un casillero.
+
+Las cinco secciones están en `lib/secciones-tipos.ts`: rifas, subastas,
+tienda, Informativo y calendario. Cada una se guarda con tres datos
+—`publico`, qué `ramas` y si es `soloSocios`— por lo mismo que la
+pertenencia son tres: "Rotary y Rotaract, solo socios" y "cualquiera de
+la familia" son dos combinaciones de los mismos campos, y con una lista
+de categorías habría que inventar una por cada cruce.
+
+- **El que no entra no ve nada.** La pantalla da 404, no un cartel de
+  "esto es para socios", y el link tampoco se dibuja en la portada. Un
+  cartel le avisaría a cualquiera que el distrito tiene una revista con
+  los números de cada club, que es justo lo que se quiso reservar.
+- **Lo que no está configurado está abierto.** Es la decisión importante
+  de todo esto: con "reservada" por omisión, agregar una sección nueva
+  la dejaría invisible para todos hasta que alguien se acuerde de ir al
+  panel, y nadie se acuerda.
+- **Reservada quiere decir pertenencia VERIFICADA.** Si alcanzara con
+  declararse no habría nada reservado: declararse es elegir una opción
+  en un desplegable.
+- **El que tiene el permiso de esa sección en el panel entra siempre**,
+  sea o no socio. El primero que se queda afuera de una sección
+  reservada es el que la carga, y no poder ver lo que uno acaba de
+  publicar se lee como que se rompió algo. Cuál es el permiso de cada
+  sección está en `SECCIONES`, y el `satisfies` de abajo de la lista es
+  lo que hace que un permiso mal escrito no compile.
+- **Destildar la última rama no hace nada.** Eso sería "reservada para
+  nadie", que no es lo que quiso hacer el que destildó.
+- **Se guarda en `Setting`, una fila por sección**, y no en una tabla
+  propia: son cinco filas de configuración, que es exactamente para lo
+  que existe `Setting`, y una tabla nueva sería otra migración sobre una
+  base con una venta en curso.
+
+**Reservar una sección la saca del caché, y eso no se puede evitar.**
+Una pantalla que muestra distinto según quién mira no se puede servir
+desde un caché compartido: el primero que entra deja su versión guardada
+para todos. Por eso las seis pantallas que pasan por el portón —el
+Informativo y su edición, el calendario, su evento y los dos `.ics`—
+pasaron de `revalidate = 600` a `force-dynamic`. El costo es una
+consulta más por visita y lo amortigua la memoria corta de
+`lib/secciones.ts`.
+
+Esa memoria corta dura 20 segundos, y es **el techo de lo que tarda en
+hacerse efectivo lo que se cambia en el panel**. Vaciarla al guardar no
+sirve —la ruta que guarda y la pantalla que dibuja no comparten el
+`Map`, que es la trampa de `revalidatePath` otra vez—, así que la
+pantalla del panel directamente no la usa (`accesosFrescos()`) y le
+avisa a la persona que el cambio tarda hasta medio minuto en verse.
+
+El portón es una línea arriba de todo en cada pantalla:
+`await exigirSeccion("informativo")`. Para esconder los links está
+`seccionesQueVeo()`, que es lo que usa la portada: ofrecer un link que
+lleva a un 404 hace parecer que el sitio está roto.
 
 ## El panel: cuentas y permisos
 

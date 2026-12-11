@@ -14,6 +14,7 @@ import {
 import { vendedorDeTitular } from "@/lib/tienda";
 import { formatArtDayTime } from "@/lib/dates";
 import { FormularioDeOferta } from "@/components/subastas/FormularioDeOferta";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Una subasta, con su formulario.
@@ -26,6 +27,10 @@ import { FormularioDeOferta } from "@/components/subastas/FormularioDeOferta";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/subastas/[subasta]">) {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("subastas");
+
   const { subasta } = await params;
   const s = await subastaDeSlug(subasta);
   if (!s) return {};

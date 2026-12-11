@@ -1,6 +1,7 @@
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
 import { CAMPANIAS, estadoDe } from "@/lib/campanias";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Las campañas de bonos, todas: las abiertas, las que vienen y las que
@@ -33,6 +34,10 @@ export const metadata = {
 };
 
 export default async function BonosPage() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   const ventas = new Map(
     await Promise.all(CAMPANIAS.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
   );

@@ -15,6 +15,7 @@ import { ultimaEdicion } from "@/lib/informativo-datos";
 import { eventosPublicados, yaPaso } from "@/lib/calendario";
 import { estaAbierta, modalidad, reglasDe, subastasPublicas } from "@/lib/subastas";
 import { formatArtDayTime, formatArtDiaLargo, paraInputHora } from "@/lib/dates";
+import { seccionesQueVeo } from "@/lib/secciones";
 
 /*
  * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
@@ -70,28 +71,36 @@ function Titulo({ chico, grande }: { chico: string; grande: string }) {
 }
 
 export default async function Portada() {
-  const edicion = await ultimaEdicion();
-  const abiertas = CAMPANIAS.filter((c) => estadoDe(c) !== "cerrada").sort(
-    (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
-  );
+  // La portada no puede ofrecer lo que la persona no va a poder abrir:
+  // un link a una seccion reservada la lleva a un 404 y parece el
+  // sitio roto. Las secciones que no ve no se calculan ni se dibujan.
+  const veo = await seccionesQueVeo();
+  const veoRifas = veo.has("rifas");
+
+  const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
+  const abiertas = veoRifas
+    ? CAMPANIAS.filter((c) => estadoDe(c) !== "cerrada").sort(
+        (a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]
+      )
+    : [];
   const ventas = new Map(
     await Promise.all(abiertas.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
   );
-  const hayCerradas = CAMPANIAS.length > abiertas.length;
+  const hayCerradas = veoRifas && CAMPANIAS.length > abiertas.length;
 
   // Los tres que vienen, no todos: la portada avisa que hay calendario,
   // el calendario es el que lo cuenta entero.
   const ahora = new Date();
   const anioActual = ahora.getUTCFullYear();
-  const proximos = (await eventosPublicados())
-    .filter((e) => !yaPaso(e, ahora))
-    .slice(0, 3);
+  const proximos = veo.has("calendario")
+    ? (await eventosPublicados()).filter((e) => !yaPaso(e, ahora)).slice(0, 3)
+    : [];
 
   // Las que cierran primero: una subasta que cierra el viernes le gana en
   // urgencia a una que cierra el mes que viene.
-  const subastas = (await subastasPublicas())
-    .filter((s) => estaAbierta(reglasDe(s), ahora))
-    .slice(0, 3);
+  const subastas = veo.has("subastas")
+    ? (await subastasPublicas()).filter((s) => estaAbierta(reglasDe(s), ahora)).slice(0, 3)
+    : [];
 
   return (
     <main className="flex-1 flex flex-col">
@@ -211,7 +220,7 @@ export default async function Portada() {
           </section>
         )}
 
-        {abiertas.length === 0 && (
+        {veoRifas && abiertas.length === 0 && (
           <section id="campanias" className="scroll-mt-4 flex flex-col gap-4">
             <Titulo chico="Campañas" grande="No hay ninguna campaña abierta" />
             <p className="text-foreground/75 text-pretty max-w-3xl">

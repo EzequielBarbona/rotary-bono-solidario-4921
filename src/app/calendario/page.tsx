@@ -14,6 +14,7 @@ import {
 import { ListaDeEventos, type EventoEnLista } from "@/components/calendario/ListaDeEventos";
 import { Suscribirse } from "@/components/calendario/Suscribirse";
 import { raffleConfig } from "@/lib/config";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * El calendario del distrito: lo que viene primero y lo que ya paso
@@ -40,9 +41,22 @@ export const metadata = {
 };
 
 /** Igual que el Informativo: se rearma cada diez minutos. */
-export const revalidate = 600;
+/*
+ * Dinamica desde que la seccion se puede reservar.
+ *
+ * Antes se servia cacheada diez minutos. Una pantalla que muestra
+ * distinto segun quien mira no se puede servir de un cache compartido:
+ * el primero que entra deja su version guardada para todos. El costo es
+ * una consulta mas por visita y lo amortigua la memoria corta de
+ * lib/secciones.ts. Ver "Quien ve cada seccion" en CLAUDE.md.
+ */
+export const dynamic = "force-dynamic";
 
 export default async function CalendarioPage() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("calendario");
+
   const todos = await eventosPublicados();
   const ahora = new Date();
   const anioActual = ahora.getUTCFullYear();

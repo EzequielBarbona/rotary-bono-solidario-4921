@@ -119,6 +119,15 @@ export const PERMISOS = {
     alcance: "club",
   },
 
+  // ---------------------------------------------------------- secciones
+  "secciones.configurar": {
+    etiqueta: "Decidir qué sección ve quién",
+    detalle:
+      "Abrir o reservar las secciones del sitio (rifas, tienda, subastas, Informativo, calendario) a Rotary, Rotaract, Interact o solo socios.",
+    alcance: null,
+    delicado: true,
+  },
+
   // ---------------------------------------------------------- difusion
   "difusion.ver": {
     etiqueta: "Ver la difusión",
@@ -309,6 +318,11 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
       "socios.verificar",
       "socios.editar",
     ],
+  },
+  {
+    id: "secciones",
+    titulo: "Secciones del sitio",
+    permisos: ["secciones.configurar"],
   },
   {
     id: "difusion",

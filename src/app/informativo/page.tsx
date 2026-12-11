@@ -7,6 +7,7 @@ import {
   usd,
 } from "@/lib/informativo";
 import { edicionesPublicadas } from "@/lib/informativo-datos";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * El indice del Informativo: todas las ediciones, la ultima primero.
@@ -26,9 +27,22 @@ export const metadata = {
 };
 
 /** Igual que la pagina de una edicion: se rearma cada diez minutos. */
-export const revalidate = 600;
+/*
+ * Dinamica desde que la seccion se puede reservar.
+ *
+ * Antes se servia cacheada diez minutos. Una pantalla que muestra
+ * distinto segun quien mira no se puede servir de un cache compartido:
+ * el primero que entra deja su version guardada para todos. El costo es
+ * una consulta mas por visita y lo amortigua la memoria corta de
+ * lib/secciones.ts. Ver "Quien ve cada seccion" en CLAUDE.md.
+ */
+export const dynamic = "force-dynamic";
 
 export default async function InformativoPage() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("informativo");
+
   const [ultima, ...anteriores] = await edicionesPublicadas();
 
   return (

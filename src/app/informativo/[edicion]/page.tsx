@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
 import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Una edicion del Informativo, tal como la ve el distrito.
@@ -21,9 +22,22 @@ import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
  * publicar, el panel pide la revalidacion de estas rutas, asi que en la
  * practica aparece enseguida; los diez minutos son la red de abajo.
  */
-export const revalidate = 600;
+/*
+ * Dinamica desde que la seccion se puede reservar.
+ *
+ * Antes se servia cacheada diez minutos. Una pantalla que muestra
+ * distinto segun quien mira no se puede servir de un cache compartido:
+ * el primero que entra deja su version guardada para todos. El costo es
+ * una consulta mas por visita y lo amortigua la memoria corta de
+ * lib/secciones.ts. Ver "Quien ve cada seccion" en CLAUDE.md.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateStaticParams() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("informativo");
+
   const todas = await edicionesPublicadas();
   return todas.map((e) => ({ edicion: e.slug }));
 }

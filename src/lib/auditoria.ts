@@ -88,6 +88,8 @@ export const ACCION = {
    * administre el panel, y es la ficha personal de una persona.
    */
   perfilGuardado: "perfil.guardar",
+  /** Quien cambio para quien es una seccion del sitio. */
+  seccionConfigurada: "seccion.configurar",
 
   padronImportado: "padron.importar",
   padronCruzado: "padron.cruzar",

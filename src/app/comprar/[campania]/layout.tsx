@@ -4,6 +4,7 @@ import { PurchaseProvider } from "@/lib/purchase-context";
 import { cierreDe, estadoDeVenta, GRACIA_MS } from "@/lib/cierre";
 import { campaniaDeSlug } from "@/lib/campanias";
 import { formatArtDayTime } from "@/lib/dates";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Los tres pasos de la compra se cierran acá, en un solo lugar, y no paso
@@ -33,6 +34,10 @@ export const dynamic = "force-dynamic";
  * Solidario PolioPlus" mientras cargaba sus datos y transferia.
  */
 export async function generateMetadata({ params }: LayoutProps<"/comprar/[campania]">) {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   const { campania: slug } = await params;
   const campania = campaniaDeSlug(slug);
   return { title: campania ? `Comprar · ${campania.nombreCorto}` : "Comprar" };

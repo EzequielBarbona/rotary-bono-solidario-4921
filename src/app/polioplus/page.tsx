@@ -26,12 +26,17 @@ import {
   RECORDATORIO,
   SORTEO,
 } from "@/lib/copy";
+import { exigirSeccion } from "@/lib/secciones";
 
 // El contador de vacunas tiene que reflejar las ordenes en tiempo real,
 // no un valor congelado en el build.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   // Cuenta reservas (PENDIENTE) y pagos confirmados (PAGADO): las figuras
   // se colorean apenas alguien reserva, no recien cuando se confirma el
   // pago. Las reservas ya no vencen solas, asi que si alguien reserva y

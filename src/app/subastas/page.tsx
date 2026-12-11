@@ -11,6 +11,7 @@ import {
 } from "@/lib/subastas";
 import { vendedoresDelPanel } from "@/lib/tienda";
 import { formatArtDayTime } from "@/lib/dates";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Las subastas a beneficio del distrito.
@@ -36,6 +37,10 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SubastasPage() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("subastas");
+
   const subastas = await subastasPublicas();
   const vendedores = await vendedoresDelPanel();
   const porTitular = new Map(vendedores.map((v) => [v.titular, v.nombre]));
