@@ -118,6 +118,10 @@ export const ACCION = {
   campaniaDespublicada: "campania.despublicar",
   campaniaFotoSubida: "campania.foto",
 
+  sorteoConfigurado: "sorteo.configurar",
+  sorteoPublicado: "sorteo.publicar",
+  sorteoDespublicado: "sorteo.despublicar",
+
   productoCreado: "producto.crear",
   productoEditado: "producto.editar",
   productoPublicado: "producto.publicar",

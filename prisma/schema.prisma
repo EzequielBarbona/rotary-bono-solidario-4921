@@ -1453,3 +1453,56 @@ model CampaniaBono {
   @@index([publicada])
   @@index([titular])
 }
+
+/// El sorteo de una campaña: por que loteria se sortea y que salio.
+///
+/// Es una tabla aparte y no columnas de `CampaniaBono` porque las dos
+/// campañas del codigo (el PolioPlus y la camiseta) tambien se sortean, y
+/// ellas no tienen fila ahi. Se cuelga del slug, igual que `Ticket` y
+/// `Setting`, asi el panel y la pantalla publica son los mismos para una
+/// campaña del codigo y para una cargada desde el panel.
+model SorteoCampania {
+  id       Int    @id @default(autoincrement())
+  campania String @unique
+
+  /// Por ahora solo "ciudad" (Loteria de la Ciudad de Buenos Aires).
+  /// String y no enum: agregar la de Cordoba el dia que una rifa se
+  /// sortee por ahi no tiene que ser una migracion de la base.
+  loteria   String @default("ciudad")
+  /// PREVIA | PRIMERA | MATUTINA | VESPERTINA | NOCTURNA
+  modalidad String
+  /// El dia del sorteo, como lo escribe el formulario: "2026-12-19". Es
+  /// una fecha sin hora: la hora la pone la quiniela, no nosotros.
+  fecha     String
+  cifras    Int    @default(3)
+
+  /// Cuando se le pregunto a la Loteria por ultima vez. Es lo que evita
+  /// consultarla en cada dibujado de la pantalla.
+  buscadoAt    DateTime?
+  /// El numero de sorteo de la Loteria, cuando se lo pudo resolver.
+  sorteoNumero Int?
+  /// La cabeza del extracto, de cuatro cifras y con los ceros: "0347".
+  cabeza       String?
+
+  /// El numero que se publico. Se guarda aparte de `cabeza` porque la
+  /// propuesta se puede corregir antes de publicar: si el numero que
+  /// salio no se vendio, la regla de cada rifa la aplica una persona.
+  numero          String?
+  /// Como se nombra al ganador en la pantalla publica: el nombre de pila
+  /// y la inicial del apellido. Se guarda armado y no se recalcula, para
+  /// que la pagina siga diciendo lo mismo que se publico.
+  ganadorMostrado String?
+  /// La orden que tenia ese numero, para que el panel sepa a quien
+  /// escribirle. Sin clave foranea, igual que el resto de lo que se
+  /// cuelga de una campaña por slug.
+  ordenId         Int?
+  publicadoAt     DateTime?
+  publicadoPor    String?
+
+  creadoPor  String
+  creadoAt   DateTime  @default(now())
+  editadoPor String?
+  editadoAt  DateTime?
+
+  @@index([publicadoAt])
+}

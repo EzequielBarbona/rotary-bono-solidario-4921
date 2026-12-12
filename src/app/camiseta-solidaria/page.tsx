@@ -4,12 +4,14 @@ import { LogoInstitucion } from "@/components/LogoInstitucion";
 import { notFound } from "next/navigation";
 import { ContadorBonos } from "@/components/ContadorBonos";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
+import { GanadorDelSorteo } from "@/components/GanadorDelSorteo";
 import { campaniaDeSlug, estadoDe, rangoDe, rutaDeCompra } from "@/lib/campanias";
 import { ventasDe } from "@/lib/ventas-campania";
 import { cierreDe } from "@/lib/cierre";
 import { formatArtDayTime } from "@/lib/dates";
 import { formatArs } from "@/lib/format";
 import { exigirSeccion } from "@/lib/secciones";
+import { ganadorPublicado } from "@/lib/sorteos";
 
 /*
  * La campaña de la camiseta: Rotary Club de Neuquen con la Asociacion
@@ -79,6 +81,11 @@ export default async function CamisetaSolidaria() {
    * salir del servidor: si cada uno los armara por su lado, el primer
    * dibujo no coincidiría y React reharía la página entera.
    */
+  // Lo que se publico del sorteo, si ya se publico. Con memoria corta
+  // adentro: la pagina es force-dynamic y esto es una consulta mas por
+  // visita.
+  const ganador = await ganadorPublicado(campania.slug);
+
   const cierre = cierreDe(campania);
   const cuenta = cierre
     ? {
@@ -187,6 +194,17 @@ export default async function CamisetaSolidaria() {
           )}
         </div>
       </section>
+
+      {/* El ganador va arriba de todo lo demas en cuanto se publica: el
+          que entra despues del sorteo viene a eso y no a comprar. */}
+      {ganador && (
+        <GanadorDelSorteo
+          ganador={ganador}
+          fondo={campania.paleta.fondo}
+          texto={campania.paleta.texto}
+          acento={campania.paleta.acento}
+        />
+      )}
 
       {/* El premio, apenas se termina el hero: un bono se vende mostrando
           lo que se sortea, y la camiseta firmada se explica sola. */}

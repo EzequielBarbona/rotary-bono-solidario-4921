@@ -105,6 +105,7 @@ const MIGRACIONES = [
   ["migrar-cuentas", ["CuentaExterna", "Usuario.rama", "Usuario.vinculoEstado"]],
   ["migrar-perfil", ["Usuario.rotaryId", "Usuario.nacimientoAt", "Usuario.foto"]],
   ["migrar-campanias", ["CampaniaBono"]],
+  ["migrar-sorteos", ["SorteoCampania"]],
 ];
 
 console.log("\n=== Las migraciones ===\n");
@@ -176,6 +177,7 @@ if (tablas.has("Usuario")) {
       ["tienda.subastas", "nadie recibe los avisos de ofertas"],
       ["secciones.configurar", "nadie puede entrar a /admin/secciones"],
       ["campanias.editar", "nadie puede dar de alta una rifa en /admin/campanias"],
+      ["sorteo.publicar", "nadie puede publicar el ganador de un sorteo en /admin/sorteos"],
     ]) {
       if (!permisos.some((p) => p.permiso === permiso)) {
         console.log(`    FALTA ${permiso}: ${para}`);

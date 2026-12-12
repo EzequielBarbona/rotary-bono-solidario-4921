@@ -106,6 +106,10 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/auditoria.ts` | Quién hizo cada cosa. |
 | `lib/panel-sesion.ts` | Qué campaña mira el panel. |
 | `lib/campanias-base.ts` | **Las rifas que se dan de alta en el panel**, y `campanias()`, que las junta con las dos del código. |
+| `lib/quiniela-tipos.ts` | Leer lo que contesta la Lotería de la Ciudad, **sin red ni Prisma**: las quinielas, el extracto y las últimas cifras. |
+| `lib/quiniela.ts` | Preguntarle a la Lotería qué salió. Nunca tira: si no contesta, no hay número. |
+| `lib/sorteos.ts` | **El sorteo de cada campaña**: la propuesta y el ganador publicado. |
+| `lib/sorteos-tipos.ts` | Qué falta para sortear y cómo se nombra al ganador, en funciones puras. |
 | `lib/tickets.ts` | La grilla y las reservas. **Las de transferencia no vencen solas**: las libera un admin. Las de Mercado Pago vencen a los 30 min. |
 | `lib/mercadopago.ts` | Conectar la cuenta de un club, crear el cobro y preguntar por un pago. |
 | `lib/confirmar-orden.ts` | **Dar una orden por pagada.** Lo usan la confirmación manual y el webhook. |
@@ -222,6 +226,60 @@ momento en que empieza a entrar plata.
 ```bash
 node ./scripts/respaldo.mjs           # siempre primero
 node ./scripts/migrar-campanias.mjs   # solo crea la tabla CampaniaBono
+```
+
+### El ganador del sorteo
+
+En `/admin/sorteos`. Se dice por qué lotería, qué quiniela, qué día y por
+cuántas cifras se sortea una rifa; el día del sorteo el sitio va a buscar
+el extracto y propone el ganador. **Publicarlo lo hace una persona.**
+
+- **La Lotería de la Ciudad no tiene API documentada, pero sí un JSON.**
+  Su página de resultados se dibuja con
+  `includes/resultados-data.php?sorteo=N`, que devuelve
+  `window.RESULTADOS_DATA = [ … ]` con las 20 posiciones de cada
+  jurisdicción; la de la Ciudad es la `"51"` y la cabeza es la `pos "01"`,
+  de cuatro cifras. Qué número de sorteo es "la nocturna del 19/12" sale
+  del desplegable de la portada, que trae los últimos 125. No se raspa
+  nada más: son esos dos pedidos.
+- **El sitio propone y una persona confirma.** Es la regla de las
+  subastas: se cierran solas, no se adjudican solas. Un sorteo que publica
+  solo le pone el nombre de un vecino en la página del distrito sin que
+  nadie haya mirado si el extracto que contestó la lotería es el que
+  corresponde.
+- **El número se puede corregir antes de publicar.** Si el que salió no se
+  vendió, cada rifa tiene su regla —el inmediato superior, el siguiente
+  vendido, volver a sortear— y eso no lo decide el código. El campo llega
+  cargado con lo que dijo la lotería y se puede pisar; en la auditoría
+  queda que lo cambió una persona. Si se publica igual, la página dice el
+  número y que no se había vendido, que es mejor que un número suelto sin
+  explicación.
+- **En la página pública va el número y el nombre de pila con la inicial
+  del apellido**: "Ganó el 347 · María G.". Alcanza para que el ganador se
+  reconozca y no deja el nombre completo de alguien en una página que
+  indexa Google. El teléfono queda en el panel, con sesión, que es desde
+  donde se le escribe por WhatsApp.
+- **La consulta se cuelga de que alguien abra el panel**, como el cierre de
+  las subastas, porque no hay cron en Vercel. Tiene techo propio: no
+  vuelve a preguntar antes de diez minutos y no pregunta antes del día del
+  sorteo. El botón "volver a preguntarle a la lotería" saltea la espera.
+- **El aviso al celular sale una sola vez**, cuando antes no había extracto
+  y ahora sí. Sin eso, cada pantalla que se abre el día del sorteo manda
+  el mismo aviso otra vez (es lo mismo que `cerrarVencidas()` con las
+  subastas).
+- **Es una tabla aparte y no columnas de `CampaniaBono`.** El PolioPlus y
+  la camiseta también se sortean y no tienen fila ahí: `SorteoCampania` se
+  cuelga del slug, igual que `Ticket` y `Setting`.
+- **Los permisos van acotados a una campaña y no a un club**, por lo mismo:
+  las dos del código no tienen club. Son `sorteo.configurar` y
+  `sorteo.publicar`, y ya vienen en la plantilla "Organiza una rifa".
+- **Cambiar la fecha o la quiniela borra lo que se había traído.** Lo
+  guardado es el extracto de otro sorteo, y mostrarlo al lado de la
+  configuración nueva es la forma de publicar el número equivocado.
+
+```bash
+node ./scripts/respaldo.mjs         # siempre primero
+node ./scripts/migrar-sorteos.mjs   # solo crea la tabla SorteoCampania
 ```
 
 ## Cómo se cobra

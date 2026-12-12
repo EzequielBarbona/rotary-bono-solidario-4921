@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
 import { ContadorBonos } from "@/components/ContadorBonos";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
+import { GanadorDelSorteo } from "@/components/GanadorDelSorteo";
 import { estadoDe, rangoDe, rutaDeCompra } from "@/lib/campanias";
 import { campaniaDe, campaniaDelPanelPorSlug, organizaDe } from "@/lib/campanias-base";
 import { ventasDe } from "@/lib/ventas-campania";
@@ -11,6 +12,7 @@ import { cierreDe } from "@/lib/cierre";
 import { formatArtDayTime } from "@/lib/dates";
 import { formatArs } from "@/lib/format";
 import { exigirSeccion } from "@/lib/secciones";
+import { ganadorPublicado } from "@/lib/sorteos";
 
 /*
  * La pagina de cualquier rifa dada de alta desde el panel.
@@ -90,6 +92,11 @@ export default async function PaginaDeBono({ params }: PageProps<"/bono/[campani
    * salir del servidor: si cada uno los armara por su lado, el primer
    * dibujo no coincidiria y React reharia la pagina entera.
    */
+  // Lo que se publico del sorteo, si ya se publico. Con memoria corta
+  // adentro: la pagina es force-dynamic y esto es una consulta mas por
+  // visita.
+  const ganador = await ganadorPublicado(campania.slug);
+
   const cierre = cierreDe(campania);
   const cuenta = cierre
     ? {
@@ -192,6 +199,17 @@ export default async function PaginaDeBono({ params }: PageProps<"/bono/[campani
           )}
         </div>
       </section>
+
+      {/* El ganador va arriba de todo lo demas en cuanto se publica: el
+          que entra despues del sorteo viene a eso y no a comprar. */}
+      {ganador && (
+        <GanadorDelSorteo
+          ganador={ganador}
+          fondo={campania.paleta.fondo}
+          texto={campania.paleta.texto}
+          acento={campania.paleta.acento}
+        />
+      )}
 
       {/* El premio, apenas se termina el hero: un bono se vende mostrando
           lo que se sortea. */}

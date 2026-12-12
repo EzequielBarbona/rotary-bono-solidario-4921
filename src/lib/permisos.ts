@@ -115,6 +115,23 @@ export const PERMISOS = {
     alcance: "club",
     delicado: true,
   },
+  // Los dos de abajo van acotados a una **campaña** y no a un club,
+  // aunque esten al lado de los de arriba: el PolioPlus y la camiseta
+  // tambien se sortean y no tienen club, asi que un alcance por club
+  // dejaria afuera justo a las dos campañas que hay hoy.
+  "sorteo.configurar": {
+    etiqueta: "Configurar el sorteo",
+    detalle:
+      "Decir por qué lotería y qué quiniela se sortea una campaña, qué día y por cuántas cifras.",
+    alcance: "campania",
+  },
+  "sorteo.publicar": {
+    etiqueta: "Publicar el ganador",
+    detalle:
+      "Dar por bueno el número que trajo la lotería y publicarlo en la página de la campaña.",
+    alcance: "campania",
+    delicado: true,
+  },
 
   // ---------------------------------------------------------- socios
   "socios.ver": {
@@ -349,7 +366,12 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "campanias",
     titulo: "Campañas de bonos",
-    permisos: ["campanias.editar", "campanias.publicar"],
+    permisos: [
+      "campanias.editar",
+      "campanias.publicar",
+      "sorteo.configurar",
+      "sorteo.publicar",
+    ],
   },
   {
     id: "socios",
@@ -431,7 +453,7 @@ export const PLANTILLAS: {
     id: "organiza-rifa",
     nombre: "Organiza una rifa",
     detalle:
-      "Todo lo de su campaña: ve las compras, confirma los pagos y avisa. No ve las otras campañas ni el padrón del distrito.",
+      "Todo lo de su campaña: ve las compras, confirma los pagos, avisa y publica el ganador del sorteo. No ve las otras campañas ni el padrón del distrito.",
     pideAlcance: "campania",
     permisos: [
       "ventas.ver",
@@ -442,6 +464,8 @@ export const PLANTILLAS: {
       "ventas.exportar",
       "pagos.ver",
       "pagos.conectar",
+      "sorteo.configurar",
+      "sorteo.publicar",
     ],
   },
   {
