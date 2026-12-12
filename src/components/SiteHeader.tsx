@@ -7,7 +7,9 @@ import {
   rutasConMarcaPropia,
   POLIOPLUS,
   type CampaniaLiviana,
+  type Institucion,
 } from "@/lib/campanias";
+import type { Marca } from "@/lib/marca-tipos";
 
 /*
  * La barra con el logo, para las pantallas de fondo blanco.
@@ -28,7 +30,21 @@ import {
  * consultar la base. Sin ellas, la rifa de un club mostraria esta barra
  * encima de su propio hero, con dos logos repetidos.
  */
-export function SiteHeader({ campanias }: { campanias?: CampaniaLiviana[] }) {
+export function SiteHeader({
+  campanias,
+  marca,
+}: {
+  campanias?: CampaniaLiviana[];
+  /*
+   * La cara de la rama de quien mira, que tambien la pasa el layout: el
+   * rotaractiano ve el logo de Rotaract donde el rotario ve el del
+   * distrito. Viene del servidor y no se lee aca de la cookie a
+   * proposito: leida al montar, el logo del distrito aparecería primero
+   * y se cambiaría en la cara, que es lo mismo que evita el script del
+   * <head> con los colores.
+   */
+  marca?: Marca;
+}) {
   const pathname = usePathname();
   if (pathname && rutasConMarcaPropia(campanias).has(pathname)) return null;
   /*
@@ -42,7 +58,23 @@ export function SiteHeader({ campanias }: { campanias?: CampaniaLiviana[] }) {
   // /comprar/<slug>/... es de su campaña; el panel y las demas pantallas
   // no son de ninguna y siguen con el lockup del distrito.
   const campania = campaniaDeRuta(pathname, campanias);
-  const instituciones = (campania ?? POLIOPLUS).instituciones;
+  /*
+   * En una pantalla de campaña manda la campaña: el que compra la rifa
+   * del club de Cipolletti tiene que ver esa marca aunque sea
+   * interactiano. La rama solo pinta donde el logo es el del distrito.
+   */
+  const instituciones: Institucion[] = campania
+    ? campania.instituciones
+    : marca?.logo
+      ? [
+          {
+            nombre: marca.logoAlt,
+            logo: marca.logo,
+            ancho: marca.logoAncho,
+            alto: marca.logoAlto,
+          },
+        ]
+      : POLIOPLUS.instituciones;
   // Un logo solo entra grande; dos tienen que achicarse para entrar al
   // lado en un celular angosto.
   const unaSola = instituciones.length === 1;

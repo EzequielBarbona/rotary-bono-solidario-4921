@@ -93,6 +93,11 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       visible: puede(sesion, "campanias.editar"),
     },
     {
+      href: "/admin/apariencia",
+      texto: "La cara del sitio",
+      visible: puedeSinAcotar(sesion, "apariencia.editar"),
+    },
+    {
       href: "/admin/sorteos",
       texto: "Sorteos",
       visible:

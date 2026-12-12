@@ -178,6 +178,7 @@ if (tablas.has("Usuario")) {
       ["secciones.configurar", "nadie puede entrar a /admin/secciones"],
       ["campanias.editar", "nadie puede dar de alta una rifa en /admin/campanias"],
       ["sorteo.publicar", "nadie puede publicar el ganador de un sorteo en /admin/sorteos"],
+      ["apariencia.editar", "nadie puede cargar el logo ni la portada de cada rama en /admin/apariencia"],
     ]) {
       if (!permisos.some((p) => p.permiso === permiso)) {
         console.log(`    FALTA ${permiso}: ${para}`);

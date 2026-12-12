@@ -128,6 +128,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/pertenencia.ts` | Declarar, cruzar con el padrón, confirmar y rechazar. |
 | `lib/google.ts` | Entrar con Google. |
 | `lib/tema.ts` | La cookie **no secreta** del color, el nombre y la foto. |
+| `lib/marca-tipos.ts` | **La cara de cada rama** —logo, nombre y encabezado de la portada— en funciones puras y sin Prisma. |
+| `lib/marca.ts` | Lo cargado en `/admin/apariencia`, y qué cara le toca a quien está mirando. |
 | `lib/perfil-tipos.ts` | Los datos de la persona en funciones puras y sin Prisma: qué falta, las iniciales. |
 | `lib/perfil.ts` | Leer y guardar el perfil. |
 | `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
@@ -808,6 +810,35 @@ Rotary azure, Rotaract cranberry (#d41367) e Interact sky blue
 otra paleta: se pisan las variables CSS de `:root` sobre
 `html[data-rama=...]` y cambia todo lo que usa `bg-rotary-azure`, sin
 tocar una pantalla.
+
+**Y no es sólo el color.** El logo del encabezado, el nombre con el que
+el sitio se presenta y el encabezado de la portada también cambian: son
+**tres caras** —el que entra sin cuenta ve la misma que un rotario, porque
+el sitio es del distrito— y se cargan en `/admin/apariencia`
+(`apariencia.editar`, sin acotar: la cara de Rotaract la ven los
+rotaractianos de los 119 clubes).
+
+- **Lo que no se carga no queda vacío: queda como el distrito**, campo por
+  campo. Es la regla de las secciones —lo que no está configurado está
+  abierto— y es lo que permite cargarlo de a poco: el logo hoy, la portada
+  el mes que viene, sin que en el medio un rotaractiano entre a una
+  pantalla a medio hacer.
+- **El logo se sube desde el panel, no va en `public/`.** Los logos de
+  Rotaract e Interact salen del Brand Center de My Rotary, que pide cuenta:
+  no pueden estar en un repositorio público, y cargarlos no puede depender
+  de un deploy. Se guarda en `Setting`, una fila por cara
+  (`apariencia.rotaract`), sin migración.
+- **Sólo una URL de nuestro propio Blob**, igual que la foto de perfil: si
+  se aceptara cualquiera, el encabezado del sitio sería la forma de hacer
+  que todo el que entra le pegue a un servidor de afuera. Y nada de SVG,
+  que es un documento que puede traer script y acá se dibuja en todas las
+  pantallas.
+- **En una pantalla de campaña manda la campaña.** El que compra la rifa
+  de Cipolletti ve esa marca aunque sea interactiano; la rama sólo pinta
+  donde el logo era el del distrito.
+- **La tipografía no cambia**, y no es un olvido: la familia Rotary usa
+  las mismas tipografías para las tres ramas. Lo que distingue a cada una
+  en el brand center es el color, que es lo que ya cambia.
 
 **Y no se lee de la sesión.** Leer la sesión en el layout raíz sería una
 consulta más en cada visita, de cada persona, para pintar unos colores,

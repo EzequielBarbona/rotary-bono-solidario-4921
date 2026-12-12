@@ -133,6 +133,15 @@ export const PERMISOS = {
     delicado: true,
   },
 
+  "apariencia.editar": {
+    etiqueta: "La cara del sitio por rama",
+    detalle:
+      "El logo, el nombre y el encabezado de la portada que ve cada rama. No cambia quién entra a qué.",
+    // Es del distrito: la cara de Rotaract la ven los rotaractianos de
+    // los 119 clubes, no los de uno.
+    alcance: null,
+  },
+
   // ---------------------------------------------------------- socios
   "socios.ver": {
     etiqueta: "Ver socios y autoridades",
@@ -386,7 +395,7 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "secciones",
     titulo: "Secciones del sitio",
-    permisos: ["paginas.editar", "secciones.configurar"],
+    permisos: ["paginas.editar", "secciones.configurar", "apariencia.editar"],
   },
   {
     id: "difusion",

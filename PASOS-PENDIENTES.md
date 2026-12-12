@@ -302,6 +302,16 @@ atajos y no quedan guardadas):
   el Informativo a los 119 clubes.
 - `paginas.editar`, sin acotar — a quien vaya a escribir las secciones
   nuevas del distrito cuando tengan contenido.
+- `campanias.editar`, acotado a la campaña o al club — a quien arme
+  rifas nuevas desde `/admin/campanias`.
+- `sorteo.configurar` y `sorteo.publicar`, acotados a la campaña — al
+  que anota qué sorteo de la quiniela define cada rifa y al que después
+  confirma el número ganador en `/admin/sorteos`. Sin esto el ganador
+  no se publica solo: la lotería lo propone, pero nadie lo firma.
+- `apariencia.editar`, sin acotar — a quien cargue el logo y la portada
+  de cada rama en `/admin/apariencia`. **Hoy no lo tiene nadie**, así
+  que Rotaract e Interact ven la portada del distrito (con su color,
+  eso ya funciona solo).
 
 Cuando todos los que hoy usan las claves sueltas tengan cuenta, se
 borran de Vercel `ADMIN_SECRET_CAMISETA_SOLIDARIA` y

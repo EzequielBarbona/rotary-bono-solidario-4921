@@ -122,6 +122,9 @@ export const ACCION = {
   sorteoPublicado: "sorteo.publicar",
   sorteoDespublicado: "sorteo.despublicar",
 
+  aparienciaEditada: "apariencia.editar",
+  aparienciaLogoSubido: "apariencia.logo",
+
   productoCreado: "producto.crear",
   productoEditado: "producto.editar",
   productoPublicado: "producto.publicar",

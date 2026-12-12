@@ -8,6 +8,7 @@ import { MenuDelSitio } from "@/components/MenuDelSitio";
 import { livianasDeLaBase } from "@/lib/campanias-base";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SCRIPT_APARIENCIA } from "@/lib/tema";
+import { marcaQueVeo } from "@/lib/marca";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -102,6 +103,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
    */
   const deLaBase = await livianasDeLaBase();
 
+  /*
+   * La cara de la rama de quien mira. Sale de la cookie `apariencia`,
+   * no de la sesion: es el mismo trato que los colores. Una consulta
+   * que casi siempre sale de la memoria del proceso, y asi el logo
+   * llega con el primer dibujado en vez de cambiar en la cara.
+   */
+  const marca = await marcaQueVeo();
+
   return (
     <html lang="es" className={`${openSans.variable} h-full antialiased`}>
       <head>
@@ -133,7 +142,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           * mostraria la barra del distrito arriba de su propio hero y el
           * pie ofreceria el WhatsApp de otra campaña.
           */}
-        <SiteHeader campanias={deLaBase} />
+        <SiteHeader campanias={deLaBase} marca={marca} />
         {children}
         <SiteFooter campanias={deLaBase} />
       </body>

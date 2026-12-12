@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoInstitucion } from "@/components/LogoInstitucion";
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
 import { estadoDe } from "@/lib/campanias";
@@ -17,6 +18,7 @@ import { eventosPublicados, yaPaso } from "@/lib/calendario";
 import { estaAbierta, modalidad, reglasDe, subastasPublicas } from "@/lib/subastas";
 import { formatArtDayTime, formatArtDiaLargo, paraInputHora } from "@/lib/dates";
 import { seccionesQueVeo } from "@/lib/secciones";
+import { marcaQueVeo } from "@/lib/marca";
 
 /*
  * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
@@ -75,6 +77,15 @@ export default async function Portada() {
   // La portada no puede ofrecer lo que la persona no va a poder abrir:
   // un link a una seccion reservada la lleva a un 404 y parece el
   // sitio roto. Las secciones que no ve no se calculan ni se dibujan.
+  /*
+   * La cara de la rama: el encabezado de la portada lo escribe cada
+   * rama en /admin/apariencia. Lo que no se configuro cae en lo del
+   * distrito, que es lo que decia esta pagina antes de que la cara
+   * fuera configurable: una rama que todavia no escribio su portada
+   * tiene que ver la del distrito y no una pantalla en blanco.
+   */
+  const marca = await marcaQueVeo();
+
   const veo = await seccionesQueVeo();
   const veoRifas = veo.has("rifas");
 
@@ -107,16 +118,37 @@ export default async function Portada() {
     <main className="flex-1 flex flex-col">
       <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-5xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
+          {/*
+            * El logo de la rama, sobre una tarjeta blanca: igual que en
+            * la pagina de una rifa, porque casi ningun logo tiene
+            * version en blanco y sobre el azul se pierde. Si la rama no
+            * cargo el suyo no va ninguno: la portada ya se presenta con
+            * el titulo, y un logo del distrito arriba del titulo de
+            * Rotaract se lee como un error.
+            */}
+          {marca.logo && (
+            <div className="bg-white rounded-2xl px-4 sm:px-5 py-3">
+              <LogoInstitucion
+                institucion={{
+                  nombre: marca.logoAlt,
+                  logo: marca.logo,
+                  ancho: marca.logoAncho,
+                  alto: marca.logoAlto,
+                }}
+                alto={2.5}
+                altoSm={3.5}
+                priority
+              />
+            </div>
+          )}
           <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
-            Rotary International · Distrito 4921
+            {marca.volanta}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
-            Comité de La Fundación Rotaria
+            {marca.titulo}
           </h1>
           <p className="max-w-2xl text-base sm:text-lg opacity-90 text-pretty">
-            Lo que donan los clubes del distrito vuelve como agua potable, vacunas,
-            becas y proyectos de sus propias comunidades. Acá se ve cuánto se lleva
-            aportado, quién lo hizo y en qué se convirtió.
+            {marca.bajada}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             {edicion && (
