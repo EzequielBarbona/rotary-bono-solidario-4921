@@ -102,6 +102,7 @@ export type PlacaForm = { imagen: string; texto: string; enlace: string };
 export type IntegranteForm = {
   nombre: string;
   cargo: string;
+  subcomite: string;
   club: string;
   foto: string;
   detalle: string;

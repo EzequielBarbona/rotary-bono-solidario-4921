@@ -367,6 +367,7 @@ export function EditorEdicion({
       .map((i) => ({
         nombre: i.nombre.trim(),
         cargo: i.cargo.trim(),
+        subcomite: i.subcomite.trim() || undefined,
         club: i.club.trim() || undefined,
         foto: i.foto.trim() || undefined,
         detalle: i.detalle.trim() || undefined,
@@ -453,6 +454,11 @@ export function EditorEdicion({
             const s = seccionRevista(id);
             const adentro = !eleccion.fuera.includes(id);
             const vacia = !tieneAlgo(id);
+            // Una fija no se corre ni empujandola desde al lado, asi que
+            // la flecha del vecino se apaga: un boton que no hace nada se
+            // lee como que la pantalla se colgo.
+            const arribaFija = i > 0 && seccionRevista(enOrden[i - 1]).fija;
+            const abajoFija = i < enOrden.length - 1 && seccionRevista(enOrden[i + 1]).fija;
             return (
               <li
                 key={id}
@@ -484,7 +490,7 @@ export function EditorEdicion({
                   <button
                     type="button"
                     aria-label={`Subir ${s.nombre}`}
-                    disabled={s.fija || i <= 1}
+                    disabled={s.fija || i <= 1 || arribaFija}
                     onClick={() => cambiarSecciones(moverSeccion(eleccion, id, -1))}
                     className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
                   >
@@ -493,7 +499,7 @@ export function EditorEdicion({
                   <button
                     type="button"
                     aria-label={`Bajar ${s.nombre}`}
-                    disabled={s.fija || i === enOrden.length - 1}
+                    disabled={s.fija || i === enOrden.length - 1 || abajoFija}
                     onClick={() => cambiarSecciones(moverSeccion(eleccion, id, 1))}
                     className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
                   >
@@ -1174,11 +1180,25 @@ export function EditorEdicion({
                     className={campo}
                   />
                 </Campo>
-                <Campo etiqueta="Cargo" ayuda="Como se lee en la revista.">
+                <Campo
+                  etiqueta="Cargo"
+                  ayuda="Como se lee en la revista. Se puede dejar vacío si ya lo dice el subcomité."
+                >
                   <input
                     value={i.cargo}
                     onChange={(x) => tocar({ cargo: x.target.value })}
                     placeholder="Presidente del comité"
+                    className={campo}
+                  />
+                </Campo>
+                <Campo
+                  etiqueta="Subcomité"
+                  ayuda="Los que comparten subcomité salen juntos, bajo ese título. Vacío es la conducción del comité, que va arriba."
+                >
+                  <input
+                    value={i.subcomite}
+                    onChange={(x) => tocar({ subcomite: x.target.value })}
+                    placeholder="Subcomité de Subvenciones"
                     className={campo}
                   />
                 </Campo>
@@ -1212,7 +1232,10 @@ export function EditorEdicion({
           <Agregar
             texto="Agregar a alguien"
             onClick={() =>
-              setEquipo((v) => [...v, { nombre: "", cargo: "", club: "", foto: "", detalle: "" }])
+              setEquipo((v) => [
+                ...v,
+                { nombre: "", cargo: "", subcomite: "", club: "", foto: "", detalle: "" },
+              ])
             }
           />
           <button

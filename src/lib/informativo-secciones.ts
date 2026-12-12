@@ -38,7 +38,10 @@ export const SECCIONES_REVISTA = [
     id: "equipo",
     nombre: "El equipo del comité",
     que: "Las fotos y los cargos de quienes integran el comité este año rotario.",
-    fija: false,
+    // Va en todas las ediciones y siempre en el mismo lugar: es la pagina
+    // por la que el lector sabe a quien escribirle, y el comite se carga
+    // una vez por anio, no una vez por mes.
+    fija: true,
   },
   {
     id: "fondos",
@@ -195,8 +198,11 @@ export function moverSeccion(e: Eleccion, id: SeccionId, hacia: -1 | 1): Eleccio
   const orden = ordenCompleto(e);
   const desde = orden.indexOf(id);
   const destino = desde + hacia;
-  // El 0 es la tapa: nada puede pasarle por encima.
+  // El 0 es la tapa: nada puede pasarle por encima. Y tampoco se corre
+  // una fija empujandola con la de al lado, que es lo que pasaba cuando
+  // esto solo miraba la seccion que se movia.
   if (desde < 1 || destino < 1 || destino >= orden.length) return e;
+  if (seccionRevista(orden[destino]).fija) return e;
   [orden[desde], orden[destino]] = [orden[destino], orden[desde]];
   return { orden, fuera: e.fuera };
 }

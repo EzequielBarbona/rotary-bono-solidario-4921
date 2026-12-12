@@ -279,13 +279,66 @@ export function PaginaNota({ nota }: { nota: Nota }) {
  * El que no tiene foto cargada va con sus iniciales y no con un hueco:
  * el comite se renueva cada año rotario y las fotos llegan tarde.
  */
+/**
+ * Junta a la gente por subcomite, en el orden en que aparece el primero
+ * de cada uno.
+ *
+ * No se agrupa por tramos seguidos: el que se agrega despues a un
+ * subcomite que ya estaba queda al final de la lista, y con tramos
+ * saldria un segundo encabezado con el mismo titulo.
+ */
+function porSubcomite(gente: Integrante[]): { titulo: string; gente: Integrante[] }[] {
+  const grupos: { titulo: string; gente: Integrante[] }[] = [];
+  for (const i of gente) {
+    const titulo = i.subcomite?.trim() ?? "";
+    const ya = grupos.find((g) => g.titulo === titulo);
+    if (ya) ya.gente.push(i);
+    else grupos.push({ titulo, gente: [i] });
+  }
+  // Los que no tienen subcomite son la conduccion del comite: van arriba
+  // y sin encabezado, aunque se hayan cargado despues.
+  return grupos.sort((a, b) => (a.titulo === "" ? -1 : b.titulo === "" ? 1 : 0));
+}
+
+function FichaIntegrante({ i }: { i: Integrante }) {
+  const iniciales = i.nombre
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+
+  return (
+    <li className="flex items-start gap-4">
+      {i.foto ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={i.foto}
+          alt={i.nombre}
+          className="size-20 sm:size-24 rounded-full object-cover bg-white/15 shrink-0"
+          loading="lazy"
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="size-20 sm:size-24 rounded-full bg-white/15 grid place-items-center text-2xl font-extrabold shrink-0"
+        >
+          {iniciales}
+        </span>
+      )}
+      <div className="pt-1">
+        <p className="text-lg font-extrabold leading-tight">{i.nombre}</p>
+        {i.cargo && <p className="text-rotary-gold font-semibold leading-snug">{i.cargo}</p>}
+        {i.club && <p className="text-sm text-white/80 leading-snug">{i.club}</p>}
+        {i.detalle && (
+          <p className="text-sm text-white/70 leading-snug mt-1 text-pretty">{i.detalle}</p>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export function PaginaEquipo({ gente, anio }: { gente: Integrante[]; anio: number }) {
-  const iniciales = (nombre: string) =>
-    nombre
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase() ?? "")
-      .join("");
+  const grupos = porSubcomite(gente);
 
   return (
     <Pagina id="equipo" tono="azul">
@@ -293,36 +346,22 @@ export function PaginaEquipo({ gente, anio }: { gente: Integrante[]; anio: numbe
         volanta={`Año rotario ${anioRotario(anio)}`}
         titulo="El comité de La Fundación Rotaria"
       />
-      <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
-        {gente.map((i) => (
-          <li key={`${i.nombre}-${i.cargo}`} className="flex items-start gap-4">
-            {i.foto ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={i.foto}
-                alt={i.nombre}
-                className="size-20 sm:size-24 rounded-full object-cover bg-white/15 shrink-0"
-                loading="lazy"
-              />
-            ) : (
-              <span
-                aria-hidden
-                className="size-20 sm:size-24 rounded-full bg-white/15 grid place-items-center text-2xl font-extrabold shrink-0"
-              >
-                {iniciales(i.nombre)}
-              </span>
+      <div className="space-y-10">
+        {grupos.map((g) => (
+          <section key={g.titulo || "conduccion"}>
+            {g.titulo && (
+              <h3 className="text-rotary-gold font-extrabold uppercase tracking-wide text-sm mb-4 pb-2 border-b border-white/25">
+                {g.titulo}
+              </h3>
             )}
-            <div className="pt-1">
-              <p className="text-lg font-extrabold leading-tight">{i.nombre}</p>
-              <p className="text-rotary-gold font-semibold leading-snug">{i.cargo}</p>
-              {i.club && <p className="text-sm text-white/80 leading-snug">{i.club}</p>}
-              {i.detalle && (
-                <p className="text-sm text-white/70 leading-snug mt-1 text-pretty">{i.detalle}</p>
-              )}
-            </div>
-          </li>
+            <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+              {g.gente.map((i) => (
+                <FichaIntegrante key={`${i.nombre}-${i.cargo}`} i={i} />
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </Pagina>
   );
 }

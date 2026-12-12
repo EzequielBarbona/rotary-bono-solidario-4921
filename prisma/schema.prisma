@@ -779,6 +779,9 @@ model ComiteIntegrante {
   orden       Int     @default(0)
   nombre      String
   cargo       String
+  /// En que subcomite esta. Vacio es la conduccion del comite, que va
+  /// arriba y sin encabezado. Lo agrupa PaginasRevista.tsx.
+  subcomite   String?
   /// Club al que pertenece.
   club        String?
   /// Foto de perfil, en Vercel Blob.

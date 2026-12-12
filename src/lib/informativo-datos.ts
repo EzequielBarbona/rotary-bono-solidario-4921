@@ -171,7 +171,8 @@ async function integrantes(anioRotario: number): Promise<Integrante[]> {
   );
   return filas.map((i) => ({
     nombre: i.nombre,
-    cargo: i.cargo,
+    cargo: i.cargo || undefined,
+    subcomite: i.subcomite ?? undefined,
     club: i.club ?? undefined,
     foto: i.foto ?? undefined,
     detalle: i.detalle ?? undefined,

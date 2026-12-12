@@ -106,7 +106,8 @@ export default async function EdicionDelPanel({
     await integrantesFrescos(e.anioRotario)
   ).map((i) => ({
     nombre: i.nombre,
-    cargo: i.cargo,
+    cargo: i.cargo ?? "",
+    subcomite: i.subcomite ?? "",
     club: i.club ?? "",
     foto: i.foto ?? "",
     detalle: i.detalle ?? "",

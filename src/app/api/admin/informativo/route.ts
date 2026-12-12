@@ -219,7 +219,12 @@ export async function POST(request: Request) {
     const gente = Array.isArray(cuerpo?.integrantes) ? cuerpo.integrantes : [];
     for (const i of gente) {
       if (!String(i?.nombre ?? "").trim()) return malo("Hay alguien sin nombre.");
-      if (!String(i?.cargo ?? "").trim()) return malo("Hay alguien sin cargo.");
+      // El cargo no es obligatorio si esta el subcomite: en la mayoria de
+      // los subcomites todos son integrantes, y repetir "Integrante"
+      // catorce veces abajo de cada nombre es ruido.
+      if (!String(i?.cargo ?? "").trim() && !String(i?.subcomite ?? "").trim()) {
+        return malo("Hay alguien sin cargo ni subcomité.");
+      }
     }
 
     await prisma.$transaction([
@@ -227,13 +232,21 @@ export async function POST(request: Request) {
       prisma.comiteIntegrante.createMany({
         data: gente.map(
           (
-            i: { nombre: string; cargo: string; club?: string; foto?: string; detalle?: string },
+            i: {
+              nombre: string;
+              cargo: string;
+              subcomite?: string;
+              club?: string;
+              foto?: string;
+              detalle?: string;
+            },
             orden: number
           ) => ({
             anioRotario,
             orden,
             nombre: String(i.nombre).trim(),
             cargo: String(i.cargo).trim(),
+            subcomite: String(i.subcomite ?? "").trim() || null,
             club: String(i.club ?? "").trim() || null,
             foto: String(i.foto ?? "").trim() || null,
             detalle: String(i.detalle ?? "").trim() || null,

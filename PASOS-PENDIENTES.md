@@ -125,6 +125,7 @@ node ./scripts/migrar-perfil.mjs     # 7 columnas nuevas en Usuario, todas opcio
 node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: rifas dadas de alta desde el panel
 node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada rifa y quien gano
 node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que paginas lleva cada edicion
+node ./scripts/migrar-comite-subcomite.mjs       # 1 columna de texto: en que subcomite esta cada integrante
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -136,7 +137,8 @@ las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-usuarios` → `migrar-informativo` → `migrar-pagos` →
 `migrar-tienda` → `migrar-subastas` → `migrar-push` →
 `migrar-cuentas` → `migrar-perfil` → `migrar-campanias` →
-`migrar-sorteos` → `migrar-informativo-secciones`. Correr solo las que
+`migrar-sorteos` → `migrar-informativo-secciones` →
+`migrar-comite-subcomite`. Correr solo las que
 falten; las ya aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente

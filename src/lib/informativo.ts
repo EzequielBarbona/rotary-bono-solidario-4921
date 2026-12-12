@@ -122,7 +122,10 @@ export type Placa = { imagen: string; texto: string; enlace?: string };
 /** Quien integra el comite. Cambia una vez por anio rotario. */
 export type Integrante = {
   nombre: string;
-  cargo: string;
+  /** Como se lee en la revista. Vacio si ya lo dice el subcomite. */
+  cargo?: string;
+  /** En que subcomite esta. Vacio es la conduccion, que va arriba. */
+  subcomite?: string;
   club?: string;
   foto?: string;
   detalle?: string;

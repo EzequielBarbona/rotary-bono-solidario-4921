@@ -324,8 +324,13 @@ páginas van y en qué orden lo decide `lib/informativo-secciones.ts`.
 - **Una sección tildada pero vacía no se dibuja.** Un título con nada abajo
   se lee como que algo se rompió. El panel lo avisa en la lista ("vacía, no
   se va a ver") en vez de dejar que se publique así.
-- **La tapa no se saca ni se mueve.** Una revista sin tapa no es una
-  revista.
+- **La tapa y la pagina del equipo no se sacan ni se mueven.** Una revista
+  sin tapa no es una revista, y el equipo es la pagina por la que el lector
+  sabe a quien escribirle: va en todas y siempre en el mismo lugar. Tampoco
+  se las corre empujandolas con la de al lado, que es lo que pasaba cuando
+  el control miraba solo la seccion que se movia; en el panel la flecha del
+  vecino queda apagada, porque un boton que no hace nada se lee como que la
+  pantalla se colgo.
 
 ### El panel dibuja la revista al lado
 
@@ -354,9 +359,24 @@ que los números son de verdad.
 Se carga en el mismo formulario pero **tiene su propio botón de guardar**,
 porque no cuelga de la edición sino del año rotario: guardarlo junto con la
 revista haría que corregirle una coma a la carta de marzo reescriba las
-ocho personas del comité. El que no tiene foto va con sus iniciales y no
-con un hueco, porque el comité se renueva cada año y las fotos llegan
+dieciséis personas del comité. El que no tiene foto va con sus iniciales y
+no con un hueco, porque el comité se renueva cada año y las fotos llegan
 tarde.
+
+**La página se agrupa por subcomité.** El comité del distrito son la
+conducción y nueve subcomités —Subvenciones, Proyectos, Fondo Anual,
+PolioPlus, Donaciones Extraordinarias, Sociedad Paul Harris, Custodia de
+Fondos, Becas ProPaz—, y así es como el comité se presenta. Cada uno se
+guarda con su `subcomite`; **vacío es la conducción**, que va arriba y sin
+encabezado, aunque se haya cargado después. Se agrupa por el orden en que
+aparece el primero de cada subcomité y no por tramos seguidos: el que se
+agrega al final a un subcomité que ya estaba quedaría con un segundo
+encabezado repetido.
+
+Y **el cargo es opcional si está el subcomité**. En casi todos son todos
+integrantes, y repetir "Integrante" catorce veces abajo de cada nombre es
+ruido: lo que el lector necesita es el nombre, el club y de qué subcomité
+es.
 
 Se lee con memoria corta de **20 segundos**, igual que las secciones, y esos
 20 segundos son el techo de lo que tarda en verse lo que se carga. El panel
@@ -369,6 +389,7 @@ mostrarlo cinco minutos: se lee como que no guardó.
 node ./scripts/respaldo.mjs                        # siempre primero
 node ./scripts/migrar-informativo.mjs              # las tablas del Informativo
 node ./scripts/migrar-informativo-secciones.mjs    # solo agrega una columna de texto
+node ./scripts/migrar-comite-subcomite.mjs         # idem, en ComiteIntegrante
 ```
 
 ## Cómo se cobra
