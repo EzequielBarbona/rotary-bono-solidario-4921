@@ -106,6 +106,7 @@ const MIGRACIONES = [
   ["migrar-perfil", ["Usuario.rotaryId", "Usuario.nacimientoAt", "Usuario.foto"]],
   ["migrar-campanias", ["CampaniaBono"]],
   ["migrar-sorteos", ["SorteoCampania"]],
+  ["migrar-informativo-secciones", ["InformativoEdicion.secciones"]],
 ];
 
 console.log("\n=== Las migraciones ===\n");

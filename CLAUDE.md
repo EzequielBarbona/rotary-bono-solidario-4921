@@ -117,6 +117,11 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/titular.ts` | **Quien cobra y quien vende**: `campania:<slug>`, `club:<nombre>` o `distrito`. |
 | `lib/tienda.ts` | La ficha de cada club que vende y qué le falta para poder publicar. |
 | `lib/cuit.ts` | El dígito verificador del CUIT, **sin tocar la base**: lo usa el formulario. |
+| `lib/informativo.ts` | **El Informativo**: el tipo `Edicion` y todas las cuentas (totales, variaciones, podios, per cápita). No se guarda nada calculado. |
+| `lib/informativo-datos.ts` | Las ediciones leídas de la base, con las de muestra como respaldo. |
+| `lib/informativo-secciones.ts` | **Qué páginas lleva una edición y en qué orden**, en funciones puras y sin Prisma. |
+| `lib/informativo-formulario.ts` | El puente entre lo que se escribe en el panel y la revista que se dibuja al lado. Sin Prisma. |
+| `components/informativo/PaginasRevista.tsx` | El dibujo de cada página de la revista: tapa, carta, equipo, podio, tabla, proyecto, placa. |
 | `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
 | `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
 | `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
@@ -282,6 +287,88 @@ el extracto y propone el ganador. **Publicarlo lo hace una persona.**
 ```bash
 node ./scripts/respaldo.mjs         # siempre primero
 node ./scripts/migrar-sorteos.mjs   # solo crea la tabla SorteoCampania
+```
+
+## El Informativo, que se ve como una revista
+
+El Informativo del comité **no es una pantalla larga: es una secuencia de
+páginas**, como el Informativo de la Coordinación de la Fundación Rotaria
+que los clubes ya reciben por WhatsApp. Bandas de color de lado a lado, el
+título arriba sobre blanco y el contenido abajo sobre el azul; el podio con
+los círculos 1°/2°/3°, la tabla en su marco dorado, la ficha del proyecto
+sobre fondo oscuro con sus fotos, y las placas de campaña a página
+completa. Lo dibuja `components/informativo/PaginasRevista.tsx`; qué
+páginas van y en qué orden lo decide `lib/informativo-secciones.ts`.
+
+- **No se copia el A4.** El PDF de referencia es una hoja vertical y la
+  mayoría lo abre desde el celular: dibujar la hoja a escala deja la tabla
+  de 119 clubes en letra de 4 px. Se copia el lenguaje visual —las bandas,
+  los círculos, el marco amarillo— no la geometría del papel. Las columnas
+  se apilan y las páginas son del alto que necesitan.
+- **Los colores salen de la paleta y no están escritos**, así la revista se
+  pinta sola con el color de la rama de quien la mira.
+- **Qué páginas lleva cada edición se elige en el panel.** Se tildan, se
+  destildan y se ordenan: una edición puede no tener proyecto para contar,
+  o llevar tres, o no repetir la página del equipo todos los meses. Lo
+  elegido se guarda en una columna de texto, un renglón por sección y con
+  un guion adelante la que se sacó.
+- **Lo que no está nombrado en esa columna entra donde iría por omisión**,
+  que es la misma regla que las secciones del sitio: lo que no está
+  configurado está abierto. Sin eso, una página que se agregue al código
+  mañana quedaría invisible en todas las ediciones ya guardadas hasta que
+  alguien se acuerde de ir al panel.
+- **Una sección sacada no desaparece de la lista del panel**, y conserva su
+  lugar. Si se fuera, no habría dónde volver a tildarla, y al volver a
+  ponerla caería en cualquier parte. Costó una prueba en el navegador
+  descubrirlo: el casillero se destildaba y la fila se evaporaba.
+- **Una sección tildada pero vacía no se dibuja.** Un título con nada abajo
+  se lee como que algo se rompió. El panel lo avisa en la lista ("vacía, no
+  se va a ver") en vez de dejar que se publique así.
+- **La tapa no se saca ni se mueve.** Una revista sin tapa no es una
+  revista.
+
+### El panel dibuja la revista al lado
+
+En `/admin/informativo/<corte>` el formulario está a la izquierda y la
+revista se va armando a la derecha, con **el mismo componente que se
+publica**: una vista previa que se dibuja distinto de lo que se publica no
+sirve para decidir si publicar. Lo que el formulario no edita —las filas de
+la planilla, el corte anterior, el padrón— sale de la edición guardada, así
+que los números son de verdad.
+
+- **Se achica con `zoom` y no con `scale`.** `zoom` achica también el lugar
+  que ocupa; con `scale` el panel queda con media pantalla en blanco abajo.
+- **Se dibuja al ancho de una pantalla grande y después se achica.** Los
+  cortes de Tailwind miran el ancho de la ventana y no el de la columna:
+  una revista metida en una columna angosta se dibujaría apilada como en un
+  celular, que no es lo que se está por publicar.
+- Debajo de `xl` no entran las dos, así que la revista se abre con un
+  botón.
+- **Partir los párrafos, armar el ancla y hacer único un slug viven en un
+  solo archivo** (`lib/informativo-formulario.ts`), que usan la vista
+  previa, el guardado y el lector. Dos implementaciones de lo mismo son dos
+  revistas distintas en cuanto una se corrija.
+
+### El equipo del comité
+
+Se carga en el mismo formulario pero **tiene su propio botón de guardar**,
+porque no cuelga de la edición sino del año rotario: guardarlo junto con la
+revista haría que corregirle una coma a la carta de marzo reescriba las
+ocho personas del comité. El que no tiene foto va con sus iniciales y no
+con un hueco, porque el comité se renueva cada año y las fotos llegan
+tarde.
+
+Se lee con memoria corta de **20 segundos**, igual que las secciones, y esos
+20 segundos son el techo de lo que tarda en verse lo que se carga. El panel
+no la usa (`integrantesFrescos`), por lo de siempre: la ruta que guarda y la
+pantalla que dibuja no comparten el `Map`. Antes eran 300 segundos, y el
+efecto era que se cargaba el comité, se publicaba, y la página seguía sin
+mostrarlo cinco minutos: se lee como que no guardó.
+
+```bash
+node ./scripts/respaldo.mjs                        # siempre primero
+node ./scripts/migrar-informativo.mjs              # las tablas del Informativo
+node ./scripts/migrar-informativo-secciones.mjs    # solo agrega una columna de texto
 ```
 
 ## Cómo se cobra

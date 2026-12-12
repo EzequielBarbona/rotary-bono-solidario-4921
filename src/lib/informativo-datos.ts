@@ -16,6 +16,12 @@ import { prisma } from "@/lib/prisma";
 import { conLimite } from "@/lib/con-limite";
 import { conMemoriaCorta } from "@/lib/memoria-corta";
 import { EDICIONES_DE_MUESTRA } from "@/lib/informativo-muestra";
+/*
+ * Partir en parrafos y en renglones sale de aca y no de una copia local:
+ * la vista previa del panel usa las mismas funciones, y dos formas de
+ * partir el mismo texto es una vista previa que no es lo que se publica.
+ */
+import { parrafos, renglones } from "@/lib/informativo-formulario";
 import type {
   Edicion,
   FilaClub,
@@ -45,28 +51,6 @@ const COMPLETA = {
 type EdicionDeLaBase = NonNullable<
   Awaited<ReturnType<typeof prisma.informativoEdicion.findFirst<{ include: typeof COMPLETA }>>>
 >;
-
-/**
- * Parte el texto de un cuadro de texto en parrafos.
- *
- * Un renglon en blanco separa parrafos, que es lo que la persona hace sin
- * que nadie se lo explique. Se guarda tal como lo escribio para que lo
- * que ve mientras escribe sea lo que sale publicado.
- */
-const parrafos = (texto: string): string[] =>
-  texto
-    .split(/\n\s*\n/)
-    .map((p) => p.trim().replace(/\s*\n\s*/g, " "))
-    .filter(Boolean);
-
-/** Clubes y distritos que acompaniaron, uno por renglon. */
-const renglones = (texto: string | null): string[] | undefined => {
-  const lista = (texto ?? "")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return lista.length > 0 ? lista : undefined;
-};
 
 /**
  * Decimal a number, una sola vez y en un solo lugar.
@@ -158,6 +142,7 @@ function armar(e: EdicionDeLaBase, anterior?: EdicionDeLaBase): Edicion {
     fotoTapa: e.fotoTapa ?? undefined,
     fotoTapaPie: e.fotoTapaPie ?? undefined,
     enEstaEdicion: renglones(e.enEstaEdicion),
+    secciones: e.secciones ?? undefined,
     estado: e.estado === "publicada" ? "publicada" : "borrador",
     publicadaAt: e.publicadaAt?.toISOString().slice(0, 10),
     informe: informeDe(e),
@@ -170,19 +155,18 @@ function armar(e: EdicionDeLaBase, anterior?: EdicionDeLaBase): Edicion {
 }
 
 /**
- * Quienes integran el comite este anio rotario.
+ * Quienes integran el comite este anio rotario, como estan en la base.
  *
  * No cuelga de una edicion: cambia una vez por anio y aparece en todas.
  * Atarlo a la edicion obligaria a cargar las mismas ocho personas todos
  * los meses.
  */
-export async function integrantesDelComite(anioRotario: number): Promise<Integrante[]> {
+async function integrantes(anioRotario: number): Promise<Integrante[]> {
   const filas = await conLimite(
-    conMemoriaCorta(`comite:${anioRotario}`, () =>
-      prisma.comiteIntegrante.findMany({
-        where: { anioRotario },
-        orderBy: { orden: "asc" },
-      }), 300),
+    prisma.comiteIntegrante.findMany({
+      where: { anioRotario },
+      orderBy: { orden: "asc" },
+    }),
     [] as Awaited<ReturnType<typeof prisma.comiteIntegrante.findMany>>
   );
   return filas.map((i) => ({
@@ -192,6 +176,28 @@ export async function integrantesDelComite(anioRotario: number): Promise<Integra
     foto: i.foto ?? undefined,
     detalle: i.detalle ?? undefined,
   }));
+}
+
+/**
+ * El equipo para las pantallas publicas, con memoria corta de 20
+ * segundos.
+ *
+ * Esos 20 segundos son **el techo de lo que tarda en verse lo que se
+ * carga en el panel**, igual que en lib/secciones.ts. Vaciar la memoria
+ * al guardar no sirve: la ruta que guarda y la pantalla que dibuja no
+ * comparten el `Map` —es la trampa de `revalidatePath` otra vez—, asi
+ * que el panel directamente no la usa (`integrantesFrescos`). Antes eran
+ * 300 segundos y el efecto era que se cargaba el comite, se publicaba, y
+ * la pagina seguia sin mostrarlo cinco minutos: se lee como que no
+ * guardo.
+ */
+export async function integrantesDelComite(anioRotario: number): Promise<Integrante[]> {
+  return conMemoriaCorta(`comite:${anioRotario}`, () => integrantes(anioRotario), 20);
+}
+
+/** El equipo sin memoria corta: lo pide el panel, que acaba de guardarlo. */
+export async function integrantesFrescos(anioRotario: number): Promise<Integrante[]> {
+  return integrantes(anioRotario);
 }
 
 /**
@@ -227,9 +233,23 @@ async function leer(conBorradores: boolean): Promise<Edicion[]> {
 
   const padron = await padronDeClubes();
 
+  /*
+   * El equipo se pide una vez por anio rotario y no una vez por edicion:
+   * doce ediciones del mismo anio comparten las mismas ocho personas, y
+   * doce consultas identicas es lo que hace lenta una pantalla que
+   * dibuja la lista entera.
+   */
+  const anios = [...new Set(filas.map((e) => e.anioRotario))];
+  const equipos = new Map<number, Integrante[]>();
+  for (const anio of anios) equipos.set(anio, await integrantesDelComite(anio));
+
   // Cada una se compara con la de antes, que al venir ordenado de nuevo a
   // viejo es la siguiente del arreglo.
-  return filas.map((e, i) => ({ ...armar(e, filas[i + 1]), padron }));
+  return filas.map((e, i) => ({
+    ...armar(e, filas[i + 1]),
+    padron,
+    equipo: equipos.get(e.anioRotario) ?? [],
+  }));
 }
 
 /**

@@ -558,6 +558,11 @@ model InformativoEdicion {
   /// renglon. Es lo unico de la tapa que se escribe.
   enEstaEdicion String?
 
+  /// Que paginas lleva esta edicion y en que orden: un renglon por
+  /// seccion, con guion adelante la que se saco. Vacio es la revista
+  /// entera. Lo lee lib/informativo-secciones.ts.
+  secciones     String?
+
   /// "borrador" o "publicada". Un borrador solo se ve desde el panel y
   /// con el link de vista previa; no sale en el indice ni en la portada.
   estado       String    @default("borrador")

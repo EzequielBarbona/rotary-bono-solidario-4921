@@ -175,6 +175,21 @@ export type Edicion = {
   fotoTapaPie?: string;
   /** Las lineas del recuadro "En esta edición". */
   enEstaEdicion?: string[];
+  /**
+   * Que páginas lleva y en qué orden, tal como se guardó en el panel.
+   * Vacío quiere decir la revista entera: lo lee `informativo-secciones`.
+   */
+  secciones?: string;
+  /**
+   * Quiénes integran el comité este año rotario.
+   *
+   * No cuelga de la edición en la base —cambia una vez por año— pero sí
+   * del tipo: la página del equipo se dibuja adentro de la revista, y un
+   * componente que recibe la edición por un lado y el equipo por otro es
+   * un componente al que la vista previa del panel le puede pasar uno de
+   * los dos y no el otro.
+   */
+  equipo?: Integrante[];
   estado: "borrador" | "publicada";
   publicadaAt?: string;
   /**

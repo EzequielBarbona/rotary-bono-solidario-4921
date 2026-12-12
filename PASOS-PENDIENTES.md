@@ -124,6 +124,7 @@ node ./scripts/migrar-cuentas.mjs    # columnas nuevas en Usuario + tabla Cuenta
 node ./scripts/migrar-perfil.mjs     # 7 columnas nuevas en Usuario, todas opcionales
 node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: rifas dadas de alta desde el panel
 node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada rifa y quien gano
+node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que paginas lleva cada edicion
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -134,8 +135,9 @@ Puede pasar que falten también migraciones anteriores, si la base nunca
 las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-usuarios` → `migrar-informativo` → `migrar-pagos` →
 `migrar-tienda` → `migrar-subastas` → `migrar-push` →
-`migrar-cuentas` → `migrar-perfil` → `migrar-campanias` → `migrar-sorteos`. Correr solo las que falten; las ya
-aplicadas no hacen nada.
+`migrar-cuentas` → `migrar-perfil` → `migrar-campanias` →
+`migrar-sorteos` → `migrar-informativo-secciones`. Correr solo las que
+falten; las ya aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente
 
@@ -308,6 +310,10 @@ atajos y no quedan guardadas):
   que anota qué sorteo de la quiniela define cada rifa y al que después
   confirma el número ganador en `/admin/sorteos`. Sin esto el ganador
   no se publica solo: la lotería lo propone, pero nadie lo firma.
+- `informativo.ver`, `informativo.editar`, `informativo.importar` y
+  `informativo.publicar`, sin acotar — a quien escriba la revista: ver
+  las ediciones, cargarlas, subir la planilla de La Fundación y
+  publicarlas. El equipo del comité se carga con `informativo.editar`.
 - `apariencia.editar`, sin acotar — a quien cargue el logo y la portada
   de cada rama en `/admin/apariencia`. **Hoy no lo tiene nadie**, así
   que Rotaract e Interact ven la portada del distrito (con su color,

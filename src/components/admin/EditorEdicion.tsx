@@ -3,6 +3,24 @@
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubirFoto } from "@/components/admin/SubirFoto";
+import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
+import type { Edicion } from "@/lib/informativo";
+import {
+  vistaPrevia,
+  type DatosEdicion,
+  type IntegranteForm,
+  type ProyectoForm,
+} from "@/lib/informativo-formulario";
+import {
+  SECCIONES_REVISTA,
+  alternarSeccion,
+  escribirEleccion,
+  leerEleccion,
+  moverSeccion,
+  ordenCompleto,
+  seccionRevista,
+  type SeccionId,
+} from "@/lib/informativo-secciones";
 
 /*
  * El formulario que arma una edicion del Informativo.
@@ -22,50 +40,13 @@ import { SubirFoto } from "@/components/admin/SubirFoto";
  *    alguien tipee un cero de mas no hay con que darse cuenta.
  */
 
-export type DatosEdicion = {
-  slug: string;
-  numero: number;
-  periodo: string;
-  lapso: string;
-  titulo: string;
-  bajada: string;
-  anioRotario: number;
-  corte: string;
-  fotoTapa: string | null;
-  fotoTapaPie: string | null;
-  enEstaEdicion: string;
-  estado: "borrador" | "publicada";
-  clubesCargados: number;
-  archivo: string | null;
-  notas: NotaForm[];
-  proyectos: ProyectoForm[];
-  subvenciones: SubvencionForm[];
-  placas: PlacaForm[];
-};
-
-type NotaForm = {
-  titulo: string;
-  bajada: string;
-  cuerpo: string;
-  firmas: { nombre: string; cargo: string }[];
-};
-type ProyectoForm = {
-  titulo: string;
-  bajada: string;
-  subvencion: string;
-  montoUsd: string;
-  tipo: string;
-  club: string;
-  localidad: string;
-  socios: string;
-  donante: string;
-  comision: string;
-  cuerpo: string;
-  contacto: string;
-  fotos: { url: string; pie: string }[];
-};
-type SubvencionForm = { numero: string; club: string; montoUsd: string };
-type PlacaForm = { imagen: string; texto: string; enlace: string };
+/*
+ * Los tipos del formulario viven en lib/informativo-formulario.ts y no
+ * aca: la vista previa arma la revista con ellos, y el guardado los
+ * vuelve a leer. Tenerlos en el componente obligaba a que la libreria
+ * importara la pantalla.
+ */
+export type { DatosEdicion };
 
 const campo =
   "border border-rotary-ink/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rotary-azure w-full";
@@ -203,15 +184,34 @@ function Agregar({ texto, onClick }: { texto: string; onClick: () => void }) {
 
 export function EditorEdicion({
   inicial,
+  guardada,
+  equipoInicial,
   puedeImportar,
   puedePublicar,
 }: {
   inicial: DatosEdicion;
+  /**
+   * La edicion como esta en la base. De aca sale lo que el formulario no
+   * edita —las filas de la planilla, el corte anterior, el padron— para
+   * poder dibujar la revista de al lado con numeros de verdad.
+   */
+  guardada: Edicion;
+  equipoInicial: IntegranteForm[];
   puedeImportar: boolean;
   puedePublicar: boolean;
 }) {
   const router = useRouter();
   const [e, setE] = useState<DatosEdicion>(inicial);
+  /*
+   * El equipo del comite se guarda aparte y con su propio boton: no
+   * cuelga de la edicion sino del anio rotario, y guardarlo junto con la
+   * revista haria que corregirle una coma a la carta de marzo reescriba
+   * las ocho personas del comite.
+   */
+  const [equipo, setEquipo] = useState<IntegranteForm[]>(equipoInicial);
+  /** Cuanto se achica la revista de al lado para que entre en la columna. */
+  const [achique, setAchique] = useState(0.55);
+  const [verRevista, setVerRevista] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [trabajando, setTrabajando] = useState(false);
@@ -276,6 +276,7 @@ export function EditorEdicion({
     fotoTapa: e.fotoTapa,
     fotoTapaPie: e.fotoTapaPie,
     enEstaEdicion: e.enEstaEdicion,
+    secciones: e.secciones,
     notas: e.notas,
     proyectos: e.proyectos.map((p) => ({
       ...p,
@@ -342,11 +343,91 @@ export function EditorEdicion({
     }
   }
 
+  async function guardarEquipo() {
+    const r = await pedir({
+      op: "comite",
+      anioRotario: e.anioRotario,
+      integrantes: equipo.filter((i) => i.nombre.trim()),
+    });
+    if (r) {
+      setAviso("Equipo guardado. Sale en todas las ediciones de este año rotario.");
+      router.refresh();
+    }
+  }
+
   const usd = (n: number) =>
     n.toLocaleString("es-AR", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+  /** La revista como quedaria si se publicara ahora, con lo que hay escrito. */
+  const comoVaQuedando = vistaPrevia(
+    guardada,
+    e,
+    equipo
+      .filter((i) => i.nombre.trim())
+      .map((i) => ({
+        nombre: i.nombre.trim(),
+        cargo: i.cargo.trim(),
+        club: i.club.trim() || undefined,
+        foto: i.foto.trim() || undefined,
+        detalle: i.detalle.trim() || undefined,
+      }))
+  );
+
+  const eleccion = leerEleccion(e.secciones);
+  // El panel lista todas, tambien las sacadas: para volver a poner una
+  // hay que poder verla.
+  const enOrden = ordenCompleto(eleccion);
+  const cambiarSecciones = (x: typeof eleccion) =>
+    cambiar({ secciones: escribirEleccion(x) });
+
+  /** Si una sección ya tiene con qué dibujarse. Vacía, no se publica. */
+  function tieneAlgo(id: SeccionId): boolean {
+    switch (id) {
+      case "tapa":
+        return true;
+      case "carta":
+        return e.notas.length > 0;
+      case "equipo":
+        return equipo.some((i) => i.nombre.trim());
+      case "fondos":
+      case "podio":
+      case "tabla":
+      case "cero":
+        return e.clubesCargados > 0;
+      case "proyectos":
+        return e.proyectos.length > 0;
+      case "subvenciones":
+        return e.subvenciones.length > 0;
+      case "placas":
+        return e.placas.length > 0;
+      case "anteriores":
+        return true;
+    }
+  }
+
+  const laRevista = (
+    <RevistaEdicion e={comoVaQuedando} otras={[]} />
+  );
+
   return (
-    <div className="flex flex-col gap-5">
+    /*
+     * Dos columnas: los campos a la izquierda y la revista armandose a la
+     * derecha. La revista se dibuja con el mismo componente que se
+     * publica, achicada con `zoom` y no con `scale`: `zoom` achica
+     * tambien el lugar que ocupa, asi que el panel no queda con media
+     * pantalla en blanco abajo.
+     *
+     * Se dibuja al ancho de una pantalla grande y despues se achica. Los
+     * cortes de Tailwind miran el ancho de la ventana y no el de la
+     * columna, asi que una revista metida en una columna angosta se
+     * dibujaria apilada como en un celular, que no es lo que se esta
+     * por publicar.
+     *
+     * Debajo de xl no hay lugar para las dos: la revista pasa a abrirse
+     * con un boton, arriba de los campos.
+     */
+    <div className="grid gap-6 xl:grid-cols-2 items-start">
+      <div className="flex flex-col gap-5 min-w-0">
       {error && (
         <p
           role="alert"
@@ -360,6 +441,79 @@ export function EditorEdicion({
           {aviso}
         </p>
       )}
+
+
+      {/* --------------------------------------- las paginas que lleva */}
+      <Bloque
+        titulo="Las páginas de esta edición"
+        explicacion="Qué lleva la revista este mes y en qué orden. Lo que destildás no sale publicado; lo que está vacío tampoco, aunque esté tildado."
+      >
+        <ul className="flex flex-col gap-1.5">
+          {enOrden.map((id, i) => {
+            const s = seccionRevista(id);
+            const adentro = !eleccion.fuera.includes(id);
+            const vacia = !tieneAlgo(id);
+            return (
+              <li
+                key={id}
+                className={`flex items-start gap-3 rounded-lg border px-3 py-2 ${
+                  adentro ? "border-rotary-ink/15 bg-white" : "border-rotary-ink/10 bg-rotary-ink/[0.03]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={adentro}
+                  disabled={s.fija}
+                  onChange={() => cambiarSecciones(alternarSeccion(eleccion, id))}
+                  aria-label={`Incluir ${s.nombre}`}
+                  className="mt-1 size-4 accent-rotary-azure disabled:opacity-40"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className={`font-bold text-sm ${adentro ? "" : "text-rotary-ink/50"}`}>
+                    {s.nombre}
+                    {s.fija && (
+                      <span className="font-normal text-rotary-ink/50"> · siempre va</span>
+                    )}
+                    {adentro && vacia && (
+                      <span className="font-normal text-amber-700"> · vacía, no se va a ver</span>
+                    )}
+                  </p>
+                  <p className="text-xs text-rotary-ink/60 text-pretty">{s.que}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    aria-label={`Subir ${s.nombre}`}
+                    disabled={s.fija || i <= 1}
+                    onClick={() => cambiarSecciones(moverSeccion(eleccion, id, -1))}
+                    className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Bajar ${s.nombre}`}
+                    disabled={s.fija || i === enOrden.length - 1}
+                    onClick={() => cambiarSecciones(moverSeccion(eleccion, id, 1))}
+                    className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
+                  >
+                    ↓
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {eleccion.fuera.length > 0 && (
+          <button
+            type="button"
+            onClick={() => cambiar({ secciones: "" })}
+            className="self-start text-sm font-semibold text-rotary-azure-dark underline"
+          >
+            Volver a poner todas
+          </button>
+        )}
+      </Bloque>
 
       {/* ----------------------------------------------------- la tapa */}
       <Bloque
@@ -994,6 +1148,84 @@ export function EditorEdicion({
         />
       </Bloque>
 
+
+      {/* --------------------------------------------- el equipo del comite */}
+      <Bloque
+        titulo="El equipo del comité"
+        explicacion="Quiénes lo integran este año rotario. No cuelga de esta edición: sale en todas las del año, así no hay que cargar las mismas personas cada mes. Por eso tiene su propio botón de guardar."
+      >
+        {equipo.map((i, indice) => {
+          const tocar = (parche: Partial<IntegranteForm>) =>
+            setEquipo((v) => v.map((x, j) => (j === indice ? { ...x, ...parche } : x)));
+          return (
+            <Item
+              key={indice}
+              titulo="Integrante"
+              indice={indice}
+              total={equipo.length}
+              onMover={(desde, hacia) => setEquipo((v) => mover(v, desde, hacia))}
+              onSacar={(x) => setEquipo((v) => v.filter((_, j) => j !== x))}
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Campo etiqueta="Nombre y apellido">
+                  <input
+                    value={i.nombre}
+                    onChange={(x) => tocar({ nombre: x.target.value })}
+                    className={campo}
+                  />
+                </Campo>
+                <Campo etiqueta="Cargo" ayuda="Como se lee en la revista.">
+                  <input
+                    value={i.cargo}
+                    onChange={(x) => tocar({ cargo: x.target.value })}
+                    placeholder="Presidente del comité"
+                    className={campo}
+                  />
+                </Campo>
+                <Campo etiqueta="Club">
+                  <input
+                    value={i.club}
+                    onChange={(x) => tocar({ club: x.target.value })}
+                    placeholder="Rotary Club de Neuquén"
+                    className={campo}
+                  />
+                </Campo>
+                <Campo etiqueta="Una línea más" ayuda="A qué clubes acompaña, o de qué se ocupa.">
+                  <input
+                    value={i.detalle}
+                    onChange={(x) => tocar({ detalle: x.target.value })}
+                    className={campo}
+                  />
+                </Campo>
+              </div>
+              <Campo etiqueta="Foto" ayuda="Se recorta redonda. Sin foto van las iniciales.">
+                <SubirFoto
+                  url={i.foto || null}
+                  onCambio={(url) => tocar({ foto: url ?? "" })}
+                  alto="h-28"
+                />
+              </Campo>
+            </Item>
+          );
+        })}
+        <div className="flex flex-wrap items-center gap-2">
+          <Agregar
+            texto="Agregar a alguien"
+            onClick={() =>
+              setEquipo((v) => [...v, { nombre: "", cargo: "", club: "", foto: "", detalle: "" }])
+            }
+          />
+          <button
+            type="button"
+            disabled={trabajando}
+            onClick={guardarEquipo}
+            className="bg-rotary-azure text-white font-bold px-5 py-2 rounded-full text-sm hover:bg-rotary-azure-dark disabled:opacity-50"
+          >
+            Guardar el equipo
+          </button>
+        </div>
+      </Bloque>
+
       {/* --------------------------------------------------- los botones */}
       <div className="sticky bottom-0 bg-white/95 backdrop-blur border-t border-rotary-ink/15 py-3 flex flex-wrap items-center gap-2">
         <button
@@ -1044,6 +1276,64 @@ export function EditorEdicion({
         <span className="text-sm text-rotary-ink/60 ml-auto">
           {e.estado === "publicada" ? "Publicada" : "Borrador"}
         </span>
+      </div>
+      </div>
+
+      {/* ------------------------------------- la revista, al lado */}
+      <aside className="hidden xl:flex flex-col gap-2 sticky top-4 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-bold text-sm text-rotary-ink/70">
+            Cómo va quedando
+          </p>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Achicar la vista previa"
+              disabled={achique <= 0.4}
+              onClick={() => setAchique((z) => Math.round((z - 0.15) * 100) / 100)}
+              className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
+            >
+              −
+            </button>
+            <span className="text-xs text-rotary-ink/60 tabular-nums w-10 text-center">
+              {Math.round(achique * 100)}%
+            </span>
+            <button
+              type="button"
+              aria-label="Agrandar la vista previa"
+              disabled={achique >= 1}
+              onClick={() => setAchique((z) => Math.round((z + 0.15) * 100) / 100)}
+              className="px-2.5 py-1 rounded border border-rotary-ink/20 text-sm disabled:opacity-30"
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <div className="h-[calc(100vh-8rem)] overflow-y-auto overflow-x-hidden rounded-xl border border-rotary-ink/15 bg-white">
+          <div className="w-[1180px]" style={{ zoom: achique }}>
+            {laRevista}
+          </div>
+        </div>
+        <p className="text-xs text-rotary-ink/55 text-pretty">
+          Es la misma pantalla que ve el distrito, con lo que hay escrito acá y todavía sin
+          guardar. Los números salen de la planilla cargada.
+        </p>
+      </aside>
+
+      {/* En pantalla chica no entran las dos: se abre y se cierra. */}
+      <div className="xl:hidden flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setVerRevista((v) => !v)}
+          className="self-start border-2 border-rotary-azure text-rotary-azure-dark font-bold px-5 py-2 rounded-full text-sm hover:bg-rotary-azure/10"
+        >
+          {verRevista ? "Cerrar la revista" : "Ver cómo va quedando"}
+        </button>
+        {verRevista && (
+          <div className="rounded-xl border border-rotary-ink/15 overflow-hidden bg-white">
+            {laRevista}
+          </div>
+        )}
       </div>
     </div>
   );

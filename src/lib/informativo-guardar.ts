@@ -18,6 +18,14 @@
 
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+/*
+ * El ancla sale de aca y no de una copia local: el panel dibuja la vista
+ * previa con las mismas funciones, y dos implementaciones del mismo slug
+ * son dos revistas distintas en cuanto una se corrija.
+ */
+import { aSlug, slugsUnicos } from "@/lib/informativo-formulario";
+
+export { aSlug };
 
 /** Lo que manda el formulario. Todo texto: el servidor lo limpia y lo valida. */
 export type EdicionDelFormulario = {
@@ -32,6 +40,8 @@ export type EdicionDelFormulario = {
   fotoTapa?: string | null;
   fotoTapaPie?: string | null;
   enEstaEdicion?: string | null;
+  /** Que paginas lleva y en que orden, como lo escribe informativo-secciones. */
+  secciones?: string | null;
   notas: {
     titulo: string;
     bajada?: string | null;
@@ -62,36 +72,6 @@ const limpiar = (v: unknown): string | null => {
   const t = v.trim();
   return t ? t : null;
 };
-
-/** Titulo convertido en ancla: "El proyecto del mes" -> "el-proyecto-del-mes". */
-export function aSlug(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
-
-/**
- * Hace unico un slug dentro de la edicion.
- *
- * Dos proyectos con el mismo titulo darian el mismo ancla y el indice de
- * arriba llevaria siempre al primero. Tambien chocarian con el unico de
- * la base, y el guardado entero fallaria por un titulo repetido.
- */
-function slugsUnicos(titulos: string[], prefijo: string): string[] {
-  const usados = new Set<string>();
-  return titulos.map((titulo, i) => {
-    const base = aSlug(titulo) || `${prefijo}-${i + 1}`;
-    let slug = base;
-    let n = 2;
-    while (usados.has(slug)) slug = `${base}-${n++}`;
-    usados.add(slug);
-    return slug;
-  });
-}
 
 /** Los motivos por los que una edicion no se puede guardar, en castellano. */
 export function motivoEdicionInvalida(e: EdicionDelFormulario): string | null {
@@ -176,6 +156,7 @@ export async function guardarEdicion(
         fotoTapa: limpiar(datos.fotoTapa),
         fotoTapaPie: limpiar(datos.fotoTapaPie),
         enEstaEdicion: limpiar(datos.enEstaEdicion),
+        secciones: limpiar(datos.secciones),
         editadoPor: quien,
       },
     });

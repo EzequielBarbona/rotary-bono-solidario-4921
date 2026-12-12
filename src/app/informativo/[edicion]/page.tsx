@@ -60,5 +60,14 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
   if (!e) notFound();
 
   const otras = (await edicionesPublicadas()).filter((x) => x.slug !== e.slug);
-  return <RevistaEdicion e={e} otras={otras} />;
+  /*
+   * El <main> queda aca y no adentro de RevistaEdicion: el formulario del
+   * panel dibuja la misma revista al lado de los campos, y ahi seria un
+   * <main> adentro de otro.
+   */
+  return (
+    <main className="flex-1 flex flex-col">
+      <RevistaEdicion e={e} otras={otras} />
+    </main>
+  );
 }

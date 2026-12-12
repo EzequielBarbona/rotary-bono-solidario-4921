@@ -4,7 +4,9 @@ import { puede, sesionActiva } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
-import { EditorEdicion, type DatosEdicion } from "@/components/admin/EditorEdicion";
+import { EditorEdicion } from "@/components/admin/EditorEdicion";
+import { edicionPorSlug, integrantesFrescos } from "@/lib/informativo-datos";
+import type { DatosEdicion, IntegranteForm } from "@/lib/informativo-formulario";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +57,7 @@ export default async function EdicionDelPanel({
     fotoTapa: e.fotoTapa,
     fotoTapaPie: e.fotoTapaPie,
     enEstaEdicion: e.enEstaEdicion ?? "",
+    secciones: e.secciones ?? "",
     estado: e.estado === "publicada" ? "publicada" : "borrador",
     clubesCargados: e._count.filas,
     archivo: e.archivo,
@@ -91,10 +94,28 @@ export default async function EdicionDelPanel({
     })),
   };
 
+  /*
+   * La edicion entera, con las filas de la planilla: es lo que el
+   * formulario necesita para dibujar la revista al lado con numeros de
+   * verdad. Pasa por conBorradores porque esta se esta escribiendo.
+   */
+  const guardada = await edicionPorSlug(slug, { conBorradores: true });
+  if (!guardada) notFound();
+
+  const equipoInicial: IntegranteForm[] = (
+    await integrantesFrescos(e.anioRotario)
+  ).map((i) => ({
+    nombre: i.nombre,
+    cargo: i.cargo,
+    club: i.club ?? "",
+    foto: i.foto ?? "",
+    detalle: i.detalle ?? "",
+  }));
+
   const puedeEditar = puede(sesion, "informativo.editar");
 
   return (
-    <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 flex flex-col gap-6">
+    <main className="flex-1 max-w-[110rem] w-full mx-auto px-4 py-10 flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <Link href="/admin/informativo" className="text-sm text-rotary-azure-dark font-semibold">
           ← Todas las ediciones
@@ -107,6 +128,8 @@ export default async function EdicionDelPanel({
       {puedeEditar ? (
         <EditorEdicion
           inicial={inicial}
+          guardada={guardada}
+          equipoInicial={equipoInicial}
           puedeImportar={puede(sesion, "informativo.importar")}
           puedePublicar={puede(sesion, "informativo.publicar")}
         />

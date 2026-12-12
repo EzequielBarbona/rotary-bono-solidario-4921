@@ -50,7 +50,9 @@ export default async function VistaPrevia({
           </Link>
         </p>
       )}
-      <RevistaEdicion e={e} otras={otras} />
+      <main className="flex-1 flex flex-col">
+        <RevistaEdicion e={e} otras={otras} />
+      </main>
     </>
   );
 }
