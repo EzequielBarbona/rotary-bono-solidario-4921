@@ -16,6 +16,8 @@ export type VendedorEnPanel = {
   contactoEmail: string;
   contactoTelefono: string;
   politicaCambios: string;
+  cbu: string;
+  alias: string;
   activo: boolean;
   /** Lo que falta para poder publicar, en palabras: "el CUIT", "el domicilio". */
   falta: string[];
@@ -40,6 +42,8 @@ type Formulario = {
   contactoEmail: string;
   contactoTelefono: string;
   politicaCambios: string;
+  cbu: string;
+  alias: string;
 };
 
 const VACIO: Formulario = {
@@ -55,6 +59,8 @@ const VACIO: Formulario = {
   contactoEmail: "",
   contactoTelefono: "",
   politicaCambios: "",
+  cbu: "",
+  alias: "",
 };
 
 const deVendedor = (v: VendedorEnPanel): Formulario => ({
@@ -70,6 +76,8 @@ const deVendedor = (v: VendedorEnPanel): Formulario => ({
   contactoEmail: v.contactoEmail,
   contactoTelefono: v.contactoTelefono,
   politicaCambios: v.politicaCambios,
+  cbu: v.cbu,
+  alias: v.alias,
 });
 
 const campo =
@@ -421,6 +429,38 @@ export function PanelDeVendedores({
               para arrepentirse corren igual.
             </span>
           </label>
+
+          <fieldset className="flex flex-col gap-3">
+            <legend className="text-sm font-extrabold text-rotary-azure">
+              A dónde transfiere el comprador
+            </legend>
+            <p className="text-xs text-rotary-ink/60">
+              La plata cae en la cuenta del club, igual que con Mercado Pago. Si no se
+              carga ninguno de los dos, el sitio no ofrece transferencia y el club solo
+              cobra con Mercado Pago.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className={etiqueta}>
+                Alias <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                <input
+                  className={campo}
+                  value={form.alias}
+                  onChange={(e) => cambiar("alias", e.target.value)}
+                  placeholder="club.rotary.4921"
+                />
+              </label>
+              <label className={etiqueta}>
+                CBU <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                <input
+                  className={campo}
+                  value={form.cbu}
+                  onChange={(e) => cambiar("cbu", e.target.value)}
+                  inputMode="numeric"
+                  placeholder="0000000000000000000000"
+                />
+              </label>
+            </div>
+          </fieldset>
 
           <div className="flex flex-wrap gap-3">
             <button

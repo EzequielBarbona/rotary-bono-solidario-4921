@@ -5,7 +5,8 @@ import { confirmarOrden } from "@/lib/confirmar-orden";
 import { comoTitular, titularDeCampania } from "@/lib/titular";
 import { ACCION, registrar } from "@/lib/auditoria";
 import { cuentaDeCobro, traerPago } from "@/lib/mercadopago";
-import { avisarPorCampania } from "@/lib/push";
+import { avisarPorCampania, avisarPorTitular } from "@/lib/push";
+import { confirmarPedido } from "@/lib/confirmar-pedido";
 import { pesos } from "@/lib/pesos";
 
 /**
@@ -120,6 +121,18 @@ export async function POST(request: Request) {
       console.log(`[mercadopago] pago ${pagoId} en estado ${pago.estado}: no se acredita`);
       return NextResponse.json({ ok: true, estado: pago.estado });
     }
+
+    /*
+     * Un pago de la tienda, no de una rifa. Lo distingue el
+     * `external_reference`, que `traerPago` ya separo: "pedido:<id>" es un
+     * pedido de la tienda y un numero suelto es una orden de la rifa (asi
+     * quedo por compatibilidad: las ordenes que estan cobrando hoy se
+     * crearon con el numero solo).
+     */
+    if (pago.pedidoId) {
+      return await acreditarPedido({ pagoId, pago, titular });
+    }
+
     if (!pago.ordenId) {
       console.warn(`[mercadopago] pago ${pagoId} aprobado sin orden asociada`);
       return NextResponse.json({ ok: true, aviso: "sin external_reference" });
@@ -204,4 +217,75 @@ export async function POST(request: Request) {
 
   console.warn(`[mercadopago] ninguna cuenta conectada reconoce el pago ${pagoId}`);
   return NextResponse.json({ ok: true, aviso: "pago desconocido" });
+}
+
+/**
+ * Acreditar un pedido de la tienda.
+ *
+ * Los mismos tres controles que una orden de la rifa, en el mismo orden:
+ * que el pedido exista, que sea de quien cobro —si no, la cuenta de un
+ * club acreditaria los pedidos de otro— y que el monto alcance.
+ */
+async function acreditarPedido({
+  pagoId,
+  pago,
+  titular,
+}: {
+  pagoId: string;
+  pago: { pedidoId: number | null; monto: number; estado: string };
+  titular: string;
+}) {
+  const pedido = await prisma.pedidoTienda.findUnique({
+    where: { id: pago.pedidoId! },
+    select: { id: true, titular: true, totalArs: true, mpPagoId: true },
+  });
+  if (!pedido) {
+    console.warn(`[mercadopago] pago ${pagoId} apunta al pedido ${pago.pedidoId}, que no existe`);
+    return NextResponse.json({ ok: true, aviso: "pedido inexistente" });
+  }
+  if (pedido.titular !== titular) {
+    console.warn(`[mercadopago] pago ${pagoId} de ${titular} apunta a un pedido de ${pedido.titular}`);
+    return NextResponse.json({ ok: true, aviso: "el pedido es de otro titular" });
+  }
+  if (pedido.mpPagoId === pagoId) {
+    return NextResponse.json({ ok: true, repetido: true });
+  }
+
+  if (pago.monto + 0.01 < pedido.totalArs) {
+    console.warn(
+      `[mercadopago] pago ${pagoId} por ${pago.monto} para un pedido de ${pedido.totalArs}`
+    );
+    await registrar({
+      actor: { usuarioId: null, nombre: "Mercado Pago" },
+      accion: ACCION.pagoAcreditado,
+      objeto: "pedido",
+      objetoId: pedido.id,
+      detalle: {
+        rechazado: "el monto no alcanza",
+        pagoId,
+        pagado: pago.monto,
+        esperado: pedido.totalArs,
+      },
+    });
+    return NextResponse.json({ ok: true, aviso: "monto insuficiente" });
+  }
+
+  const resultado = await confirmarPedido({
+    pedidoId: pedido.id,
+    actor: { usuarioId: null, nombre: "Mercado Pago" },
+    detalle: { mpPagoId: pagoId, mpMonto: pago.monto, via: "mercadopago" },
+    mp: { pagoId, estado: pago.estado },
+  });
+  if (!resultado.ok) {
+    console.log(`[mercadopago] el pedido ${pedido.id} ya no estaba pendiente`, resultado);
+    return NextResponse.json({ ok: true, aviso: resultado.motivo });
+  }
+
+  await avisarPorTitular("tienda.pedidos", pedido.titular, {
+    titulo: "Entró un pedido pago",
+    cuerpo: `Mercado Pago acreditó ${pesos(pedido.totalArs)} del pedido ${pedido.id}. Hay que prepararlo.`,
+    url: "/admin/tienda/pedidos",
+    etiqueta: `pedido-${pedido.id}`,
+  });
+  return NextResponse.json({ ok: true, pedidoAcreditado: pedido.id });
 }

@@ -18,6 +18,15 @@ export default async function TiendaLayout({ children }: LayoutProps<"/admin/tie
   const links = [
     { href: "/admin/tienda", texto: "Productos" },
     {
+      href: "/admin/tienda/pedidos",
+      texto: "Pedidos",
+      // Acotado al club, como las subastas: alcanza con tenerlo sobre uno.
+      visible: (() => {
+        const alcance = alcancesDe(sesion, "tienda.pedidos");
+        return alcance.todo || alcance.valores.length > 0;
+      })(),
+    },
+    {
       href: "/admin/tienda/subastas",
       texto: "Subastas",
       // El permiso esta acotado al club, asi que alcanza con tenerlo

@@ -31,6 +31,8 @@ const Formulario = z.object({
   contactoEmail: z.string().trim().email("Ese correo no se entiende.").max(160),
   contactoTelefono: z.string().trim().min(6, "Falta el teléfono.").max(40),
   politicaCambios: z.string().trim().max(4000).optional(),
+  cbu: z.string().trim().max(40).optional(),
+  alias: z.string().trim().max(60).optional(),
 });
 
 const vacioEsNulo = (texto?: string) => (texto && texto.length > 0 ? texto : null);
@@ -82,6 +84,10 @@ export async function POST(request: Request) {
       contactoEmail: d.contactoEmail,
       contactoTelefono: d.contactoTelefono,
       politicaCambios: vacioEsNulo(d.politicaCambios),
+      // Sin ninguno de los dos, el checkout no ofrece transferencia: el
+      // comprador no tendria a donde mandar la plata.
+      cbu: vacioEsNulo(d.cbu) ? soloDigitos(d.cbu!) : null,
+      alias: vacioEsNulo(d.alias),
     };
 
     const existe = await prisma.tiendaVendedor.findUnique({

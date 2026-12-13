@@ -69,6 +69,8 @@ export default async function TiendaPanel() {
     contactoEmail: v.contactoEmail,
     contactoTelefono: v.contactoTelefono,
     politicaCambios: v.politicaCambios ?? "",
+    cbu: v.cbu ?? "",
+    alias: v.alias ?? "",
     activo: v.activo,
     falta: faltaParaVender(v),
     productos: productos.get(v.titular)?.todos ?? 0,

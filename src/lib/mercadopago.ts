@@ -278,9 +278,23 @@ export async function crearPreferencia(opciones: {
   nombre: string;
   email: string;
   vence: Date;
+  /**
+   * Que es lo que se esta cobrando. Por omision es una orden de la rifa,
+   * que es como nacio esto; la tienda manda "pedido" y el webhook sabe en
+   * que tabla buscar. Sin esto, el id 7 de un pedido y el id 7 de una
+   * orden serian el mismo `external_reference` y el aviso acreditaria la
+   * que encontrara primero.
+   */
+  tipo?: "orden" | "pedido";
+  /** A donde vuelve el comprador. Por omision, el comprobante de la orden. */
+  volverA?: string;
 }): Promise<{ id: string; irA: string }> {
   const { cuenta, ordenId, titulo, monto, nombre, email, vence } = opciones;
+  const tipo = opciones.tipo ?? "orden";
   const base = raffleConfig.siteUrl;
+  const vuelve = `${base}${opciones.volverA ?? `/orden/${ordenId}`}`;
+  // La rifa quedo con el numero pelado porque ya habia pagos hechos asi.
+  const referencia = tipo === "orden" ? String(ordenId) : `pedido:${ordenId}`;
 
   const respuesta = await fetch(`${API}/checkout/preferences`, {
     method: "POST",
@@ -300,13 +314,9 @@ export async function crearPreferencia(opciones: {
       ],
       // Con esto el webhook sabe de que orden habla el pago. Es la unica
       // forma de atarlos: el id de MP se conoce despues.
-      external_reference: String(ordenId),
+      external_reference: referencia,
       payer: { name: nombre, email },
-      back_urls: {
-        success: `${base}/orden/${ordenId}`,
-        pending: `${base}/orden/${ordenId}`,
-        failure: `${base}/orden/${ordenId}`,
-      },
+      back_urls: { success: vuelve, pending: vuelve, failure: vuelve },
       auto_return: "approved",
       notification_url: `${base}/api/mercadopago/webhook`,
       payment_methods: {
@@ -333,7 +343,10 @@ export type PagoDeMp = {
   id: string;
   estado: string;
   monto: number;
+  /** El numero de orden de la rifa, o null si el pago no es de una. */
   ordenId: number | null;
+  /** El numero de pedido de la tienda, o null si el pago no es de uno. */
+  pedidoId: number | null;
   cobradoPor: string | null;
 };
 
@@ -356,12 +369,15 @@ export async function traerPago(
   const d = await r.json().catch(() => null);
   if (!d?.id) return null;
 
-  const referencia = Number(d.external_reference);
+  const cruda = String(d.external_reference ?? "");
+  const dePedido = /^pedido:(\d+)$/.exec(cruda);
+  const deOrden = Number(cruda);
   return {
     id: String(d.id),
     estado: String(d.status),
     monto: Number(d.transaction_amount),
-    ordenId: Number.isInteger(referencia) ? referencia : null,
+    ordenId: !dePedido && Number.isInteger(deOrden) && cruda !== "" ? deOrden : null,
+    pedidoId: dePedido ? Number(dePedido[1]) : null,
     cobradoPor: d.collector_id != null ? String(d.collector_id) : null,
   };
 }

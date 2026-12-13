@@ -41,6 +41,27 @@ export function SiteFooter({ campanias }: { campanias?: CampaniaLiviana[] }) {
           </div>
         </div>
       )}
+      {/* El boton de arrepentimiento tiene que estar a la vista en la
+          pagina principal (Resolucion 424/2020), y el pie es el unico
+          lugar que esta en todas las pantallas. No se esconde detras del
+          porton de la tienda: el que compro cuando estaba abierta tiene
+          que poder arrepentirse igual. */}
+      {!isAdmin && (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs">
+          <Link
+            href="/arrepentimiento"
+            className="font-semibold text-rotary-ink/60 hover:text-rotary-ink"
+          >
+            Botón de arrepentimiento
+          </Link>
+          <span aria-hidden className="text-rotary-ink/20">
+            ·
+          </span>
+          <Link href="/terminos" className="text-rotary-ink/50 hover:text-rotary-ink">
+            Condiciones de compra
+          </Link>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <EnlaceDeCuenta />
         <span aria-hidden className="text-rotary-ink/20">

@@ -961,6 +961,13 @@ model TiendaVendedor {
   /// Lo que el club quiera agregar sobre cambios y devoluciones, arriba de
   /// lo que ya dice la ley.
   politicaCambios  String?
+  /// A donde transfiere el comprador. Opcional porque un club puede cobrar
+  /// solo con Mercado Pago, pero sin esto ni cuenta de MP conectada no hay
+  /// con que pagarle: el checkout no ofrece transferencia si estan vacios.
+  /// Van aca y no en `lib/campanias.ts` como los de la rifa porque cada club
+  /// cobra en lo suyo y se dan de alta desde el panel.
+  cbu              String?
+  alias            String?
   activo           Boolean   @default(true)
   creadoPor        String
   creadoAt         DateTime  @default(now())

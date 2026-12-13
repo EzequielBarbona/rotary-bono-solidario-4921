@@ -124,6 +124,10 @@ Otros lugares que conviene conocer antes de tocar:
 | `components/informativo/PaginasRevista.tsx` | El dibujo de cada página de la revista: tapa, carta, equipo, podio, tabla, proyecto, placa. |
 | `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
 | `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
+| `lib/carrito.ts` | El carrito, que vive en el navegador. **Sin Prisma y sin React**: lo usan el contador, la pantalla y el checkout. |
+| `lib/tienda-publica.ts` | Lo que la tienda le muestra al que compra, y resolver un carrito contra la base. |
+| `lib/confirmar-pedido.ts` | **Dar un pedido por pagado.** Lo usan la confirmación manual y el webhook. |
+| `lib/pedidos.ts` | Los pedidos como los ve el panel, y `queEspera()`: qué le falta hacer al club. |
 | `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
 | `lib/subastas-tipos.ts` | **Las reglas de las 5 modalidades**, en funciones puras y **sin Prisma**: cuánto hay que ofertar, quién gana y cuánto paga. |
 | `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular. |
@@ -153,7 +157,10 @@ Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
 campañas escritas a mano, `/bono/<slug>` cualquier rifa cargada desde el
 panel, `/subastas` las subastas a beneficio,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
-`/orden/[id]` el comprobante, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
+`/orden/[id]` el comprobante, `/tienda` y `/tienda/<slug>` la tienda,
+`/carrito`, `/tienda/comprar/[titular]` el checkout, `/pedido/[id]` el
+comprobante de un pedido, `/terminos` y `/arrepentimiento` lo que pide la
+ley, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 `/rotary`, `/rotaract`, `/interact`, `/intercambios` y `/becas` son las
 secciones del distrito que todavía no tienen contenido.
@@ -618,6 +625,102 @@ pagina principal y resolverse en 10 dias corridos: lo que se pide queda en
 club y por correo no se entera. **La factura la hace cada club por fuera
 del sitio.**
 
+Las tres pantallas que eso obliga a tener: `DatosDelVendedor` se dibuja en
+la ficha del producto, en el checkout y en el comprobante —las tres veces
+el mismo componente, porque es el dato que no puede quedar desactualizado
+en una sola—, `/terminos` son las condiciones de compra y
+`/arrepentimiento` es el formulario, linkeado desde el pie de **todas** las
+pantallas. Esa pagina **no pasa por `exigirSeccion("tienda")`**: si el
+distrito reservara la tienda a socios, el que compro antes se quedaria sin
+poder arrepentirse. Y no pide sesion ni la fecha del pedido: se identifica
+con el numero y el correo, y el plazo lo cuenta el club, porque el sitio no
+sabe cuando se entrego.
+
+### Como se compra
+
+El carrito **vive en el navegador** (`localStorage`, `lib/carrito.ts`), no
+en la base. El que compra una remera casi nunca tiene cuenta todavia, y
+guardar carritos en la base significa una fila por cada persona que mira la
+tienda y se va. Se guardan solo el id de la variante y la cantidad: el
+precio, el stock y si el producto sigue publicado se resuelven contra la
+base en cada pantalla (`resolverCarrito()`), asi un carrito de hace una
+semana no cobra el precio de hace una semana.
+
+- **Se lee con `useSyncExternalStore`, no con un efecto.** En el servidor no
+  hay `localStorage`, asi que el primer dibujado va vacio y el navegador lo
+  corrige; con `useState` + `useEffect` React avisaba de un cambio de estado
+  adentro de un efecto y, peor, se podia ver el contador en cero un
+  instante.
+- **Un carrito por club, que se pagan por separado.** Ya estaba decidido
+  arriba; la pantalla del carrito lo muestra tal cual, una tarjeta por club
+  con su boton de comprar.
+- **Para mirar y para armar el carrito no hace falta cuenta. Para terminar
+  la compra si.** No es por registrar gente: es que el pedido tiene que
+  decir a donde se despacha y a quien reclamarle, y pedirle todo eso en el
+  checkout a alguien que ya lo tiene cargado en su perfil es escribir dos
+  veces lo mismo. El checkout manda a `/entrar?volverA=...` y vuelve solo.
+- **Una cuenta sin correo no puede comprar.** Las que crea el panel pueden
+  no tenerlo, y el comprobante del pedido se identifica por correo. Antes la
+  pantalla redirigia a `/mi-cuenta` sin decir nada, que se lee como que el
+  sitio se colgo: ahora lo lista como un dato que falta y explica que con
+  Google se completa solo.
+- **El pedido no guarda `usuarioId`: guarda el correo.** Es el mismo motivo
+  por el que el vendedor tiene ficha propia. Lo vendido tiene que seguir
+  diciendo a quien se le mando aunque la cuenta se borre, y el comprobante
+  se abre comparando el correo de la sesion con el del pedido.
+- **El envio se vuelve a cotizar en el servidor al crear el pedido.** La
+  pantalla cotiza mientras se escribe el codigo postal (con medio segundo de
+  espera, para no pegarle a la API en cada tecla), pero ese numero llega del
+  navegador: el total que se cobra lo arma la ruta.
+- **Mientras falte el codigo postal, el renglon del envio no dice "sin
+  cargo".** Decia, y se lee como envio gratis; ahora dice que falta el dato
+  y el total avisa que todavia hay que sumarle el envio.
+
+### A donde transfiere el comprador
+
+`TiendaVendedor` tiene `cbu` y `alias`, opcionales. Van ahi y no en
+`lib/campanias.ts` como los de la rifa porque **cada club cobra en lo suyo**
+y las fichas se dan de alta desde el panel, no en un deploy. Si los dos
+estan vacios y el club no conecto Mercado Pago, no hay con que pagarle: el
+checkout no ofrece transferencia y **la ruta tambien lo rechaza**, porque
+entre que se dibujo la pantalla y el click el club pudo borrar el alias.
+
+### Del pedido hecho al pedido entregado
+
+`PENDIENTE` → `PAGADO` → `EN_PREPARACION` → `ENVIADO` o `ENTREGADO`, y
+`CANCELADO` desde cualquiera. Lo que mueve cada paso:
+
+- **De PENDIENTE a PAGADO hay dos caminos y los dos pasan por
+  `confirmarPedido()`**, igual que las ordenes de la rifa: el club confirma
+  la transferencia desde el panel, o el webhook de Mercado Pago acredita.
+  El `external_reference` del pago es `pedido:<id>` y la rifa manda
+  `orden:<id>`, que es lo que le permite al mismo webhook atender las dos.
+  Ahi recien **baja el stock y se libera lo reservado**, en la misma
+  transaccion.
+- **El comprobante de la transferencia lo sube el comprador en
+  `/pedido/<id>`** y se guarda en la base, no en Blob: es la captura de una
+  transferencia, no una foto de producto, y no tiene que quedar en una URL
+  publica. Se guardan los bytes, el tipo y el sha256.
+- **El aviso al celular sale cuando hay algo que mirar, no al crear el
+  pedido.** Un pedido recien hecho que nadie pago todavia no espera nada del
+  club: espera al comprador. El aviso sale cuando entra el comprobante o
+  cuando Mercado Pago acredita.
+- **El panel se abre en lo que espera algo** (`queEspera()`), y la ficha de
+  cada pedido arranca cerrada. Con treinta pedidos abiertos no se encuentra
+  el que hay que despachar.
+- **Cancelar devuelve el stock de dos maneras distintas**, y esa es la
+  unica parte delicada: si el pedido nunca se pago, lo unico que hay que
+  hacer es bajar `reservado`; si ya se habia cobrado, el stock ya bajo y hay
+  que **sumarlo** de vuelta. Hacer siempre lo mismo deja stock inventado o
+  stock perdido.
+- **El permiso se chequea contra el titular leido de la base**, no contra
+  uno que venga en el pedido (`puedeSobreTitular()`). Es la misma regla que
+  la cola de pertenencias.
+- **El arrepentimiento no lo resuelve el sitio.** Queda en el panel, en
+  rojo, con el plazo escrito, un campo para anotar como se resolvio y un
+  casillero para devolver el producto al stock. Quien devuelve la plata es
+  el club.
+
 **El envio se cotiza en un solo lugar**: `calcularEnvio()` en
 `lib/envio.ts`. Ninguna pantalla sabe como se calcula. La firma ya pide el
 destino aunque la tarifa plana de hoy no lo mire, porque agregarlo
@@ -652,6 +755,7 @@ Las cuatro reglas que tiene adentro, con su por que:
 ```bash
 node ./scripts/respaldo.mjs           # siempre primero
 node ./scripts/migrar-tienda.mjs      # solo crea tablas nuevas
+node ./scripts/migrar-tienda-cobro.mjs  # 2 columnas opcionales en TiendaVendedor: cbu y alias
 ```
 
 ## Las subastas
@@ -1243,6 +1347,15 @@ Para dar de alta los números de una campaña nueva:
   `CadenaTitular` es un tipo marcado en `lib/titular.ts`. Si hay que pasar
   una cadena que viene de la base o de un formulario, va por
   `comoTitular()`, que devuelve `null` si no es un titular valido.
+- **`textContent("body")` trae tambien lo que React mando y ya no se ve.**
+  Next deja la respuesta del servidor en unos `<script>` del final, asi que
+  despues de un `router.refresh()` el body sigue conteniendo el texto
+  anterior y una prueba que busca una palabra ahi da verde cuando deberia
+  dar rojo (y al reves). Lo que cambio en el navegador se chequea contra el
+  DOM: `locator(...).count()`, `inputValue()`.
+- **Un click y despues `waitForLoadState("load")` no esperan nada**: la
+  pagina vieja todavia esta ahi y el load que se espera es el suyo. Va
+  `waitForURL(/regex/)`, o directamente `goto`.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.

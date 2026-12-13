@@ -108,6 +108,7 @@ const MIGRACIONES = [
   ["migrar-sorteos", ["SorteoCampania"]],
   ["migrar-informativo-secciones", ["InformativoEdicion.secciones"]],
   ["migrar-comite-subcomite", ["ComiteIntegrante.subcomite"]],
+  ["migrar-tienda-cobro", ["TiendaVendedor.cbu", "TiendaVendedor.alias"]],
 ];
 
 console.log("\n=== Las migraciones ===\n");

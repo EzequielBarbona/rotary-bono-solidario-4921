@@ -126,6 +126,7 @@ node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: rifas dadas de alta desde 
 node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada rifa y quien gano
 node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que paginas lleva cada edicion
 node ./scripts/migrar-comite-subcomite.mjs       # 1 columna de texto: en que subcomite esta cada integrante
+node ./scripts/migrar-tienda-cobro.mjs            # 2 columnas opcionales en TiendaVendedor: a donde transfiere el comprador
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -138,7 +139,7 @@ las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-tienda` → `migrar-subastas` → `migrar-push` →
 `migrar-cuentas` → `migrar-perfil` → `migrar-campanias` →
 `migrar-sorteos` → `migrar-informativo-secciones` →
-`migrar-comite-subcomite`. Correr solo las que
+`migrar-comite-subcomite` → `migrar-tienda-cobro`. Correr solo las que
 falten; las ya aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente
@@ -271,6 +272,24 @@ manual de confirmar cada pago.
 guardados dejan de poder leerse y cada club tiene que volver a
 autorizar su cuenta.
 
+### 5.1 La ficha de cada club que vende en la tienda
+
+En `/admin/tienda/vendedores`, por cada club que vaya a vender:
+
+1. **Razón social, CUIT, domicilio y contacto.** Es lo que la ley
+   obliga a mostrarle al comprador antes de que pague, y sin eso el
+   club no puede publicar un producto.
+2. **A dónde transfiere el comprador: alias y CBU.** Si quedan vacíos,
+   el checkout de ese club **no ofrece transferencia**. Un club sin
+   alias y sin cuenta de Mercado Pago conectada no tiene con qué
+   cobrar: carga productos y nadie puede pagárselos.
+
+Y en `/admin/calendario`, marcar qué eventos habilitan retiro y hasta
+cuándo: es lo que hace que un producto se pueda retirar en mano en vez
+de ir por correo. La tarifa base de envío se carga una sola vez, en la
+misma pantalla de vendedores (vacía quiere decir "no se manda", que no
+es lo mismo que envío gratis: eso es cargar cero).
+
 ---
 
 ## Paso 6 · Las cuentas del panel y los permisos
@@ -383,23 +402,16 @@ todo desde el celular):
 
 En orden de lo que más falta hace:
 
-1. **La tienda pública** — catálogo y carritos por vendedor. El panel
-   para cargar productos ya está; falta la pantalla donde se compra.
-   Hay una decisión sin tomar: si el carrito se guarda en el navegador
-   del comprador, o si la compra es directo "comprar ahora" sin carrito,
-   como la rifa.
-2. **El checkout de la tienda** con envío o retiro en un evento.
-3. **Los pedidos en el panel**: preparar, despachar, entregar.
-4. **Lo que pide la ley** para vender: términos, botón de
-   arrepentimiento (Resolución 424/2020, tiene que estar a la vista en
-   la página principal) y datos del vendedor antes de pagar.
-5. **Mi cuenta**: que cada uno vea sus compras, sus pedidos y sus
+1. **Mi cuenta**: que cada uno vea sus compras, sus pedidos y sus
    ofertas. Los datos personales ya están.
-6. **El equipo del comité**: formulario y pantalla.
-7. **El PDF para imprimir del Informativo.**
-8. **Las cinco secciones nuevas**, cuando el distrito tenga el
+2. **El PDF para imprimir del Informativo.**
+3. **Las cinco secciones nuevas**, cuando el distrito tenga el
    contenido. Hoy muestran un cartel de "en preparación" con la lista
    de lo que va a estar ahí.
+
+La tienda pública —catálogo, carrito, checkout con envío o retiro,
+pedidos en el panel y lo que pide la ley— ya está escrita. Lo que le
+falta es configuración, no código: el paso 5.1 de acá abajo.
 
 ---
 

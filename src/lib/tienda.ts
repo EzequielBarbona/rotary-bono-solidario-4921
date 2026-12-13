@@ -37,6 +37,8 @@ export const CAMPOS = {
   contactoEmail: true,
   contactoTelefono: true,
   politicaCambios: true,
+  cbu: true,
+  alias: true,
   activo: true,
   creadoPor: true,
   creadoAt: true,
@@ -72,7 +74,15 @@ export async function vendedorDeTitular(titular: string): Promise<Vendedor | nul
  * pagar, asi que el control esta donde empieza la venta y no donde se
  * carga el dato.
  */
-export function faltaParaVender(v: Vendedor): string[] {
+/*
+ * Pide lo que lee y no la fila entera: la pantalla publica de la tienda
+ * trae del vendedor solo lo que muestra, y con `Vendedor` entero no
+ * compilaria sin arrastrar el `creadoPor` y las fechas a una consulta que
+ * no los necesita.
+ */
+export type DatosQueFaltan = Pick<Vendedor, "razonSocial" | "cuit" | "domicilio">;
+
+export function faltaParaVender(v: DatosQueFaltan): string[] {
   const falta: string[] = [];
   if (!v.razonSocial) falta.push("la razón social");
   if (!v.cuit) falta.push("el CUIT");
@@ -80,7 +90,8 @@ export function faltaParaVender(v: Vendedor): string[] {
   return falta;
 }
 
-export const puedeVender = (v: Vendedor) => v.activo && faltaParaVender(v).length === 0;
+export const puedeVender = (v: DatosQueFaltan & { activo: boolean }) =>
+  v.activo && faltaParaVender(v).length === 0;
 
 /**
  * Los titulares que todavia no tienen ficha, para el desplegable del alta.
@@ -189,7 +200,8 @@ export type Producto = Prisma.ProductoGetPayload<{ select: typeof CAMPOS_PRODUCT
 export type Variante = Producto["variantes"][number];
 
 /** Lo que se puede vender hoy: lo reservado es de alguien que esta pagando. */
-export const disponible = (v: Variante) => Math.max(0, v.stock - v.reservado);
+export const disponible = (v: Pick<Variante, "stock" | "reservado">) =>
+  Math.max(0, v.stock - v.reservado);
 
 export const stockDe = (p: Producto) =>
   p.variantes.filter((v) => v.activa).reduce((suma, v) => suma + disponible(v), 0);
