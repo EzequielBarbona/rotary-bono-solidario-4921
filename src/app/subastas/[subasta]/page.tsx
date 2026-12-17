@@ -70,10 +70,10 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
       <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-3xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-3">
           <Link
-            href="/subastas"
+            href="/rotashop"
             className="text-sm font-semibold text-rotary-gold hover:underline self-start"
           >
-            ← Subastas del distrito
+            ← Volver a Rotashop
           </Link>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
             {s.titulo}
@@ -246,8 +246,8 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
         )}
 
         <p className="text-sm text-foreground/70">
-          <Link href="/subastas" className="font-semibold text-rotary-azure hover:underline">
-            ← Todas las subastas
+          <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+            ← Volver a Rotashop
           </Link>
         </p>
       </div>

@@ -118,7 +118,7 @@ export async function POST(request: Request) {
     });
   }
 
-  revalidatePath("/subastas");
+  revalidatePath("/rotashop");
   revalidatePath(`/subastas/${subasta.slug}`);
 
   /*

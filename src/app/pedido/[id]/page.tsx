@@ -237,7 +237,7 @@ export default async function PedidoPage({ params }: PageProps<"/pedido/[id]">) 
         <DatosDelVendedor v={vendedor} />
 
         <div className="flex flex-wrap gap-4 text-sm font-semibold">
-          <Link href="/tienda" className="text-rotary-azure hover:underline">
+          <Link href="/rotashop" className="text-rotary-azure hover:underline">
             Seguir viendo la tienda
           </Link>
           <Link href="/arrepentimiento" className="text-rotary-azure hover:underline">

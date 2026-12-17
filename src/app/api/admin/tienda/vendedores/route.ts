@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   if (!sesion) return malo("No autorizado.", 401);
 
   const refrescar = () => {
-    revalidatePath("/tienda");
+    revalidatePath("/rotashop");
     revalidatePath("/admin/tienda");
   };
 

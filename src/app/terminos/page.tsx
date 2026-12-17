@@ -131,7 +131,7 @@ export default function TerminosPage() {
 
         <p className="text-sm text-foreground/60 border-t border-rotary-ink/10 pt-6">
           Distrito 4921 de Rotary International · Comité de La Fundación Rotaria.{" "}
-          <Link href="/tienda" className="text-rotary-azure hover:underline">
+          <Link href="/rotashop" className="text-rotary-azure hover:underline">
             Volver a la tienda
           </Link>
         </p>

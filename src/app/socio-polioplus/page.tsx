@@ -103,7 +103,7 @@ export default async function SocioPolioPlusPage() {
           {descuento > 0 && (
             <p className="rounded-2xl bg-rotary-gold/20 px-4 py-3 text-rotary-ink font-semibold text-pretty">
               Además, los socios PolioPlus tienen {descuento}% de descuento en{" "}
-              <Link href="/tienda" className="underline">
+              <Link href="/rotashop" className="underline">
                 la tienda del distrito
               </Link>
               , en todo producto que lo acepte.

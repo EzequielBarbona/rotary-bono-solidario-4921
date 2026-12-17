@@ -90,10 +90,10 @@ export function PantallaCarrito() {
       <div className="flex flex-col gap-4">
         <p className="text-foreground/70">Tu carrito está vacío.</p>
         <Link
-          href="/tienda"
+          href="/rotashop"
           className="self-start bg-rotary-azure text-white font-bold px-6 py-3 rounded-full hover:bg-rotary-azure-dark"
         >
-          Ver la tienda
+          Ver Rotashop
         </Link>
       </div>
     );
@@ -219,8 +219,8 @@ export function PantallaCarrito() {
         </section>
       ))}
 
-      <Link href="/tienda" className="text-sm font-semibold text-rotary-azure hover:underline">
-        ← Seguir mirando la tienda
+      <Link href="/rotashop" className="text-sm font-semibold text-rotary-azure hover:underline">
+        ← Seguir mirando Rotashop
       </Link>
     </div>
   );

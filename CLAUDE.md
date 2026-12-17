@@ -144,7 +144,9 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
 | `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
-| `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Rotashop, Intercambios y becas). |
+| `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Intercambios y becas). |
+| `components/BarraDeRotashop.tsx` | La segunda línea de la barra: "Tienda y subastas" y "Bonos". |
+| `components/tienda/FiltroRotashop.tsx` | Los chips que eligen qué se ve en Rotashop. Recibe las dos listas **ya dibujadas**. |
 | `lib/distintivos-tipos.ts` | **Las chapitas del perfil** en funciones puras y sin Prisma: los colores, el descuento que corresponde y el año rotario de una fecha. |
 | `lib/distintivos.ts` | Las chapitas contra la base: ponerlas, vencerlas, y qué descuento le toca a quien mira. |
 | `lib/polioplus-socios.ts` | **Los socios PolioPlus**: la carta compromiso, la cuenta por año rotario y qué está esperando cada uno. |
@@ -160,19 +162,22 @@ Otros lugares que conviene conocer antes de tocar:
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
-campañas escritas a mano, `/bono/<slug>` cualquier rifa cargada desde el
-panel, `/subastas` las subastas a beneficio,
+campañas escritas a mano, `/bonos` la lista de rifas y `/bono/<slug>`
+cualquiera cargada desde el panel,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
-`/orden/[id]` el comprobante, `/tienda` y `/tienda/<slug>` la tienda,
-`/carrito`, `/tienda/comprar/[titular]` el checkout, `/pedido/[id]` el
+`/orden/[id]` el comprobante, **`/rotashop` es el catálogo: productos y
+subastas juntos**, `/tienda/<slug>` la ficha de un producto y
+`/subastas/<slug>` la de una subasta, `/carrito`,
+`/tienda/comprar/[titular]` el checkout, `/pedido/[id]` el
 comprobante de un pedido, `/terminos` y `/arrepentimiento` lo que pide la
 ley, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 `/socio-polioplus` es la inscripción y los aportes de cada socio
-PolioPlus, `/rotashop`, `/rotary/comite` e `/intercambios-y-becas` son
+PolioPlus, `/rotary/comite` e `/intercambios-y-becas` son
 páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
 `/becas` son las secciones del distrito que todavía no tienen
-contenido.
+contenido. **`/tienda` y `/subastas` a secas siguen existiendo y
+redirigen a `/rotashop`**: son links que ya se repartieron.
 
 ## Las campañas
 
@@ -776,6 +781,15 @@ factura. Por eso una subasta no es un producto con un flag, es su propia
 tabla: no tiene stock, no tiene variantes, no va al carrito y **no tiene
 precio hasta que cierra**.
 
+Eso es por dentro. **Por fuera se muestra en la misma grilla que los
+productos**, en `/rotashop`: la diferencia le importa a quien la carga,
+no a quien mira, que entra buscando algo para comprar y no le interesa
+si se paga a precio fijo o se oferta. Separadas eran dos pantallas medio
+vacías y la de subastas no la encontraba nadie. Lo que sigue siendo
+distinto —el cierre, la modalidad, que no va al carrito— está escrito en
+la tarjeta, con su etiqueta "Subasta" y su borde dorado; sin eso, un
+precio que sube se lee como el precio de algo que se puede comprar ya.
+
 Hay **cinco modalidades**, en `MODALIDADES` (`lib/subastas-tipos.ts`):
 puja abierta, a sobre cerrado, a sobre cerrado con segundo precio
 (Vickrey), precio que baja (holandesa) y varias unidades. Cada una trae
@@ -1215,16 +1229,35 @@ somos, después los programas, al final lo que se hace hoy— y no el de
 página.** Inicio, Rotary, Rotaract, Interact, Intercambios y becas,
 Rotashop y Calendario. Lo que colgaría de un menú desplegable está en
 una página índice con tarjetas (`components/IndiceDeSeccion.tsx`):
-`/rotary` lleva al comité y de ahí a la revista, `/rotashop` a bonos,
-tienda y subastas. Un desplegable es lo que no se puede usar con el dedo
-en un celular, que es desde donde se entra casi siempre, y además deja
-sin lugar propio a la sección padre. Con la página índice el link se
-reparte por WhatsApp y lleva a algo.
+`/rotary` lleva al comité y de ahí a la revista. Un desplegable es lo
+que no se puede usar con el dedo en un celular, que es desde donde se
+entra casi siempre, y además deja sin lugar propio a la sección padre.
+Con la página índice el link se reparte por WhatsApp y lleva a algo.
 
 Cada entrada se ofrece si quien mira ve **alguna** de sus secciones
 (`secciones: SeccionId[]`), y se pinta como activa también en las rutas
 de adentro (`tambien: string[]`): sin eso, estar en `/tienda` no
 iluminaba Rotashop y la barra parecía apagada.
+
+**Rotashop no es una página índice: tiene una segunda línea de barra.**
+Abajo de la del sitio aparecen dos solapas —"Tienda y subastas" y
+"Bonos"— y se entra directo a la primera
+(`components/BarraDeRotashop.tsx`). Una pantalla índice con tres
+tarjetas es un clic de más cada vez que alguien quiere mirar qué hay, y
+Rotashop es justo la sección a la que se entra a mirar. Lo que colgaba
+de ella eran tres cosas, y dos se miran igual: se fundieron en una sola
+grilla con chips de filtro (`FiltroRotashop`), como el del calendario y
+por el mismo motivo —son decenas de filas, no miles, así que filtra el
+navegador—. Los bonos quedan al lado y no adentro de la grilla: son
+rifas, con numeración y sorteo, y mezclar números con remeras no ayuda
+a nadie.
+
+La línea va **pegada abajo de la barra del sitio y no adentro de cada
+pantalla**: así no se mueve al cambiar de solapa, que es lo que hace que
+se lean como dos solapas de un mismo lugar y no como dos páginas
+distintas. Con una sola solapa visible no se dibuja, porque un botón
+único es un título repetido, y afuera de Rotashop tampoco
+(`RAICES`).
 
 **Esa barra es lo que volvió dinámico el layout raíz.** Una barra que
 muestra distinto según quién mira no puede venir de un caché

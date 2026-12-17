@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const refrescar = () => {
     revalidatePath("/admin/distintivos");
     revalidatePath("/mi-cuenta");
-    revalidatePath("/tienda");
+    revalidatePath("/rotashop");
   };
 
   // --------------------------------------------------- crear / editar

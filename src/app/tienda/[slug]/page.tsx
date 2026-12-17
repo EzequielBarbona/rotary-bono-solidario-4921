@@ -64,8 +64,8 @@ export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]
     <main className="flex-1 flex flex-col">
       <div className="max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col gap-8">
         <nav className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <Link href="/tienda" className="font-semibold text-rotary-azure hover:underline">
-            ← Volver a la tienda
+          <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+            ← Volver a Rotashop
           </Link>
           <EnlaceAlCarrito />
         </nav>

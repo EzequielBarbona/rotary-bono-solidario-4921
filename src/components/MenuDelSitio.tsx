@@ -1,4 +1,5 @@
 import { BarraDelSitio } from "@/components/BarraDelSitio";
+import { BarraDeRotashop } from "@/components/BarraDeRotashop";
 import { seccionesQueVeo, type SeccionId } from "@/lib/secciones";
 
 /*
@@ -49,10 +50,38 @@ const MENU: {
   { secciones: ["calendario"], href: "/calendario", texto: "Calendario" },
 ];
 
+/*
+ * Las dos solapas de adentro de Rotashop. Se arman aca y no en su
+ * componente porque el que sabe que ve esta persona es el servidor, y
+ * `veo` ya esta leido: pedirlo de nuevo seria otra consulta por visita.
+ */
+const ROTASHOP: { secciones: SeccionId[]; href: string; texto: string; tambien?: string[] }[] = [
+  {
+    secciones: ["tienda", "subastas"],
+    href: "/rotashop",
+    texto: "Tienda y subastas",
+    tambien: ["/tienda", "/subastas", "/carrito"],
+  },
+  {
+    secciones: ["rifas"],
+    href: "/bonos",
+    texto: "Bonos",
+    tambien: ["/bono", "/comprar"],
+  },
+];
+
 export async function MenuDelSitio() {
   const veo = await seccionesQueVeo();
   const enlaces = MENU.filter((m) => m.secciones.some((s) => veo.has(s))).map(
     ({ href, texto, tambien }) => ({ href, texto, tambien })
   );
-  return <BarraDelSitio enlaces={enlaces} />;
+  const rotashop = ROTASHOP.filter((m) => m.secciones.some((s) => veo.has(s))).map(
+    ({ href, texto, tambien }) => ({ href, texto, tambien })
+  );
+  return (
+    <>
+      <BarraDelSitio enlaces={enlaces} />
+      <BarraDeRotashop entradas={rotashop} />
+    </>
+  );
 }

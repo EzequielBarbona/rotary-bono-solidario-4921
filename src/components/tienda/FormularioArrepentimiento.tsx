@@ -51,8 +51,8 @@ export function FormularioArrepentimiento({ emailDeLaCuenta }: { emailDeLaCuenta
       <div className="rounded-3xl border-2 border-rotary-azure bg-white p-6 flex flex-col gap-3">
         <h2 className="text-xl font-extrabold text-rotary-azure">Quedó registrado</h2>
         <p className="text-pretty">{listo}</p>
-        <Link href="/tienda" className="font-semibold text-rotary-azure hover:underline">
-          Volver a la tienda
+        <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+          Volver a Rotashop
         </Link>
       </div>
     );

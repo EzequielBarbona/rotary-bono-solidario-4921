@@ -146,8 +146,8 @@ export function Checkout({
     return (
       <div className="flex flex-col gap-4">
         <p className="text-foreground/70">No tenés nada de este club en el carrito.</p>
-        <Link href="/tienda" className="font-semibold text-rotary-azure hover:underline">
-          Ver la tienda
+        <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+          Ver Rotashop
         </Link>
       </div>
     );

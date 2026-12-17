@@ -297,7 +297,7 @@ export default async function Portada() {
               ))}
             </ul>
             <p className="text-sm">
-              <Link href="/subastas" className="font-semibold text-rotary-azure hover:underline">
+              <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
                 Ver todas las subastas ›
               </Link>
             </p>
