@@ -329,10 +329,12 @@ model Usuario {
   localidad      String?
   provincia      String?
 
-  permisos UsuarioPermiso[]
-  sesiones SesionUsuario[]
-  avisos   SuscripcionPush[]
-  externas CuentaExterna[]
+  permisos    UsuarioPermiso[]
+  sesiones    SesionUsuario[]
+  avisos      SuscripcionPush[]
+  externas    CuentaExterna[]
+  distintivos DistintivoUsuario[]
+  polioplus   SocioPolioPlus[]
 
   @@index([activo])
   @@index([rama, vinculoEstado])
@@ -993,6 +995,13 @@ model Producto {
   precioArs   Int
   estado      EstadoProducto @default(BORRADOR)
 
+  /// Si le corresponde el descuento de los distintivos (hoy, el 10% de
+  /// los socios PolioPlus). Nace en true porque la tienda promete el
+  /// descuento en el cartel de arriba y en el carrito: un producto que
+  /// nace afuera convierte esa promesa en letra chica. El club lo
+  /// destilda en lo que no le da el margen.
+  aceptaDescuentos Boolean @default(true)
+
   /// Si hay algo fisico que mover. En falso, no pide domicilio ni calcula
   /// envio (una inscripcion, una donacion con contraprestacion).
   esFisico Boolean @default(true)
@@ -1130,6 +1139,12 @@ model PedidoTienda {
   envioArs    Int @default(0)
   /// El recargo por pagar con Mercado Pago, con la misma regla que la rifa.
   recargoArs  Int @default(0)
+  /// Lo que se le descuento por un distintivo, ya en pesos. Se guarda el
+  /// monto y no el porcentaje: el porcentaje del distintivo cambia, y un
+  /// pedido de hace un año tiene que seguir diciendo cuanto se cobro.
+  descuentoArs     Int     @default(0)
+  /// Que distintivo lo justifico, por slug y por nombre del momento.
+  descuentoMotivo  String?
   totalArs    Int
 
   estado    EstadoPedido @default(PENDIENTE)
@@ -1520,4 +1535,193 @@ model SorteoCampania {
   editadoAt  DateTime?
 
   @@index([publicadoAt])
+}
+
+/*
+ * Los distintivos: las chapitas que lleva una cuenta.
+ *
+ * Es una tabla y no una lista en el codigo porque el distrito va a
+ * querer agregar otros —Paul Harris, Benefactor, el que done al Fondo
+ * Anual— y cada uno seria un deploy. El primero es "socio-polioplus".
+ *
+ * El beneficio en la tienda vive aca y no en el codigo de la tienda por
+ * lo mismo: el 10% de hoy puede ser 15% en marzo, y es un numero que
+ * cambia una persona desde el panel.
+ */
+model Distintivo {
+  id      Int     @id @default(autoincrement())
+  /// Con lo que lo busca el codigo cuando tiene que buscarlo (el alta de
+  /// un socio PolioPlus otorga "socio-polioplus"). No se renombra.
+  slug    String  @unique
+  nombre  String
+  detalle String?
+  /// El color de la chapita, de una lista cerrada del panel. Ver
+  /// lib/distintivos-tipos.ts: no se escribe un CSS a mano porque esto
+  /// se dibuja adentro de un atributo style.
+  color   String  @default("azure")
+  /// El icono, en Vercel Blob. Vacio: va la inicial del nombre.
+  icono   String?
+
+  /// Cuanto menos paga en la tienda el que lo tiene, de 0 a 100. En cero
+  /// es una chapita que solo se muestra.
+  descuentoPorciento Int @default(0)
+
+  /// Una chapita desactivada no se otorga mas y deja de pintar el
+  /// descuento, pero las que ya se dieron no se borran: la persona fue
+  /// socia ese año y eso no deja de ser cierto.
+  activo Boolean @default(true)
+  orden  Int     @default(0)
+
+  creadoAt DateTime @default(now())
+
+  otorgados DistintivoUsuario[]
+
+  @@index([activo, orden])
+}
+
+/// Un distintivo puesto a una cuenta.
+model DistintivoUsuario {
+  id           Int        @id @default(autoincrement())
+  distintivoId Int
+  distintivo   Distintivo @relation(fields: [distintivoId], references: [id], onDelete: Cascade)
+  usuarioId    Int
+  usuario      Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  desdeAt DateTime  @default(now())
+  /// Cuando deja de valer. Vacio: no vence. El socio PolioPlus que deja
+  /// de aportar se vence, no se borra.
+  hastaAt DateTime?
+  /// Quien se lo puso, por nombre en el momento, o "polioplus" cuando lo
+  /// otorgo el alta de un socio.
+  puestoPor String?
+  nota      String?
+
+  @@unique([distintivoId, usuarioId])
+  @@index([usuarioId])
+}
+
+/// En que anda la suscripcion de alguien a los socios PolioPlus.
+enum EstadoSocioPolio {
+  /// Firmo la carta y todavia nadie la miro.
+  PENDIENTE
+  /// Aprobada: la chapita esta puesta y los aportes se cuentan.
+  ACTIVO
+  /// No se acepto. Queda la fila para no volver a mirar lo mismo.
+  RECHAZADO
+  /// Se dio de baja, por ella o por el gestor.
+  BAJA
+}
+
+/*
+ * Un socio PolioPlus del distrito.
+ *
+ * El compromiso es de 100 dolares por año rotario hasta que la polio
+ * este erradicada, y casi nadie los transfiere de una vez: manda algo
+ * todos los meses. Alguien junta esos comprobantes y, cuando llegan a
+ * los 100, se los pasa al encargado de zona, que devuelve el pin y el
+ * certificado. Todo eso hoy se lleva en un cuaderno; esta tabla es ese
+ * cuaderno.
+ */
+model SocioPolioPlus {
+  id        Int      @id @default(autoincrement())
+  /// La cuenta, cuando la persona se inscribio sola. Vacio cuando el
+  /// gestor la carga por alguien que todavia no tiene cuenta: el socio
+  /// existe aunque no entre nunca al sitio.
+  usuarioId Int?
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  /// Congelados al inscribirse, como en un pedido: la persona cambia de
+  /// club y de telefono, y la carta la firmo con estos datos.
+  nombre    String
+  email     String?
+  telefono  String?
+  documento String?
+  club      String?
+
+  /// El texto de la carta compromiso tal cual estaba el dia que se
+  /// acepto. Guardarlo entero y no un "acepto: si" es lo unico que
+  /// permite decir despues a que se comprometio, porque el texto del
+  /// panel se va a corregir.
+  cartaTexto     String
+  cartaAceptadaAt DateTime?
+
+  estado EstadoSocioPolio @default(PENDIENTE)
+
+  /// Cuanto se compromete por año rotario, en dolares. Es 100 por
+  /// omision y no una constante del codigo porque hay quien se anota
+  /// por mas, y porque el monto de Rotary no es nuestro.
+  compromisoUsd Int @default(100)
+
+  creadoAt   DateTime  @default(now())
+  /// Quien la aprobo o rechazo, por nombre en el momento.
+  decididoPor String?
+  decididoAt  DateTime?
+  /// El club o el distrito que la gestiona. Es lo que acota el permiso.
+  titular     String?
+  notas       String?
+
+  aportes AportePolioPlus[]
+  envios  EnvioPolioPlus[]
+
+  @@index([estado])
+  @@index([usuarioId])
+  @@index([titular])
+}
+
+/// Un comprobante de aporte, cargado por el socio o por quien gestiona.
+model AportePolioPlus {
+  id      Int            @id @default(autoincrement())
+  socioId Int
+  socio   SocioPolioPlus @relation(fields: [socioId], references: [id], onDelete: Cascade)
+
+  /// Cuando se hizo la transferencia, no cuando se cargo la captura.
+  fecha    DateTime
+  /// Lo que dice el comprobante. En pesos, que es como se transfiere.
+  montoArs Int
+  /// A cuantos dolares equivale, que es con lo que se cuentan los 100.
+  /// Lo pone quien gestiona y no una cotizacion automatica: el dolar que
+  /// vale es el que le reconoce Rotary ese mes, no el del dia.
+  montoUsd Int?
+
+  /// La captura, en la base y no en Blob: es una transferencia de una
+  /// persona, igual que el comprobante de un pedido, y no tiene que
+  /// quedar en una URL publica.
+  comprobanteImagen Bytes?
+  comprobanteMime   String?
+  comprobanteHash   String?
+
+  /// Quien la cargo, por nombre en el momento ("el socio" cuando la
+  /// subio la persona desde su pantalla).
+  cargadoPor String?
+  creadoAt   DateTime @default(now())
+
+  /// Hasta que el gestor no lo mira, no suma: el socio puede haber
+  /// subido la captura equivocada.
+  aceptado   Boolean   @default(false)
+  aceptadoAt DateTime?
+  nota       String?
+
+  @@index([socioId, fecha])
+  @@index([comprobanteHash])
+}
+
+/// Una tanda de 100 dolares mandada al encargado de zona.
+model EnvioPolioPlus {
+  id      Int            @id @default(autoincrement())
+  socioId Int
+  socio   SocioPolioPlus @relation(fields: [socioId], references: [id], onDelete: Cascade)
+
+  /// El año rotario que cubre, escrito "2026-2027". Texto y no dos
+  /// fechas: es como lo nombra Rotary y como lo busca quien gestiona.
+  anioRotario String
+  montoUsd    Int
+
+  enviadoAt    DateTime  @default(now())
+  enviadoPor   String?
+  /// Cuando volvio el pin y el certificado. Vacio: todavia se espera.
+  recibidoAt   DateTime?
+  entregadoAt  DateTime?
+  nota         String?
+
+  @@unique([socioId, anioRotario])
 }

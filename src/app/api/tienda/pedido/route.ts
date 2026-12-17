@@ -6,6 +6,8 @@ import { veoLaSeccion } from "@/lib/secciones";
 import { ACCION, registrarEn } from "@/lib/auditoria";
 import { comoTitular } from "@/lib/titular";
 import { conRecargo } from "@/lib/recargo";
+import { descuentoDeUsuario } from "@/lib/distintivos";
+import { descuentoDelPedido } from "@/lib/distintivos-tipos";
 import { comoCobra, crearPreferencia, cuentaDeCobro } from "@/lib/mercadopago";
 import {
   cotizarGrupo,
@@ -91,11 +93,26 @@ export async function POST(request: Request) {
   const subtotalArs = grupo.subtotalArs;
   const envioArs = entrega.envioArs;
 
+  /*
+   * El descuento se vuelve a calcular aca con la chapita leida de la
+   * base, igual que el envio y el recargo: lo que manda la pantalla es
+   * que se compra, nunca cuanto se paga. Y se saca antes del envio y del
+   * recargo, porque el envio lo cobra el correo y el recargo es sobre lo
+   * que de verdad se le pasa a la tarjeta.
+   */
+  const chapita = await descuentoDeUsuario(usuarioId);
+  const descuento = descuentoDelPedido(grupo.baseDescontableArs, chapita);
+  const descuentoArs = descuento?.montoArs ?? 0;
+  const descuentoMotivo = descuento
+    ? `${descuento.nombre} (${descuento.porciento}%)`
+    : null;
+  const conDescuento = subtotalArs - descuentoArs;
+
   let recargoArs = 0;
   if (medioPago === "MERCADO_PAGO") {
     const { aceptaMercadoPago, recargoPorciento } = await comoCobra(titular);
     if (!aceptaMercadoPago) return malo("Este club todavía no cobra con Mercado Pago.");
-    recargoArs = conRecargo(subtotalArs + envioArs, recargoPorciento) - (subtotalArs + envioArs);
+    recargoArs = conRecargo(conDescuento + envioArs, recargoPorciento) - (conDescuento + envioArs);
   } else {
     /*
      * Transferencia sin cuenta cargada es un pedido que el comprador no
@@ -110,7 +127,7 @@ export async function POST(request: Request) {
       return malo("Este club todavía no tiene cargada una cuenta para transferirle.");
     }
   }
-  const totalArs = subtotalArs + envioArs + recargoArs;
+  const totalArs = conDescuento + envioArs + recargoArs;
 
   const ahora = new Date();
   const vence =
@@ -140,6 +157,8 @@ export async function POST(request: Request) {
           ...entrega.domicilio,
           envioMetodo: entrega.envioMetodo,
           subtotalArs,
+          descuentoArs,
+          descuentoMotivo,
           envioArs,
           recargoArs,
           totalArs,

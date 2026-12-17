@@ -37,6 +37,7 @@ const Formulario = z.object({
   descripcion: z.string().trim().max(6000).optional(),
   precioArs: entero(100_000_000),
   esFisico: z.boolean().optional(),
+  aceptaDescuentos: z.boolean().optional(),
   pesoGramos: entero(1_000_000).optional(),
   largoCm: entero(500).optional(),
   anchoCm: entero(500).optional(),
@@ -123,6 +124,9 @@ export async function POST(request: Request) {
       descripcion: vacioEsNulo(d.descripcion),
       precioArs: d.precioArs,
       esFisico: d.esFisico !== false,
+      // Por omision entra: la tienda le promete el descuento al socio, y
+      // un producto que se carga sin pensarlo tiene que cumplirlo.
+      aceptaDescuentos: d.aceptaDescuentos !== false,
       pesoGramos: ceroEsNulo(d.pesoGramos),
       largoCm: ceroEsNulo(d.largoCm),
       anchoCm: ceroEsNulo(d.anchoCm),

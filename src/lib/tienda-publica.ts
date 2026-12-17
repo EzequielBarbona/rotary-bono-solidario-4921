@@ -29,6 +29,7 @@ export const CAMPOS_PUBLICOS = {
   nombre: true,
   descripcion: true,
   precioArs: true,
+  aceptaDescuentos: true,
   esFisico: true,
   pesoGramos: true,
   largoCm: true,
@@ -219,6 +220,8 @@ export type ItemResuelto = {
   /** Lo que se puede llevar hoy. Menos que `cantidad` es que no alcanza. */
   quedan: number;
   subtotalArs: number;
+  /** Si este renglon entra en el descuento de las chapitas. */
+  aceptaDescuentos: boolean;
   esFisico: boolean;
   aceptaEnvio: boolean;
   pesoGramos: number | null;
@@ -249,6 +252,13 @@ export type GrupoDelCarrito = {
   vendedor: VendedorPublico;
   items: ItemResuelto[];
   subtotalArs: number;
+  /**
+   * La parte del subtotal sobre la que se calcula el descuento de las
+   * chapitas. Se manda aparte y no se recalcula en la pantalla porque la
+   * pantalla del carrito es de cliente: la cuenta que se muestra y la que
+   * se cobra tienen que salir del mismo numero.
+   */
+  baseDescontableArs: number;
   unidades: number;
   /** Lo que le falta stock a alguno de los renglones. */
   problemas: string[];
@@ -322,6 +332,7 @@ export async function resolverCarrito(
       cantidad: linea.c,
       quedan: libres,
       subtotalArs: precio * linea.c,
+      aceptaDescuentos: p.aceptaDescuentos,
       esFisico: p.esFisico,
       aceptaEnvio: p.aceptaEnvio,
       pesoGramos: v.pesoGramos ?? p.pesoGramos,
@@ -337,6 +348,7 @@ export async function resolverCarrito(
       vendedor: p.vendedor,
       items: [],
       subtotalArs: 0,
+      baseDescontableArs: 0,
       unidades: 0,
       problemas: [],
       aceptaEnvio: false,
@@ -348,6 +360,7 @@ export async function resolverCarrito(
 
     grupo.items.push(item);
     grupo.subtotalArs += item.subtotalArs;
+    if (item.aceptaDescuentos) grupo.baseDescontableArs += item.subtotalArs;
     grupo.unidades += item.cantidad;
     if (libres < linea.c) {
       grupo.problemas.push(

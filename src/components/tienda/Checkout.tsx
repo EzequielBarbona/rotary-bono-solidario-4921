@@ -7,6 +7,8 @@ import { PROVINCIAS } from "@/lib/perfil-tipos";
 import { conRecargo } from "@/lib/recargo";
 import type { Cotizacion } from "@/lib/envio";
 import type { GrupoSerializado, RespuestaCarrito } from "@/lib/tienda-respuesta";
+import { descuentoDelPedido, type Chapita } from "@/lib/distintivos-tipos";
+import { AvisoPolioPlus } from "@/components/tienda/AvisoPolioPlus";
 import type { VendedorPublico } from "@/lib/tienda-publica";
 import { useCarrito } from "@/components/tienda/useCarrito";
 import { DatosDelVendedor } from "@/components/tienda/DatosDelVendedor";
@@ -62,6 +64,8 @@ export function Checkout({
   );
   const [acepto, setAcepto] = useState(false);
   const [cotizacion, setCotizacion] = useState<Cotizacion | null>(null);
+  const [chapita, setChapita] = useState<Chapita | null>(null);
+  const [polioPorciento, setPolioPorciento] = useState(0);
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pedido = useRef(false);
@@ -83,6 +87,8 @@ export function Checkout({
         const datos: RespuestaCarrito = await r.json();
         const mio = datos.grupos.find((g) => g.titular === titular) ?? null;
         setTraido(mio ?? "no-esta");
+        setChapita(datos.chapita);
+        setPolioPorciento(datos.polioPorciento);
         // El primer modo que el pedido acepte queda elegido: es el que
         // el comprador iba a tocar igual.
         if (mio) {
@@ -148,7 +154,14 @@ export function Checkout({
   }
 
   const envioArs = modo === "ENVIO_DOMICILIO" && cotizacion?.sePuede ? cotizacion.costoArs : 0;
-  const base = grupo.subtotalArs + envioArs;
+  /*
+   * El descuento se saca antes del envio y antes del recargo: el envio lo
+   * paga el correo y no el club, y el recargo de Mercado Pago se calcula
+   * sobre lo que de verdad se le cobra a la tarjeta.
+   */
+  const descuento = descuentoDelPedido(grupo.baseDescontableArs, chapita);
+  const descuentoArs = descuento?.montoArs ?? 0;
+  const base = grupo.subtotalArs - descuentoArs + envioArs;
   const recargoArs = medioPago === "MERCADO_PAGO" ? conRecargo(base, recargoPorciento) - base : 0;
   const totalArs = base + recargoArs;
 
@@ -410,8 +423,17 @@ export function Checkout({
       </section>
 
       {/* ------------------------------------------------------ el total */}
+      <AvisoPolioPlus porciento={polioPorciento} chapita={chapita} />
+
       <section className="rounded-3xl border-2 border-rotary-azure bg-white p-5 flex flex-col gap-2">
         <Renglon que="Productos" cuanto={grupo.subtotalArs} />
+        {descuento && (
+          <Renglon
+            que={`${descuento.nombre} (−${descuento.porciento}%)`}
+            cuanto={descuento.montoArs}
+            resta
+          />
+        )}
         {modo === "ENVIO_DOMICILIO" && (
           <Renglon
             que="Envío"
@@ -489,17 +511,22 @@ function Renglon({
   que,
   cuanto,
   enVezDelMonto,
+  resta,
 }: {
   que: string;
   cuanto: number;
   /** Lo que va en lugar del monto cuando todavia no hay monto. */
   enVezDelMonto?: string;
+  /** Un renglon que baja el total: se escribe en positivo con un menos. */
+  resta?: boolean;
 }) {
   return (
     <div className="flex justify-between items-baseline gap-4 text-sm">
       <span className="text-foreground/80">{que}</span>
       {enVezDelMonto ? (
         <span className="text-right text-foreground/60">{enVezDelMonto}</span>
+      ) : resta ? (
+        <span className="font-bold text-rotary-azure">− {pesos(cuanto)}</span>
       ) : (
         <span className="font-bold">{cuanto === 0 ? "sin cargo" : pesos(cuanto)}</span>
       )}

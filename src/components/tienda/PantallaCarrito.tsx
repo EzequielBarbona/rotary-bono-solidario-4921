@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { pesos } from "@/lib/pesos";
 import { soloLasQueExisten } from "@/lib/carrito";
+import { descuentoDelPedido, type Chapita } from "@/lib/distintivos-tipos";
+import { AvisoPolioPlus } from "@/components/tienda/AvisoPolioPlus";
 import type { GrupoSerializado, RespuestaCarrito } from "@/lib/tienda-respuesta";
 import { useCarrito } from "@/components/tienda/useCarrito";
 
@@ -23,6 +25,8 @@ import { useCarrito } from "@/components/tienda/useCarrito";
 export function PantallaCarrito() {
   const { lineas, listo, poner, sacar, guardar } = useCarrito();
   const [grupos, setGrupos] = useState<GrupoSerializado[] | null>(null);
+  const [chapita, setChapita] = useState<Chapita | null>(null);
+  const [polioPorciento, setPolioPorciento] = useState(0);
   const [fallo, setFallo] = useState(false);
   // Lo que se le pidio al servidor la ultima vez, para no volver a pedir
   // lo mismo en cada dibujado.
@@ -40,6 +44,8 @@ export function PantallaCarrito() {
       if (!r.ok) throw new Error(String(r.status));
       const datos: RespuestaCarrito = await r.json();
       setGrupos(datos.grupos);
+      setChapita(datos.chapita);
+      setPolioPorciento(datos.polioPorciento);
       setFallo(false);
 
       /*
@@ -95,6 +101,8 @@ export function PantallaCarrito() {
 
   return (
     <div className="flex flex-col gap-8">
+      <AvisoPolioPlus porciento={polioPorciento} chapita={chapita} />
+
       {loQueHay.length > 1 && (
         <p className="rounded-2xl border border-rotary-ink/15 bg-rotary-ink/[0.03] px-4 py-3 text-sm text-pretty">
           Tenés cosas de {loQueHay.length} clubes. Cada club cobra en su propia cuenta, así que
@@ -174,7 +182,23 @@ export function PantallaCarrito() {
               <p className="text-sm text-foreground/70">
                 {g.unidades} {g.unidades === 1 ? "unidad" : "unidades"}
               </p>
-              <p className="text-lg font-extrabold">{pesos(g.subtotalArs)}</p>
+              {(() => {
+                const dto = descuentoDelPedido(g.baseDescontableArs, chapita);
+                if (!dto) return <p className="text-lg font-extrabold">{pesos(g.subtotalArs)}</p>;
+                return (
+                  <>
+                    <p className="text-sm text-foreground/60 line-through">
+                      {pesos(g.subtotalArs)}
+                    </p>
+                    <p className="text-lg font-extrabold text-rotary-azure">
+                      {pesos(g.subtotalArs - dto.montoArs)}
+                    </p>
+                    <p className="text-xs font-bold text-rotary-azure">
+                      {dto.nombre}: −{dto.porciento}% ({pesos(dto.montoArs)})
+                    </p>
+                  </>
+                );
+              })()}
               <p className="text-xs text-foreground/60">
                 El envío se calcula en el paso siguiente.
               </p>

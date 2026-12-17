@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { sesionActiva } from "@/lib/admin-auth";
 import { leerCarrito } from "@/lib/carrito";
+import { descuentoDeUsuario, descuentoPolioPlus } from "@/lib/distintivos";
 import { veoLaSeccion } from "@/lib/secciones";
 import {
   liberarPedidosVencidos,
@@ -27,10 +29,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No disponible." }, { status: 404 });
   }
 
+  /*
+   * La chapita sale de la sesion y no del cuerpo, por lo de siempre: un
+   * descuento que el navegador pudiera declarar seria un descuento que
+   * cualquiera se pone escribiendo una linea en la consola.
+   */
+  const sesion = await sesionActiva();
+  const chapita = sesion?.usuarioId
+    ? await descuentoDeUsuario(sesion.usuarioId)
+    : null;
+  const polioPorciento = await descuentoPolioPlus();
+
   const cuerpo = await request.json().catch(() => null);
   const lineas = leerCarrito(JSON.stringify(cuerpo?.lineas ?? []));
   if (lineas.length === 0) {
-    return NextResponse.json({ grupos: [], vivas: [] } satisfies RespuestaCarrito);
+    return NextResponse.json({
+      grupos: [],
+      vivas: [],
+      chapita,
+      polioPorciento,
+    } satisfies RespuestaCarrito);
   }
 
   await liberarPedidosVencidos();
@@ -41,5 +59,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     grupos: grupos.map(serializarGrupo),
     vivas,
+    chapita,
+    polioPorciento,
   } satisfies RespuestaCarrito);
 }

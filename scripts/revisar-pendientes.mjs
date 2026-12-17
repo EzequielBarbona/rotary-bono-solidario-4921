@@ -109,6 +109,18 @@ const MIGRACIONES = [
   ["migrar-informativo-secciones", ["InformativoEdicion.secciones"]],
   ["migrar-comite-subcomite", ["ComiteIntegrante.subcomite"]],
   ["migrar-tienda-cobro", ["TiendaVendedor.cbu", "TiendaVendedor.alias"]],
+  [
+    "migrar-distintivos",
+    [
+      "Distintivo",
+      "DistintivoUsuario",
+      "SocioPolioPlus",
+      "AportePolioPlus",
+      "EnvioPolioPlus",
+      "Producto.aceptaDescuentos",
+      "PedidoTienda.descuentoArs",
+    ],
+  ],
 ];
 
 console.log("\n=== Las migraciones ===\n");

@@ -31,6 +31,8 @@ export type PedidoEnPanel = {
   notasDelComprador: string;
   items: { que: string; cantidad: number; cuanto: number }[];
   subtotalArs: number;
+  descuentoArs: number;
+  descuentoMotivo: string | null;
   envioArs: number;
   recargoArs: number;
   totalArs: number;
@@ -169,6 +171,12 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
                 <span className="font-semibold">{pesos(i.cuanto)}</span>
               </li>
             ))}
+            {p.descuentoArs > 0 && (
+              <li className="flex justify-between gap-4 text-rotary-azure font-semibold">
+                <span>{p.descuentoMotivo ?? "Descuento"}</span>
+                <span>− {pesos(p.descuentoArs)}</span>
+              </li>
+            )}
             {p.envioArs > 0 && (
               <li className="flex justify-between gap-4 text-rotary-ink/70">
                 <span>Envío</span>

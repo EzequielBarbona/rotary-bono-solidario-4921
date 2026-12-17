@@ -23,6 +23,7 @@ export type ProductoEnPanel = {
   descripcion: string;
   precioArs: number;
   estado: "BORRADOR" | "PUBLICADO" | "PAUSADO";
+  aceptaDescuentos: boolean;
   esFisico: boolean;
   pesoGramos: number | null;
   largoCm: number | null;
@@ -78,6 +79,7 @@ type Formulario = {
   nombre: string;
   descripcion: string;
   precioArs: string;
+  aceptaDescuentos: boolean;
   esFisico: boolean;
   pesoGramos: string;
   largoCm: string;
@@ -113,6 +115,7 @@ const VACIO: Formulario = {
   nombre: "",
   descripcion: "",
   precioArs: "",
+  aceptaDescuentos: true,
   esFisico: true,
   pesoGramos: "",
   largoCm: "",
@@ -141,6 +144,7 @@ const deProducto = (p: ProductoEnPanel): Formulario => ({
   nombre: p.nombre,
   descripcion: p.descripcion,
   precioArs: String(p.precioArs),
+  aceptaDescuentos: p.aceptaDescuentos,
   esFisico: p.esFisico,
   pesoGramos: numero(p.pesoGramos),
   largoCm: numero(p.largoCm),
@@ -298,6 +302,7 @@ export function PanelDeProductos({
       nombre: form.nombre,
       descripcion: form.descripcion,
       precioArs: aNumero(form.precioArs),
+      aceptaDescuentos: form.aceptaDescuentos,
       esFisico: form.esFisico,
       pesoGramos: aNumero(form.pesoGramos),
       largoCm: aNumero(form.largoCm),
@@ -665,6 +670,22 @@ export function PanelDeProductos({
               </>
             )}
           </fieldset>
+
+          <label className="flex items-start gap-2 text-sm text-rotary-ink">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={form.aceptaDescuentos}
+              onChange={(e) => cambiar("aceptaDescuentos", e.target.checked)}
+            />
+            <span>
+              Los socios con distintivo pagan menos
+              <span className="block text-xs text-rotary-ink/60">
+                Los Socios PolioPlus tienen descuento en la tienda. Destildalo
+                si este producto se vende al costo y no lo banca.
+              </span>
+            </span>
+          </label>
 
           <label className="flex items-start gap-2 text-sm text-rotary-ink">
             <input

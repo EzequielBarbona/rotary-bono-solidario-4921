@@ -127,6 +127,7 @@ node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada r
 node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que paginas lleva cada edicion
 node ./scripts/migrar-comite-subcomite.mjs       # 1 columna de texto: en que subcomite esta cada integrante
 node ./scripts/migrar-tienda-cobro.mjs            # 2 columnas opcionales en TiendaVendedor: a donde transfiere el comprador
+node ./scripts/migrar-distintivos.mjs            # 5 tablas nuevas (chapitas y socios PolioPlus) + 3 columnas; siembra la chapita "socio-polioplus"
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -139,7 +140,8 @@ las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-tienda` → `migrar-subastas` → `migrar-push` →
 `migrar-cuentas` → `migrar-perfil` → `migrar-campanias` →
 `migrar-sorteos` → `migrar-informativo-secciones` →
-`migrar-comite-subcomite` → `migrar-tienda-cobro`. Correr solo las que
+`migrar-comite-subcomite` → `migrar-tienda-cobro` →
+`migrar-distintivos`. Correr solo las que
 falten; las ya aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente
@@ -325,6 +327,15 @@ atajos y no quedan guardadas):
   el Informativo a los 119 clubes.
 - `paginas.editar`, sin acotar — a quien vaya a escribir las secciones
   nuevas del distrito cuando tengan contenido.
+- `polioplus.socios`, acotado al club — **a quien junta los
+  comprobantes de los socios PolioPlus**, que es casi siempre alguien
+  del club. Sin esto nadie aprueba las inscripciones ni acepta los
+  aportes, y la pantalla `/admin/polioplus` no le aparece a nadie salvo
+  al distrito. Es además quien recibe los avisos de "hay un comprobante
+  PolioPlus para revisar".
+- `distintivos.editar`, sin acotar — a quien cree o edite las chapitas
+  del perfil en `/admin/distintivos`. Es delicado: una chapita con
+  descuento se la cobra la tienda a todos los clubes que vendan.
 - `campanias.editar`, acotado a la campaña o al club — a quien arme
   rifas nuevas desde `/admin/campanias`.
 - `sorteo.configurar` y `sorteo.publicar`, acotados a la campaña — al

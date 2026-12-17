@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { EnlaceAlCarrito } from "@/components/tienda/EnlaceAlCarrito";
+import { AvisoPolioPlus } from "@/components/tienda/AvisoPolioPlus";
+import { sesionActiva } from "@/lib/admin-auth";
+import { descuentoDeUsuario, descuentoPolioPlus } from "@/lib/distintivos";
 import { exigirSeccion } from "@/lib/secciones";
 import { pesos } from "@/lib/pesos";
 import {
@@ -50,6 +53,14 @@ export default async function TiendaPage() {
 
   const productos = await productosPublicados();
 
+  // La publicidad de arriba: el porcentaje sale de la chapita, y la de
+  // quien mira decide si el cartel invita o confirma.
+  const sesion = await sesionActiva();
+  const [polioPorciento, chapita] = await Promise.all([
+    descuentoPolioPlus(),
+    sesion?.usuarioId ? descuentoDeUsuario(sesion.usuarioId) : null,
+  ]);
+
   const porClub = new Map<string, { nombre: string; productos: ProductoPublico[] }>();
   for (const p of productos) {
     const grupo = porClub.get(p.titular) ?? { nombre: p.vendedor.nombre, productos: [] };
@@ -74,6 +85,8 @@ export default async function TiendaPage() {
       </header>
 
       <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-12">
+        <AvisoPolioPlus porciento={polioPorciento} chapita={chapita} />
+
         {clubes.length === 0 && (
           <p className="text-center text-foreground/70 text-pretty">
             Todavía no hay nada a la venta. Cuando un club publique algo, aparece acá.

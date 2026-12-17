@@ -79,6 +79,7 @@ export default async function ProductosPanel() {
       descripcion: p.descripcion ?? "",
       precioArs: p.precioArs,
       estado: p.estado,
+      aceptaDescuentos: p.aceptaDescuentos,
       esFisico: p.esFisico,
       pesoGramos: p.pesoGramos,
       largoCm: p.largoCm,

@@ -78,6 +78,20 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       texto: "Por confirmar",
       visible: puede(sesion, "socios.verificar"),
     },
+    /*
+     * Como la cola de pertenencias: el que junta los comprobantes de
+     * PolioPlus casi siempre es alguien de un club.
+     */
+    {
+      href: "/admin/polioplus",
+      texto: "PolioPlus",
+      visible: puede(sesion, "polioplus.socios"),
+    },
+    {
+      href: "/admin/distintivos",
+      texto: "Distintivos",
+      visible: puedeSinAcotar(sesion, "distintivos.editar"),
+    },
     {
       href: "/admin/pagos",
       texto: "Cómo se cobra",

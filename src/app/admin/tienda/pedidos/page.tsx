@@ -102,6 +102,8 @@ export default async function PedidosPanel() {
       cuanto: i.precioUnitarioArs * i.cantidad,
     })),
     subtotalArs: p.subtotalArs,
+    descuentoArs: p.descuentoArs,
+    descuentoMotivo: p.descuentoMotivo,
     envioArs: p.envioArs,
     recargoArs: p.recargoArs,
     totalArs: p.totalArs,

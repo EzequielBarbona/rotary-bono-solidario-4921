@@ -183,6 +183,32 @@ export const PERMISOS = {
     alcance: null,
   },
 
+  // ------------------------------------------- distintivos y PolioPlus
+  /*
+   * Las chapitas del perfil las define el distrito y no un club: una de
+   * ellas descuenta en la tienda de todos, asi que un club que pudiera
+   * crear la suya estaria haciendo un descuento sobre lo que venden los
+   * demas.
+   */
+  "distintivos.editar": {
+    etiqueta: "Administrar los distintivos",
+    detalle:
+      "Crear las chapitas del perfil (Socio PolioPlus y las que vengan), ponérselas a una cuenta y decir cuánto descuentan en la tienda.",
+    alcance: null,
+    delicado: true,
+  },
+  /*
+   * Acotado a club, como la cola de pertenencias: el que junta los
+   * comprobantes casi siempre es alguien del club, y sin acotar el unico
+   * que veria la pantalla seria el distrito.
+   */
+  "polioplus.socios": {
+    etiqueta: "Gestionar los socios PolioPlus",
+    detalle:
+      "Aprobar las inscripciones, cargar los comprobantes de aporte, llevar la cuenta de los 100 dólares y anotar cuándo llegaron el pin y el certificado.",
+    alcance: "club",
+  },
+
   "secciones.configurar": {
     etiqueta: "Decidir qué sección ve quién",
     detalle:
@@ -393,6 +419,11 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
     ],
   },
   {
+    id: "polioplus",
+    titulo: "Distintivos y socios PolioPlus",
+    permisos: ["distintivos.editar", "polioplus.socios"],
+  },
+  {
     id: "secciones",
     titulo: "Secciones del sitio",
     permisos: ["paginas.editar", "secciones.configurar", "apariencia.editar"],
@@ -555,6 +586,14 @@ export const PLANTILLAS: {
       "El presidente o el secretario de un club: corrige los datos de contacto de su club y confirma quién es socio de ahí. No ve nada de los otros clubes.",
     pideAlcance: "club",
     permisos: ["socios.ver", "socios.editar", "socios.verificar"],
+  },
+  {
+    id: "polioplus",
+    nombre: "Junta los aportes PolioPlus",
+    detalle:
+      "Aprueba las inscripciones de socios PolioPlus de su club, carga los comprobantes mes a mes y avisa cuando se juntaron los 100 dólares.",
+    pideAlcance: "club",
+    permisos: ["polioplus.socios"],
   },
   {
     id: "solo-lectura",

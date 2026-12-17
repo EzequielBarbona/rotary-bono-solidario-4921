@@ -67,6 +67,8 @@ export default async function PedidoPage({ params }: PageProps<"/pedido/[id]">) 
       envioProvincia: true,
       envioCodigoPostal: true,
       subtotalArs: true,
+      descuentoArs: true,
+      descuentoMotivo: true,
       envioArs: true,
       recargoArs: true,
       totalArs: true,
@@ -183,6 +185,13 @@ export default async function PedidoPage({ params }: PageProps<"/pedido/[id]">) 
           </ul>
           <div className="px-5 py-4 flex flex-col gap-1 text-sm border-t border-rotary-ink/10">
             <Renglon que="Productos" cuanto={pedido.subtotalArs} />
+            {pedido.descuentoArs > 0 && (
+              <Renglon
+                que={pedido.descuentoMotivo ?? "Descuento"}
+                cuanto={pedido.descuentoArs}
+                resta
+              />
+            )}
             {pedido.envioArs > 0 && <Renglon que="Envío" cuanto={pedido.envioArs} />}
             {pedido.recargoArs > 0 && (
               <Renglon que="Recargo de Mercado Pago" cuanto={pedido.recargoArs} />
@@ -240,11 +249,23 @@ export default async function PedidoPage({ params }: PageProps<"/pedido/[id]">) 
   );
 }
 
-function Renglon({ que, cuanto }: { que: string; cuanto: number }) {
+function Renglon({
+  que,
+  cuanto,
+  resta,
+}: {
+  que: string;
+  cuanto: number;
+  /** Un renglon que baja el total: en positivo y con un menos adelante. */
+  resta?: boolean;
+}) {
   return (
     <div className="flex justify-between items-baseline">
       <span className="text-foreground/80">{que}</span>
-      <span className="font-bold">{pesos(cuanto)}</span>
+      <span className={`font-bold${resta ? " text-rotary-azure" : ""}`}>
+        {resta ? "− " : ""}
+        {pesos(cuanto)}
+      </span>
     </div>
   );
 }

@@ -10,6 +10,8 @@ import {
   pertenenciaDe,
 } from "@/lib/pertenencia";
 import { perfilDe } from "@/lib/perfil";
+import { chapitasDe } from "@/lib/distintivos";
+import { Chapita } from "@/components/admin/PanelDeDistintivos";
 import { MisDatos } from "@/components/cuenta/MisDatos";
 import { ActualizarApariencia } from "@/components/cuenta/ActualizarApariencia";
 import { QuienSos } from "@/components/cuenta/QuienSos";
@@ -52,6 +54,7 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
   const perfil = await perfilDe(sesion.usuarioId);
   const apariencia = (await aparienciaDeCuenta(sesion.usuarioId)) ?? "";
   const conGoogle = persona.externas.some((e) => e.proveedor === "google");
+  const chapitas = await chapitasDe(sesion.usuarioId);
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-8">
@@ -71,6 +74,37 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
           Tu cuenta quedó creada. Si pertenecés a un club, decínoslo acá abajo:
           es lo que después te va a dar acceso a lo que es solo para socios.
         </p>
+      )}
+
+      {/*
+        * Las chapitas van arriba de todo y no al final: son lo unico de
+        * esta pantalla que la persona no cargo ella, y lo que le
+        * confirma que lo que hizo quedo reconocido.
+        */}
+      {chapitas.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold text-rotary-ink">Tus distintivos</h2>
+          <ul className="flex flex-wrap gap-2">
+            {chapitas.map((c) => (
+              <li key={c.slug} className="flex">
+                <Chapita nombre={c.nombre} color={c.color} icono={c.icono} />
+              </li>
+            ))}
+          </ul>
+          {chapitas.some((c) => c.descuentoPorciento > 0) && (
+            <p className="text-sm text-rotary-ink/70 text-pretty">
+              Con{" "}
+              {chapitas.find((c) => c.descuentoPorciento > 0)!.nombre} tenés{" "}
+              {
+                chapitas.reduce(
+                  (max, c) => Math.max(max, c.descuentoPorciento),
+                  0
+                )
+              }
+              % de descuento en la tienda, en todo lo que lo acepte.
+            </p>
+          )}
+        </section>
       )}
 
       <section className="flex flex-col gap-3">

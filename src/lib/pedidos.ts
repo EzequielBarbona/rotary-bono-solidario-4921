@@ -30,6 +30,8 @@ export const CAMPOS_PEDIDO = {
   envioNotas: true,
   envioMetodo: true,
   subtotalArs: true,
+  descuentoArs: true,
+  descuentoMotivo: true,
   envioArs: true,
   recargoArs: true,
   totalArs: true,

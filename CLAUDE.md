@@ -144,6 +144,12 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
 | `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
+| `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Rotashop, Intercambios y becas). |
+| `lib/distintivos-tipos.ts` | **Las chapitas del perfil** en funciones puras y sin Prisma: los colores, el descuento que corresponde y el año rotario de una fecha. |
+| `lib/distintivos.ts` | Las chapitas contra la base: ponerlas, vencerlas, y qué descuento le toca a quien mira. |
+| `lib/polioplus-socios.ts` | **Los socios PolioPlus**: la carta compromiso, la cuenta por año rotario y qué está esperando cada uno. |
+| `lib/polioplus-aportes.ts` | Guardar un comprobante de aporte. Lo usan las dos puertas: el socio y el gestor. |
+| `components/tienda/AvisoPolioPlus.tsx` | La publicidad del descuento. Sin `use client`: la usan el catálogo, el carrito y el checkout. |
 | `lib/pesos.ts` | Un monto como "$ 51.000", **a mano** para que el servidor y el navegador escriban igual. |
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
@@ -162,8 +168,11 @@ panel, `/subastas` las subastas a beneficio,
 comprobante de un pedido, `/terminos` y `/arrepentimiento` lo que pide la
 ley, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
-`/rotary`, `/rotaract`, `/interact`, `/intercambios` y `/becas` son las
-secciones del distrito que todavía no tienen contenido.
+`/socio-polioplus` es la inscripción y los aportes de cada socio
+PolioPlus, `/rotashop`, `/rotary/comite` e `/intercambios-y-becas` son
+páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
+`/becas` son las secciones del distrito que todavía no tienen
+contenido.
 
 ## Las campañas
 
@@ -1197,10 +1206,25 @@ está roto.
 Arriba de todo, en todas las pantallas menos el panel, está la barra con
 las secciones (`components/MenuDelSitio.tsx` arma la lista,
 `BarraDelSitio.tsx` la dibuja). En el celular se despliega con un botón:
-con nueve secciones, una fila que se corre al costado esconde justo las
-últimas y nadie se entera de que hay más. El orden es el del distrito
-—primero quiénes somos, después los programas, al final lo que se hace
-hoy— y no el de `SECCIONES`.
+una fila que se corre al costado esconde justo las últimas y nadie se
+entera de que hay más. El orden es el del distrito —primero quiénes
+somos, después los programas, al final lo que se hace hoy— y no el de
+`SECCIONES`.
+
+**Son siete entradas y ninguna se despliega: cada padre es su propia
+página.** Inicio, Rotary, Rotaract, Interact, Intercambios y becas,
+Rotashop y Calendario. Lo que colgaría de un menú desplegable está en
+una página índice con tarjetas (`components/IndiceDeSeccion.tsx`):
+`/rotary` lleva al comité y de ahí a la revista, `/rotashop` a bonos,
+tienda y subastas. Un desplegable es lo que no se puede usar con el dedo
+en un celular, que es desde donde se entra casi siempre, y además deja
+sin lugar propio a la sección padre. Con la página índice el link se
+reparte por WhatsApp y lleva a algo.
+
+Cada entrada se ofrece si quien mira ve **alguna** de sus secciones
+(`secciones: SeccionId[]`), y se pinta como activa también en las rutas
+de adentro (`tambien: string[]`): sin eso, estar en `/tienda` no
+iluminaba Rotashop y la barra parecía apagada.
 
 **Esa barra es lo que volvió dinámico el layout raíz.** Una barra que
 muestra distinto según quién mira no puede venir de un caché
@@ -1222,6 +1246,122 @@ Las cinco comparten el permiso `paginas.editar` y no uno cada una:
 todavía no hay nada que editar, y cinco casilleros que no abren nada son
 cinco casilleros que alguien tilda sin saber para qué. Cuando una crezca
 y tenga formulario propio, se le agrega el suyo.
+
+## Los distintivos del perfil y los socios PolioPlus
+
+Una persona puede llevar **chapitas** en su perfil, y una chapita puede
+darle descuento en la tienda. La primera es la de **Socio PolioPlus**,
+pero el catálogo es abierto: las chapitas se crean y se editan en
+`/admin/distintivos` (`distintivos.editar`, sin acotar), no se escriben
+en el código. El día que el distrito quiera una de "Socio Paul Harris" o
+"Donante Extraordinario" no hay que tocar nada.
+
+- **El descuento es el mayor y no la suma.** Dos chapitas del 10% no son
+  20% (`descuentoDe()`). Sumar porcentajes es como se termina regalando
+  un producto el día que alguien crea la tercera chapita sin acordarse
+  de las otras dos.
+- **Una chapita no se borra de una persona: se le pone fecha de fin**
+  (`hastaAt`). Fue socia ese año y eso no deja de ser cierto; lo que
+  deja de valer es el descuento.
+- **Los colores salen de una lista cerrada**, por lo mismo que los de
+  una rifa: lo elegido termina adentro de un `className` y quien carga
+  esto no escribe CSS.
+- **Se le pone a alguien por correo o usuario, nunca por nombre.** Hay
+  dos "María González" en el distrito.
+- Las funciones puras viven en `lib/distintivos-tipos.ts` (sin Prisma),
+  porque la chapita se dibuja en componentes de cliente: es la trampa de
+  siempre.
+
+### El compromiso de un socio PolioPlus
+
+Son **cien dólares por año rotario** al Fondo PolioPlus hasta que la
+polio esté erradicada. Casi nadie los manda de una vez: transfiere algo
+todos los meses, alguien junta los comprobantes y, cuando llegan a los
+100, se los pasa al coordinador de zona, que devuelve el pin y el
+certificado. Eso se llevaba en un cuaderno; `lib/polioplus-socios.ts` es
+ese cuaderno y el panel sólo lo dibuja.
+
+La persona se inscribe en **`/socio-polioplus`**, que es una pantalla
+propia y no un formulario de Google: el texto que firma, la fecha en que
+lo firmó y lo que aportó después tienen que quedar en el mismo lugar.
+
+- **La carta compromiso está escrita en el código y se copia entera en
+  la fila de cada socio** (`cartaTexto`). Es el texto de un compromiso,
+  no una configuración: corregirle una coma mañana no puede cambiar a
+  qué se comprometió el que firmó hoy.
+- **El año rotario empieza el 1 de julio y se calcula en horario
+  argentino** (`anioRotarioDe()`). Una transferencia del 30 de junio a
+  las 22 cae el 1 de julio en UTC y se contaría en el año siguiente, que
+  es justo el borde donde se cierra el compromiso.
+- **Sólo suman los aportes aceptados.** Hasta que el gestor no mira la
+  captura no hay plata: el socio puede haber subido la equivocada, y una
+  barra que llega a 100 con un comprobante que nadie miró es la forma de
+  mandarle al coordinador de zona una tanda que no existe.
+- **Los dólares de cada aporte los escribe una persona, no una
+  cotización.** El dólar que vale es el que le reconoce Rotary ese mes,
+  que no es el del día ni el del banco.
+- **Hay dos puertas para cargar un comprobante y una sola función que
+  guarda** (`guardarAporte()`): el socio lo sube desde su pantalla y
+  queda sin revisar; el gestor lo carga por alguien que se lo mandó por
+  WhatsApp y queda aceptado en el acto, porque lo está mirando. Dos
+  copias de esto terminan con una validando el tamaño de la imagen y la
+  otra no. Al gestor la captura le es **opcional**: a veces sólo tiene el
+  extracto del banco a la vista, y obligarlo termina en una foto de la
+  pantalla para poder guardar.
+- **La captura va en la base y no en Blob**, igual que la de un pedido:
+  es la transferencia de una persona y no tiene por qué quedar en una URL
+  pública. Se sirve por `/api/admin/polioplus/aporte/<id>/comprobante`,
+  que contesta 404 —y no 401— cuando el permiso no cubre ese club.
+- **El panel se abre en lo que espera algo** (`queEsperaElSocio()`) y las
+  fichas arrancan cerradas, como los pedidos. Pero **la ficha que se toca
+  queda abierta**: cada operación puede dejar al socio sin nada
+  esperando, y sin eso la tarjeta se cierra sola justo cuando la persona
+  está mirando el resultado.
+- **Un comprobante que no sirve no se borra: queda con la nota de por
+  qué.** El socio la ve en su pantalla y es lo único que le explica que
+  tiene que volver a subirlo; borrado, cree que se perdió solo.
+- **El permiso es `polioplus.socios`, acotado a un club**, y se chequea
+  contra el titular leído de la base (`puedeSobreTitular()`). Los ids son
+  correlativos: un titular que llegara en el cuerpo convertiría el
+  permiso sobre un club en el permiso sobre todos. Un socio sin titular
+  lo gestiona el distrito.
+- **Aprobar la inscripción es lo que le pone la chapita**, y darlo de
+  baja es lo que se la vence. Al socio sin cuenta no se le puede poner
+  ninguna: es socio igual, lo que no va a ver es el descuento, porque el
+  descuento se aplica a una sesión.
+
+### El descuento en la tienda
+
+Arriba del catálogo, del carrito y del checkout va el mismo cartel
+(`components/tienda/AvisoPolioPlus.tsx`), y el porcentaje sale de la
+chapita: subirlo al 15% es editar la chapita, no tres pantallas. El
+cartel no desaparece cuando la persona ya es socia: pasa a decirle que
+el descuento ya está aplicado, porque un descuento que aparece en el
+total sin que nada lo explique se lee como un precio mal calculado.
+
+- **Cada producto dice si lo permite** (`aceptaDescuentos`, un casillero
+  en el formulario del panel). Por omisión entra: la tienda le promete el
+  descuento al socio y un producto que se carga sin pensarlo tiene que
+  cumplirlo. Se destilda lo que se vende al costo.
+- **Se descuenta antes del envío y antes del recargo.** El envío lo cobra
+  el correo y no el club, y el recargo de Mercado Pago se calcula sobre
+  lo que de verdad se le pasa a la tarjeta.
+- **La cuenta la hace una sola función** (`descuentoDelPedido()`, en el
+  archivo sin Prisma), que corren la pantalla del carrito, la del
+  checkout y la ruta que crea el pedido. Es la misma regla que
+  `porQueNoEntra()` en las subastas: si cada una hiciera su cuenta, el
+  comprador vería un total y pagaría otro.
+- **La chapita sale de la sesión, nunca del cuerpo del pedido.** Un
+  descuento que el navegador pudiera declarar es un descuento que
+  cualquiera se pone escribiendo una línea en la consola.
+- **El pedido guarda cuánto se descontó y por qué**
+  (`descuentoArs`, `descuentoMotivo`), como guarda el recargo: el
+  comprobante de hace un año tiene que seguir explicando su total.
+
+```bash
+node ./scripts/respaldo.mjs             # siempre primero
+node ./scripts/migrar-distintivos.mjs   # 5 tablas nuevas + 3 columnas; siembra la chapita socio-polioplus
+```
 
 ## El panel: cuentas y permisos
 

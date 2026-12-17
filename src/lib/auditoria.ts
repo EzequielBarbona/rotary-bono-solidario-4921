@@ -154,6 +154,19 @@ export const ACCION = {
   vendedorActivado: "vendedor.activar",
   vendedorDesactivado: "vendedor.desactivar",
 
+  distintivoCreado: "distintivo.crear",
+  distintivoEditado: "distintivo.editar",
+  distintivoOtorgado: "distintivo.otorgar",
+  distintivoSacado: "distintivo.sacar",
+
+  polioInscripcion: "polioplus.inscribir",
+  polioDecidida: "polioplus.decidir",
+  polioAporteCargado: "polioplus.aporte",
+  polioAporteDecidido: "polioplus.aporte-decidir",
+  polioComprobanteVisto: "polioplus.ver-comprobante",
+  polioEnviado: "polioplus.enviar",
+  polioPinRecibido: "polioplus.pin",
+
   cuentaMpConectada: "pagos.conectar",
   cuentaMpDesconectada: "pagos.desconectar",
   recargoEditado: "pagos.recargo",

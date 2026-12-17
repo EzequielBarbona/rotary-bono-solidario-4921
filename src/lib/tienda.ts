@@ -157,6 +157,7 @@ export const CAMPOS_PRODUCTO = {
   descripcion: true,
   precioArs: true,
   estado: true,
+  aceptaDescuentos: true,
   esFisico: true,
   pesoGramos: true,
   largoCm: true,
