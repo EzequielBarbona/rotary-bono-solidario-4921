@@ -20,7 +20,7 @@ const SIN_BARRA = ["/admin", "/flyer", "/entrar", "/crear-cuenta"];
 export function BarraDelSitio({
   enlaces,
 }: {
-  enlaces: { href: string; texto: string }[];
+  enlaces: { href: string; texto: string; tambien?: string[] }[];
 }) {
   const pathname = usePathname();
   /*
@@ -37,8 +37,15 @@ export function BarraDelSitio({
     return null;
   }
 
-  const activo = (href: string) =>
-    pathname === href || pathname?.startsWith(`${href}/`);
+  /*
+   * La barra es plana y las pantallas de adentro conservan su URL de
+   * siempre (/informativo, /tienda), asi que sin `tambien` leer la
+   * revista dejaria toda la barra apagada y el lector no sabria por
+   * donde entro.
+   */
+  const bajo = (p: string) => pathname === p || pathname?.startsWith(`${p}/`);
+  const activo = (e: { href: string; tambien?: string[] }) =>
+    bajo(e.href) || (e.tambien ?? []).some(bajo);
 
   return (
     <nav
@@ -85,9 +92,9 @@ export function BarraDelSitio({
             <li key={e.href}>
               <Link
                 href={e.href}
-                aria-current={activo(e.href) ? "page" : undefined}
+                aria-current={activo(e) ? "page" : undefined}
                 className={`block py-1.5 text-sm font-bold hover:underline ${
-                  activo(e.href) ? "text-rotary-gold" : "text-white/90"
+                  activo(e) ? "text-rotary-gold" : "text-white/90"
                 }`}
               >
                 {e.texto}

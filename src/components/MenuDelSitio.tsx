@@ -4,31 +4,55 @@ import { seccionesQueVeo, type SeccionId } from "@/lib/secciones";
 /*
  * Que secciones se ofrecen en la barra de arriba, y en que orden.
  *
- * El orden es el del distrito y no el de SECCIONES: primero quienes
- * somos (las tres ramas), despues los programas, y al final lo que se
- * hace hoy.
+ * La barra es **plana**: siete items y ningun desplegable. Lo que
+ * cuelga de una seccion se lista adentro de su pantalla
+ * (`IndiceDeSeccion`), no en un menu que se abre. Un desplegable de dos
+ * niveles en un celular se abre con el dedo encima de lo que uno queria
+ * tocar, y la mitad de las visitas son desde el telefono.
  *
- * El texto es corto a proposito: en la barra entra "Bonos", no
- * "Rifas y bonos".
+ * El orden es el del distrito y no el de SECCIONES: primero quienes
+ * somos (las tres ramas), despues los programas, despues lo que se
+ * vende y al final la agenda.
+ *
+ * `secciones` es que secciones tiene que poder ver alguien para que el
+ * item valga la pena: con una sola alcanza, porque la pantalla de
+ * adentro filtra sus tarjetas. Sin eso, "Rotashop" llevaria a un 404
+ * para el que no puede ver ni bonos ni tienda ni subastas.
  */
-const MENU: { id: SeccionId; href: string; texto: string }[] = [
-  { id: "rotary", href: "/rotary", texto: "Rotary" },
-  { id: "rotaract", href: "/rotaract", texto: "Rotaract" },
-  { id: "interact", href: "/interact", texto: "Interact" },
-  { id: "intercambios", href: "/intercambios", texto: "Intercambios" },
-  { id: "becas", href: "/becas", texto: "Becas" },
-  { id: "rifas", href: "/bonos", texto: "Bonos" },
-  { id: "tienda", href: "/tienda", texto: "Tienda" },
-  { id: "subastas", href: "/subastas", texto: "Subastas" },
-  { id: "informativo", href: "/informativo", texto: "Informativo" },
-  { id: "calendario", href: "/calendario", texto: "Calendario" },
+const MENU: {
+  secciones: SeccionId[];
+  href: string;
+  texto: string;
+  /** Otras rutas que son "estar adentro" de este item, para marcarlo. */
+  tambien?: string[];
+}[] = [
+  {
+    secciones: ["rotary", "informativo"],
+    href: "/rotary",
+    texto: "Rotary",
+    tambien: ["/informativo"],
+  },
+  { secciones: ["rotaract"], href: "/rotaract", texto: "Rotaract" },
+  { secciones: ["interact"], href: "/interact", texto: "Interact" },
+  {
+    secciones: ["intercambios", "becas"],
+    href: "/intercambios-y-becas",
+    texto: "Intercambios y becas",
+    tambien: ["/intercambios", "/becas"],
+  },
+  {
+    secciones: ["rifas", "tienda", "subastas"],
+    href: "/rotashop",
+    texto: "Rotashop",
+    tambien: ["/bonos", "/bono", "/tienda", "/subastas", "/carrito", "/comprar"],
+  },
+  { secciones: ["calendario"], href: "/calendario", texto: "Calendario" },
 ];
 
 export async function MenuDelSitio() {
   const veo = await seccionesQueVeo();
-  const enlaces = MENU.filter((m) => veo.has(m.id)).map(({ href, texto }) => ({
-    href,
-    texto,
-  }));
+  const enlaces = MENU.filter((m) => m.secciones.some((s) => veo.has(s))).map(
+    ({ href, texto, tambien }) => ({ href, texto, tambien })
+  );
   return <BarraDelSitio enlaces={enlaces} />;
 }

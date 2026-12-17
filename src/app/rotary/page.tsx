@@ -1,19 +1,27 @@
-import { EnPreparacion } from "@/components/EnPreparacion";
-import { exigirSeccion } from "@/lib/secciones";
+import { notFound } from "next/navigation";
+import { IndiceDeSeccion, type TarjetaDeIndice } from "@/components/IndiceDeSeccion";
+import { seccionesQueVeo, veoLaSeccion } from "@/lib/secciones";
 
 /*
  * Rotary en el Distrito 4921.
  *
- * El contenido lo carga el distrito; por ahora la pantalla dice que
- * viene. El lugar se designa igual para que el menu del sitio ya la
- * liste y el link lleve a algun lado. Ver "Quien ve cada seccion" en
- * CLAUDE.md.
+ * Es la pantalla indice de Rotary: adentro va el Comite de La Fundacion
+ * Rotaria —que es lo unico que hoy tiene contenido— y el resto todavia
+ * se esta escribiendo. Por eso lista tarjetas y ademas dice que falta,
+ * en vez de ser solo un cartel de "en preparacion" como Rotaract e
+ * Interact: esconder la revista detras de ese cartel seria esconder lo
+ * unico que hay.
+ *
+ * No usa `exigirSeccion("rotary")` sola: si el distrito reservara la
+ * seccion Rotary pero dejara abierta la revista, el link del comite
+ * desapareceria del menu sin que nadie lo haya decidido.
  */
 
 export const dynamic = "force-dynamic";
 
 const TITULO = "Rotary en el Distrito 4921";
-const BAJADA = "Qué es Rotary en el Distrito 4921, los clubes que lo forman y cómo sumarse.";
+const BAJADA =
+  "Los clubes rotarios del distrito, qué hacen en sus comunidades y el Comité de La Fundación Rotaria.";
 
 export const metadata = {
   title: TITULO,
@@ -30,18 +38,38 @@ export const metadata = {
 };
 
 export default async function RotaryPage() {
-  await exigirSeccion("rotary");
+  const veo = await seccionesQueVeo();
+  const veoRotary = await veoLaSeccion("rotary");
+  const hayComite = veo.has("informativo") || veo.has("calendario");
+
+  if (!veoRotary && !hayComite) notFound();
+
+  const tarjetas: TarjetaDeIndice[] = hayComite
+    ? [
+        {
+          href: "/rotary/comite",
+          titulo: "Comité de La Fundación Rotaria",
+          detalle:
+            "El comité del distrito: su revista mensual con los números club por club, y qué hace con lo que se dona.",
+        },
+      ]
+    : [];
 
   return (
-    <EnPreparacion
-      titulo="Rotary en el Distrito 4921"
-      bajada="Los clubes rotarios del distrito, qué hacen en sus comunidades y cómo sumarse a uno."
-      loQueVaAVenir={[
-        "Qué es Rotary y qué hace un club rotario en su ciudad.",
-        "Los clubes del distrito, con dónde y cuándo se reúne cada uno.",
-        "Las autoridades del distrito y cómo contactarlas.",
-        "Cómo sumarse a un club.",
-      ]}
+    <IndiceDeSeccion
+      titulo={TITULO}
+      bajada={BAJADA}
+      tarjetas={tarjetas}
+      loQueVaAVenir={
+        veoRotary
+          ? [
+              "Qué es Rotary y qué hace un club rotario en su ciudad.",
+              "Los clubes del distrito, con dónde y cuándo se reúne cada uno.",
+              "Las autoridades del distrito y cómo contactarlas.",
+              "Cómo sumarse a un club.",
+            ]
+          : undefined
+      }
     />
   );
 }
