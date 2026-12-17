@@ -6,6 +6,7 @@ import {
   paraInputFecha,
   paraInputHora,
 } from "@/lib/dates";
+import { vendedoresDelPanel } from "@/lib/tienda";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
 import { PanelDeCalendario, type EventoEnPanel } from "@/components/admin/PanelDeCalendario";
@@ -41,6 +42,52 @@ export default async function CalendarioPanel() {
   });
   const pedidos = new Map(porEvento.map((p) => [p.eventoId, p._count._all]));
 
+  /*
+   * Los anotados, en una sola consulta por lo mismo. Se suman los
+   * lugares y no las filas: una inscripcion puede llevar cuatro
+   * entradas, y lo que el cupo cuenta son los lugares.
+   */
+  const inscriptosPorEvento = await prisma.inscripcionEvento.groupBy({
+    by: ["eventoId"],
+    _count: { _all: true },
+    _sum: { cantidad: true },
+    where: { estado: { in: ["PENDIENTE", "CONFIRMADA"] } },
+  });
+  const tomados = new Map(inscriptosPorEvento.map((i) => [i.eventoId, i._sum.cantidad ?? 0]));
+
+  // Las de cualquier estado, que son las que traban el borrado.
+  const filasPorEvento = await prisma.inscripcionEvento.groupBy({
+    by: ["eventoId"],
+    _count: { _all: true },
+  });
+  const inscriptos = new Map(filasPorEvento.map((i) => [i.eventoId, i._count._all]));
+
+  /*
+   * Lo que espera que alguien del panel haga algo es el comprobante
+   * subido y todavia sin mirar. Lo demas que esta pendiente espera al que
+   * se anoto, no al distrito: es la misma regla que el aviso al celular
+   * de los pedidos.
+   */
+  const porMirarPorEvento = await prisma.inscripcionEvento.groupBy({
+    by: ["eventoId"],
+    _count: { _all: true },
+    where: {
+      estado: "PENDIENTE",
+      medioPago: "TRANSFERENCIA",
+      receiptMimeType: { not: null },
+    },
+  });
+  const porMirar = new Map(porMirarPorEvento.map((i) => [i.eventoId, i._count._all]));
+
+  /*
+   * Quien puede cobrar una entrada es el mismo que vende en la tienda:
+   * la cuenta de Mercado Pago y el CBU cuelgan del titular, no del
+   * evento. Un titular sin ficha no tiene con que cobrar.
+   */
+  const titulares = (await vendedoresDelPanel())
+    .filter((v) => v.activo)
+    .map((v) => ({ titular: v.titular, nombre: v.nombre }));
+
   const anioActual = new Date().getUTCFullYear();
 
   /*
@@ -65,6 +112,14 @@ export default async function CalendarioPanel() {
     provincia: e.provincia ?? "",
     habilitaRetiro: e.habilitaRetiro,
     fechaRetiroHasta: e.retiroHastaAt ? paraInputFecha(e.retiroHastaAt) : "",
+    inscripcion: e.inscripcion,
+    inscripcionUrl: e.inscripcionUrl ?? "",
+    fechaInscripcionDesde: e.inscripcionDesdeAt ? paraInputFecha(e.inscripcionDesdeAt) : "",
+    fechaInscripcionHasta: e.inscripcionHastaAt ? paraInputFecha(e.inscripcionHastaAt) : "",
+    cupo: e.cupo === null ? "" : String(e.cupo),
+    precioArs: e.precioArs === 0 ? "" : String(e.precioArs),
+    titularCobro: e.titularCobro ?? "",
+    preguntaExtra: e.preguntaExtra ?? "",
     ramas: e.ramas,
     tipo: e.tipo,
     modalidad: e.modalidad,
@@ -80,13 +135,18 @@ export default async function CalendarioPanel() {
     cuando: formatArtDiaLargo(e.inicioAt, anioActual),
     yaPaso: yaPaso(e),
     pedidos: pedidos.get(e.id) ?? 0,
+    anotados: tomados.get(e.id) ?? 0,
+    inscriptos: inscriptos.get(e.id) ?? 0,
+    esperando: porMirar.get(e.id) ?? 0,
   }));
 
   return (
     <PanelDeCalendario
       eventos={paraElPanel}
+      titulares={titulares}
       puedeEditar={puedeSinAcotar(sesion, "calendario.editar")}
       puedePublicar={puedeSinAcotar(sesion, "calendario.publicar")}
+      puedeInscripciones={puedeSinAcotar(sesion, "calendario.inscripciones")}
     />
   );
 }

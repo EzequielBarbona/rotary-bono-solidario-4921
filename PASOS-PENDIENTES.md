@@ -128,6 +128,7 @@ node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que pagin
 node ./scripts/migrar-comite-subcomite.mjs       # 1 columna de texto: en que subcomite esta cada integrante
 node ./scripts/migrar-tienda-cobro.mjs            # 2 columnas opcionales en TiendaVendedor: a donde transfiere el comprador
 node ./scripts/migrar-distintivos.mjs            # 5 tablas nuevas (chapitas y socios PolioPlus) + 3 columnas; siembra la chapita "socio-polioplus"
+node ./scripts/migrar-eventos-inscripcion.mjs    # 1 tabla nueva (InscripcionEvento) + 8 columnas opcionales en EventoDistrito
 ```
 
 Si alguno corta con `ROLLBACK`, **no insistir ni "arreglarlo a mano"**:
@@ -141,7 +142,7 @@ las recibió. El orden completo, de más vieja a más nueva, es:
 `migrar-cuentas` → `migrar-perfil` → `migrar-campanias` →
 `migrar-sorteos` → `migrar-informativo-secciones` →
 `migrar-comite-subcomite` → `migrar-tienda-cobro` →
-`migrar-distintivos`. Correr solo las que
+`migrar-distintivos` → `migrar-eventos-inscripcion`. Correr solo las que
 falten; las ya aplicadas no hacen nada.
 
 ### 1.3 Verificar que no quedó nada pendiente
@@ -338,6 +339,12 @@ atajos y no quedan guardadas):
   descuento se la cobra la tienda a todos los clubes que vendan.
 - `campanias.editar`, acotado a la campaña o al club — a quien arme
   rifas nuevas desde `/admin/campanias`.
+- `calendario.inscripciones`, sin acotar — **a quien atienda a los que
+  se anotan a un evento**: confirma los pagos de las entradas y marca
+  quién llegó, en `/admin/calendario/<evento>/inscripciones`. Sin esto
+  nadie ve la lista y nadie recibe el aviso de "hay un comprobante de
+  una entrada para mirar". Es delicado: la lista lleva el correo, el
+  teléfono y el DNI de cada anotado.
 - `sorteo.configurar` y `sorteo.publicar`, acotados a la campaña — al
   que anota qué sorteo de la quiniela define cada rifa y al que después
   confirma el número ganador en `/admin/sorteos`. Sin esto el ganador

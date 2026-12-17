@@ -5,8 +5,9 @@ import { confirmarOrden } from "@/lib/confirmar-orden";
 import { comoTitular, titularDeCampania } from "@/lib/titular";
 import { ACCION, registrar } from "@/lib/auditoria";
 import { cuentaDeCobro, traerPago } from "@/lib/mercadopago";
-import { avisarPorCampania, avisarPorTitular } from "@/lib/push";
+import { avisarPorCampania, avisarPorPermiso, avisarPorTitular } from "@/lib/push";
 import { confirmarPedido } from "@/lib/confirmar-pedido";
+import { confirmarInscripcion } from "@/lib/inscripciones";
 import { pesos } from "@/lib/pesos";
 
 /**
@@ -131,6 +132,11 @@ export async function POST(request: Request) {
      */
     if (pago.pedidoId) {
       return await acreditarPedido({ pagoId, pago, titular });
+    }
+
+    // Una entrada a un evento: "inscripcion:<id>".
+    if (pago.inscripcionId) {
+      return await acreditarInscripcion({ pagoId, pago, titular });
     }
 
     if (!pago.ordenId) {
@@ -288,4 +294,91 @@ async function acreditarPedido({
     etiqueta: `pedido-${pedido.id}`,
   });
   return NextResponse.json({ ok: true, pedidoAcreditado: pedido.id });
+}
+
+/**
+ * Acreditar una entrada a un evento.
+ *
+ * Los mismos tres controles que un pedido —que exista, que sea de quien
+ * cobro, que el monto alcance— con una diferencia: quien cobra no esta
+ * en la inscripcion sino en el evento (`titularCobro`), porque la plata
+ * de las entradas es del que organiza y no del que se anota.
+ */
+async function acreditarInscripcion({
+  pagoId,
+  pago,
+  titular,
+}: {
+  pagoId: string;
+  pago: { inscripcionId: number | null; monto: number; estado: string };
+  titular: string;
+}) {
+  const inscripcion = await prisma.inscripcionEvento.findUnique({
+    where: { id: pago.inscripcionId! },
+    select: {
+      id: true,
+      totalArs: true,
+      mpPagoId: true,
+      cantidad: true,
+      evento: { select: { slug: true, titulo: true, titularCobro: true } },
+    },
+  });
+  if (!inscripcion) {
+    console.warn(
+      `[mercadopago] pago ${pagoId} apunta a la inscripcion ${pago.inscripcionId}, que no existe`
+    );
+    return NextResponse.json({ ok: true, aviso: "inscripcion inexistente" });
+  }
+  if (inscripcion.evento.titularCobro !== titular) {
+    console.warn(
+      `[mercadopago] pago ${pagoId} de ${titular} apunta a un evento de ${inscripcion.evento.titularCobro}`
+    );
+    return NextResponse.json({ ok: true, aviso: "el evento es de otro titular" });
+  }
+  if (inscripcion.mpPagoId === pagoId) {
+    return NextResponse.json({ ok: true, repetido: true });
+  }
+
+  if (pago.monto + 0.01 < inscripcion.totalArs) {
+    console.warn(
+      `[mercadopago] pago ${pagoId} por ${pago.monto} para una inscripcion de ${inscripcion.totalArs}`
+    );
+    await registrar({
+      actor: { usuarioId: null, nombre: "Mercado Pago" },
+      accion: ACCION.pagoAcreditado,
+      objeto: "inscripcion",
+      objetoId: inscripcion.id,
+      detalle: {
+        rechazado: "el monto no alcanza",
+        pagoId,
+        pagado: pago.monto,
+        esperado: inscripcion.totalArs,
+      },
+    });
+    return NextResponse.json({ ok: true, aviso: "monto insuficiente" });
+  }
+
+  const resultado = await confirmarInscripcion({
+    inscripcionId: inscripcion.id,
+    actor: { usuarioId: null, nombre: "Mercado Pago" },
+    detalle: { mpPagoId: pagoId, mpMonto: pago.monto, via: "mercadopago" },
+    mp: { pagoId, estado: pago.estado },
+  });
+  if (!resultado.ok) {
+    console.log(`[mercadopago] la inscripcion ${inscripcion.id} ya no estaba pendiente`, resultado);
+    return NextResponse.json({ ok: true, aviso: resultado.motivo });
+  }
+
+  /*
+   * Se avisa aunque nadie tenga que hacer nada: es la unica forma de ver
+   * que las entradas se estan vendiendo. El permiso es el mismo que abre
+   * la lista de anotados, asi que recibe quien la atiende.
+   */
+  await avisarPorPermiso("calendario.inscripciones", {
+    titulo: "Se anotó alguien y ya pagó",
+    cuerpo: `${inscripcion.cantidad === 1 ? "Un lugar" : `${inscripcion.cantidad} lugares`} en ${inscripcion.evento.titulo}, por ${pesos(inscripcion.totalArs)}.`,
+    url: `/admin/calendario/${inscripcion.evento.slug}/inscripciones`,
+    etiqueta: `inscripcion-${inscripcion.id}`,
+  });
+  return NextResponse.json({ ok: true, inscripcionAcreditada: inscripcion.id });
 }

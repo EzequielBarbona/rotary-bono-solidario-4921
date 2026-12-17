@@ -111,6 +111,12 @@ export const ACCION = {
   eventoPublicado: "evento.publicar",
   eventoDespublicado: "evento.despublicar",
   eventoBorrado: "evento.borrar",
+  inscripcionCreada: "inscripcion.crear",
+  inscripcionConfirmada: "inscripcion.confirmar",
+  inscripcionCancelada: "inscripcion.cancelar",
+  inscripcionVencida: "inscripcion.vencer",
+  inscripcionAcreditada: "inscripcion.acreditar",
+  comprobanteDeInscripcionVisto: "inscripcion.ver-comprobante",
 
   campaniaCreada: "campania.crear",
   campaniaEditada: "campania.editar",

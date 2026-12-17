@@ -22,6 +22,7 @@ import { conLimite } from "@/lib/con-limite";
 // siga pidiendo todo a este archivo y no tenga que saber de la division.
 export * from "@/lib/calendario-tipos";
 import type { Modalidad, Rama, TipoEvento } from "@/lib/calendario-tipos";
+import type { ModoInscripcion } from "@/lib/inscripciones-tipos";
 
 export type RenglonDeCronograma = {
   id: number;
@@ -46,6 +47,14 @@ export type Evento = {
   provincia: string | null;
   habilitaRetiro: boolean;
   retiroHastaAt: Date | null;
+  inscripcion: ModoInscripcion;
+  inscripcionUrl: string | null;
+  inscripcionDesdeAt: Date | null;
+  inscripcionHastaAt: Date | null;
+  cupo: number | null;
+  precioArs: number;
+  titularCobro: string | null;
+  preguntaExtra: string | null;
   publicado: boolean;
   ramas: Rama[];
   tipo: TipoEvento;
@@ -68,6 +77,14 @@ const CAMPOS = {
   provincia: true,
   habilitaRetiro: true,
   retiroHastaAt: true,
+  inscripcion: true,
+  inscripcionUrl: true,
+  inscripcionDesdeAt: true,
+  inscripcionHastaAt: true,
+  cupo: true,
+  precioArs: true,
+  titularCobro: true,
+  preguntaExtra: true,
   publicado: true,
   ramas: true,
   tipo: true,

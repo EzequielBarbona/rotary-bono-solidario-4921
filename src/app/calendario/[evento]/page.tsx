@@ -13,6 +13,12 @@ import {
 import { formatArtDiaLargo, formatArtDate, paraInputHora } from "@/lib/dates";
 import { AgregarAlCalendario } from "@/components/calendario/AgregarAlCalendario";
 import { exigirSeccion } from "@/lib/secciones";
+import { pesos } from "@/lib/pesos";
+import {
+  entradasTomadas,
+  liberarInscripcionesVencidas,
+  lugaresLibres,
+} from "@/lib/inscripciones";
 
 /*
  * Un evento del calendario, con su propia direccion.
@@ -70,6 +76,17 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
   const mismoDia = e.finAt ? dia(e.finAt) === dia(e.inicioAt) : true;
   const paso = yaPaso(e);
 
+  /*
+   * El cupo se cuenta solo cuando el evento toma inscripciones aca: en
+   * un evento al que se va sin anotarse, esto seria una consulta de mas
+   * en cada visita para no mostrar nada.
+   */
+  let libres: number | null = null;
+  if (e.inscripcion === "PROPIA" && !paso) {
+    await liberarInscripcionesVencidas();
+    libres = lugaresLibres(e.cupo, await entradasTomadas(e.id));
+  }
+
   return (
     <main className="flex-1 flex flex-col">
       <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
@@ -120,6 +137,55 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
       </header>
 
       <div className="max-w-3xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-8">
+        {/*
+          La inscripcion va arriba de todo y no al final: es lo que la
+          persona vino a hacer, y abajo del cronograma de una conferencia
+          de dos dias no la encuentra nadie.
+        */}
+        {!paso && e.inscripcion === "EXTERNA" && e.inscripcionUrl && (
+          <a
+            href={e.inscripcionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start rounded-full bg-rotary-gold px-6 py-3 font-extrabold text-rotary-ink hover:brightness-95"
+          >
+            Anotarme ›
+          </a>
+        )}
+
+        {!paso && e.inscripcion === "PROPIA" && (
+          <section className="rounded-2xl border-2 border-rotary-gold bg-rotary-gold/10 p-5 flex flex-col gap-3">
+            <h2 className="font-extrabold text-rotary-ink">
+              {e.precioArs > 0
+                ? `Entrada: ${pesos(e.precioArs)} por persona`
+                : "Hay que anotarse, y es gratis"}
+            </h2>
+            {libres !== null && (
+              <p className="text-sm text-foreground/80">
+                {libres === 0
+                  ? "Ya no quedan lugares."
+                  : libres === 1
+                    ? "Queda un solo lugar."
+                    : `Quedan ${libres} lugares de ${e.cupo}.`}
+              </p>
+            )}
+            {e.inscripcionHastaAt && libres !== 0 && (
+              <p className="text-sm text-foreground/80">
+                Se puede anotar hasta el{" "}
+                {formatArtDiaLargo(e.inscripcionHastaAt, anioActual)}.
+              </p>
+            )}
+            {libres !== 0 && (
+              <Link
+                href={`/calendario/${e.slug}/inscribirme`}
+                className="self-start rounded-full bg-rotary-azure px-6 py-3 font-extrabold text-white hover:bg-rotary-azure-dark"
+              >
+                Anotarme ›
+              </Link>
+            )}
+          </section>
+        )}
+
         {e.enlace && (
           <a
             href={e.enlace}

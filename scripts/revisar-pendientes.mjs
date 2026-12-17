@@ -121,6 +121,10 @@ const MIGRACIONES = [
       "PedidoTienda.descuentoArs",
     ],
   ],
+  [
+    "migrar-eventos-inscripcion",
+    ["InscripcionEvento", "EventoDistrito.inscripcion", "EventoDistrito.precioArs"],
+  ],
 ];
 
 console.log("\n=== Las migraciones ===\n");

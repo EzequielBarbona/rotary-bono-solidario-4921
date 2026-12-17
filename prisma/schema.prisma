@@ -866,13 +866,40 @@ model EventoDistrito {
   /// Hasta cuando se acepta comprar para retirar aca. Se corta antes del
   /// evento para que el club llegue a preparar los pedidos.
   retiroHastaAt  DateTime?
+
+  /// Como se anota el que quiere venir: nada, un formulario de afuera, o
+  /// el del sitio.
+  inscripcion        ModoInscripcion @default(NINGUNA)
+  /// El formulario de Google o el sistema de terceros, cuando es EXTERNA.
+  /// Es un campo propio y no `enlace`: ese es por donde se entra a una
+  /// reunion virtual, y un evento puede tener los dos.
+  inscripcionUrl     String?
+  /// Desde cuando y hasta cuando se acepta. Vacio es "desde ya" y "hasta
+  /// que empiece".
+  inscripcionDesdeAt DateTime?
+  inscripcionHastaAt DateTime?
+  /// Cuantos lugares hay. Vacio es sin cupo: la mayoria de los eventos
+  /// del distrito no tienen, y un cupo en cero no es "sin cupo".
+  cupo               Int?
+  /// Lo que sale cada lugar. Cero es gratis, que es lo normal.
+  precioArs          Int             @default(0)
+  /// Quien cobra, escrito como titular (ver lib/titular.ts). Solo hace
+  /// falta si el evento cobra: de ahi salen el alias y la cuenta de
+  /// Mercado Pago, las mismas que usa la tienda.
+  titularCobro       String?
+  /// Una pregunta mas que el formulario le hace a cada uno ("¿menu
+  /// vegetariano?"). Una sola: un armador de formularios adentro del
+  /// panel es otra pantalla, y lo que se pregunta siempre es una cosa.
+  preguntaExtra      String?
+
   publicado      Boolean    @default(false)
   creadoPor      String
   creadoAt       DateTime   @default(now())
   editadoPor     String?
   editadoAt      DateTime?
 
-  cronograma EventoCronograma[]
+  cronograma   EventoCronograma[]
+  inscriptos   InscripcionEvento[]
   retiros    ProductoEvento[]
   pedidos    PedidoTienda[]
 
@@ -888,6 +915,92 @@ model EventoDistrito {
 /// acreditacion se sabe desde el principio y quien cierra el plenario, dos
 /// semanas antes. Con un cuadro de texto, cada agregado es volver a
 /// escribir todo y pisarse con el de al lado.
+/// Como se anota el que quiere ir a un evento.
+enum ModoInscripcion {
+  /// No se anota nadie: se avisa y se va.
+  NINGUNA
+  /// Un formulario de Google o lo que el organizador ya tenga armado.
+  EXTERNA
+  /// El formulario del sitio, con cupo, entradas y cobro.
+  PROPIA
+}
+
+enum EstadoInscripcion {
+  /// Falta pagar, o falta que alguien mire el comprobante.
+  PENDIENTE
+  /// Tiene lugar: es la entrada.
+  CONFIRMADA
+  CANCELADA
+  /// La reserva de Mercado Pago que nadie pago a tiempo.
+  EXPIRADA
+}
+
+/// Alguien anotado a un evento del distrito.
+///
+/// Es su propia tabla y no un `PedidoTienda` con un producto "entrada":
+/// una entrada no tiene stock, ni envio, ni variantes, ni arrepentimiento
+/// de 10 dias, y el cupo se cuenta por evento y no por producto. Lo que
+/// si comparte con un pedido es como se cobra, asi que el medio de pago,
+/// el comprobante y los campos de Mercado Pago se escriben igual.
+model InscripcionEvento {
+  id       Int            @id @default(autoincrement())
+  eventoId Int
+  evento   EventoDistrito @relation(fields: [eventoId], references: [id], onDelete: Restrict)
+
+  nombre    String
+  email     String
+  telefono  String
+  documento String
+  /// De que club es, si es de la familia rotaria. Declarado: no se cruza
+  /// con el padron, porque al que viene de afuera tambien se lo anota.
+  club      String?
+  /// Lo que contesto a la pregunta extra del evento, si la habia.
+  respuesta String?
+
+  /// Cuantos lugares. La gente anota a la pareja y a un hijo en el mismo
+  /// envio, y tres inscripciones separadas con el mismo correo son tres
+  /// filas que alguien despues tiene que juntar a mano.
+  cantidad          Int @default(1)
+  /// El precio del momento, congelado: el evento puede subir la entrada
+  /// la semana que viene y esta persona ya pago la suya.
+  precioUnitarioArs Int @default(0)
+  recargoArs        Int @default(0)
+  totalArs          Int @default(0)
+
+  estado    EstadoInscripcion @default(PENDIENTE)
+  medioPago MedioPago         @default(TRANSFERENCIA)
+
+  /// El codigo que se muestra en la puerta. Corto y legible en voz alta:
+  /// la lista de la entrada se controla con un telefono en la mano.
+  codigo       String    @unique
+  acreditadaAt DateTime?
+  acreditadaPor String?
+
+  /// La captura de la transferencia, en la base y no en Blob: es el
+  /// comprobante de un pago, como el de un pedido.
+  receiptImage    Bytes?
+  receiptMimeType String?
+  receiptHash     String?
+
+  mpPagoId        String? @unique
+  mpPreferenciaId String?
+  mpEstado        String?
+
+  /// Cuando vence la reserva del lugar. Solo las de Mercado Pago vencen
+  /// solas, igual que en la rifa y en la tienda.
+  expiresAt DateTime?
+
+  notasInternas String?
+
+  creadoAt     DateTime  @default(now())
+  confirmadaAt DateTime?
+  canceladaAt  DateTime?
+
+  @@index([eventoId, estado, creadoAt])
+  @@index([email])
+  @@index([estado, medioPago, expiresAt])
+}
+
 model EventoCronograma {
   id       Int            @id @default(autoincrement())
   eventoId Int

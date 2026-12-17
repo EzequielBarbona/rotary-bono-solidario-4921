@@ -10,6 +10,7 @@ import {
   type Rama,
   type TipoEvento,
 } from "@/lib/calendario-tipos";
+import { MODOS_INSCRIPCION, type ModoInscripcion } from "@/lib/inscripciones-tipos";
 
 export type RenglonEnPanel = {
   fecha: string;
@@ -36,6 +37,14 @@ export type EventoEnPanel = {
   provincia: string;
   habilitaRetiro: boolean;
   fechaRetiroHasta: string;
+  inscripcion: ModoInscripcion;
+  inscripcionUrl: string;
+  fechaInscripcionDesde: string;
+  fechaInscripcionHasta: string;
+  cupo: string;
+  precioArs: string;
+  titularCobro: string;
+  preguntaExtra: string;
   ramas: Rama[];
   tipo: TipoEvento;
   modalidad: Modalidad;
@@ -47,6 +56,17 @@ export type EventoEnPanel = {
   yaPaso: boolean;
   /** Cuantos pedidos de la tienda eligieron retirar acá. */
   pedidos: number;
+  /** Lugares tomados: los confirmados mas los que estan pagando. */
+  anotados: number;
+  /**
+   * Filas de inscripcion de cualquier estado. Es lo que decide si el
+   * evento se puede borrar: la clave foranea es Restrict, asi que una
+   * inscripcion cancelada tambien lo traba, y un boton que falla se lee
+   * como que la pantalla se colgo.
+   */
+  inscriptos: number;
+  /** Comprobantes subidos que nadie miro todavia. */
+  esperando: number;
 };
 
 type Formulario = {
@@ -64,6 +84,14 @@ type Formulario = {
   provincia: string;
   habilitaRetiro: boolean;
   fechaRetiroHasta: string;
+  inscripcion: ModoInscripcion;
+  inscripcionUrl: string;
+  fechaInscripcionDesde: string;
+  fechaInscripcionHasta: string;
+  cupo: string;
+  precioArs: string;
+  titularCobro: string;
+  preguntaExtra: string;
   ramas: Rama[];
   tipo: TipoEvento;
   modalidad: Modalidad;
@@ -85,6 +113,14 @@ const VACIO: Formulario = {
   provincia: "",
   habilitaRetiro: false,
   fechaRetiroHasta: "",
+  inscripcion: "NINGUNA",
+  inscripcionUrl: "",
+  fechaInscripcionDesde: "",
+  fechaInscripcionHasta: "",
+  cupo: "",
+  precioArs: "",
+  titularCobro: "",
+  preguntaExtra: "",
   ramas: [],
   tipo: "EVENTO",
   modalidad: "PRESENCIAL",
@@ -107,6 +143,14 @@ const deEvento = (e: EventoEnPanel): Formulario => ({
   provincia: e.provincia,
   habilitaRetiro: e.habilitaRetiro,
   fechaRetiroHasta: e.fechaRetiroHasta,
+  inscripcion: e.inscripcion,
+  inscripcionUrl: e.inscripcionUrl,
+  fechaInscripcionDesde: e.fechaInscripcionDesde,
+  fechaInscripcionHasta: e.fechaInscripcionHasta,
+  cupo: e.cupo,
+  precioArs: e.precioArs,
+  titularCobro: e.titularCobro,
+  preguntaExtra: e.preguntaExtra,
   ramas: e.ramas,
   tipo: e.tipo,
   modalidad: e.modalidad,
@@ -120,12 +164,17 @@ const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 
 export function PanelDeCalendario({
   eventos,
+  titulares,
   puedeEditar,
   puedePublicar,
+  puedeInscripciones,
 }: {
   eventos: EventoEnPanel[];
+  /** Quienes tienen ficha para cobrar: los mismos que venden en la tienda. */
+  titulares: { titular: string; nombre: string }[];
   puedeEditar: boolean;
   puedePublicar: boolean;
+  puedeInscripciones: boolean;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
@@ -593,6 +642,140 @@ export function PanelDeCalendario({
 
           <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-3">
             <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
+              La inscripción
+            </legend>
+            <div className="flex flex-col gap-2">
+              {MODOS_INSCRIPCION.map((m) => (
+                <label key={m.id} className="flex items-start gap-2 text-sm text-rotary-ink/80">
+                  <input
+                    type="radio"
+                    name="inscripcion"
+                    className="mt-1"
+                    checked={form.inscripcion === m.id}
+                    onChange={() => cambiar("inscripcion", m.id)}
+                  />
+                  <span>
+                    {m.nombre}
+                    <span className="block text-xs text-rotary-ink/60">{m.detalle}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {form.inscripcion === "EXTERNA" && (
+              <label className={etiqueta}>
+                El link del formulario
+                <input
+                  type="url"
+                  className={campo}
+                  placeholder="https://forms.gle/…"
+                  value={form.inscripcionUrl}
+                  onChange={(e) => cambiar("inscripcionUrl", e.target.value)}
+                />
+              </label>
+            )}
+
+            {form.inscripcion === "PROPIA" && (
+              <div className="flex flex-col gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={etiqueta}>
+                    Cupo{" "}
+                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      className={campo}
+                      value={form.cupo}
+                      onChange={(e) => cambiar("cupo", e.target.value)}
+                    />
+                    <span className="text-xs font-normal text-rotary-ink/60">
+                      Vacío es sin límite.
+                    </span>
+                  </label>
+                  <label className={etiqueta}>
+                    Precio de la entrada
+                    <input
+                      type="number"
+                      min={0}
+                      className={campo}
+                      value={form.precioArs}
+                      onChange={(e) => cambiar("precioArs", e.target.value)}
+                    />
+                    <span className="text-xs font-normal text-rotary-ink/60">
+                      Vacío o 0 es gratis: se anotan y listo, sin pagar nada.
+                    </span>
+                  </label>
+                </div>
+
+                {Number(form.precioArs) > 0 && (
+                  <label className={etiqueta}>
+                    Quién cobra
+                    <select
+                      className={campo}
+                      value={form.titularCobro}
+                      onChange={(e) => cambiar("titularCobro", e.target.value)}
+                    >
+                      <option value="">Elegí quién cobra</option>
+                      {titulares.map((t) => (
+                        <option key={t.titular} value={t.titular}>
+                          {t.nombre}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-xs font-normal text-rotary-ink/60">
+                      La plata cae en su cuenta, igual que en la tienda. Si todavía no
+                      tiene ficha, se carga en Vendedores.
+                    </span>
+                  </label>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={etiqueta}>
+                    Se abre el{" "}
+                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <input
+                      type="date"
+                      className={campo}
+                      value={form.fechaInscripcionDesde}
+                      onChange={(e) => cambiar("fechaInscripcionDesde", e.target.value)}
+                    />
+                  </label>
+                  <label className={etiqueta}>
+                    Cierra el{" "}
+                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <input
+                      type="date"
+                      className={campo}
+                      value={form.fechaInscripcionHasta}
+                      onChange={(e) => cambiar("fechaInscripcionHasta", e.target.value)}
+                    />
+                    <span className="text-xs font-normal text-rotary-ink/60">
+                      Si lo dejás vacío, se cierra cuando empieza el evento.
+                    </span>
+                  </label>
+                </div>
+
+                <label className={etiqueta}>
+                  Una pregunta más{" "}
+                  <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                  <input
+                    type="text"
+                    className={campo}
+                    placeholder="¿Alguna restricción alimentaria?"
+                    value={form.preguntaExtra}
+                    onChange={(e) => cambiar("preguntaExtra", e.target.value)}
+                  />
+                  <span className="text-xs font-normal text-rotary-ink/60">
+                    El nombre, el correo, el teléfono y el DNI salen del perfil: no se
+                    vuelven a preguntar.
+                  </span>
+                </label>
+              </div>
+            )}
+          </fieldset>
+
+          <fieldset className="rounded-xl border border-rotary-ink/15 p-3 flex flex-col gap-3">
+            <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
               La tienda
             </legend>
             <label className="flex items-start gap-2 text-sm text-rotary-ink/80">
@@ -652,6 +835,7 @@ export function PanelDeCalendario({
         vacio="Todavía no hay ningún evento cargado para adelante."
         puedeEditar={puedeEditar}
         puedePublicar={puedePublicar}
+        puedeInscripciones={puedeInscripciones}
         trabajando={trabajando}
         alEditar={(e) => setForm(deEvento(e))}
         alPublicar={publicar}
@@ -664,6 +848,7 @@ export function PanelDeCalendario({
           vacio=""
           puedeEditar={puedeEditar}
           puedePublicar={puedePublicar}
+          puedeInscripciones={puedeInscripciones}
           trabajando={trabajando}
           alEditar={(e) => setForm(deEvento(e))}
           alPublicar={publicar}
@@ -680,6 +865,7 @@ function Lista({
   vacio,
   puedeEditar,
   puedePublicar,
+  puedeInscripciones,
   trabajando,
   alEditar,
   alPublicar,
@@ -690,6 +876,7 @@ function Lista({
   vacio: string;
   puedeEditar: boolean;
   puedePublicar: boolean;
+  puedeInscripciones: boolean;
   trabajando: boolean;
   alEditar: (e: EventoEnPanel) => void;
   alPublicar: (e: EventoEnPanel) => void;
@@ -719,12 +906,31 @@ function Lista({
                     se puede retirar
                   </span>
                 )}
+                {e.inscripcion === "PROPIA" && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                    se anotan acá
+                  </span>
+                )}
+                {e.inscripcion === "EXTERNA" && (
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
+                    formulario de afuera
+                  </span>
+                )}
               </div>
               <p className="text-sm text-rotary-ink/70">
                 {e.cuando}
                 {e.lugar ? ` · ${e.lugar}` : ""}
                 {e.localidad ? `, ${e.localidad}` : ""}
               </p>
+              {e.inscripcion === "PROPIA" && (
+                <p className="text-sm font-semibold text-rotary-ink/80">
+                  {e.anotados === 1 ? "1 lugar tomado" : `${e.anotados} lugares tomados`}
+                  {e.cupo ? ` de ${e.cupo}` : ""}
+                  {e.esperando > 0
+                    ? ` · ${e.esperando === 1 ? "1 comprobante" : `${e.esperando} comprobantes`} para mirar`
+                    : ""}
+                </p>
+              )}
               {e.pedidos > 0 && (
                 <p className="text-sm font-semibold text-rotary-ink/80">
                   {e.pedidos === 1
@@ -733,6 +939,14 @@ function Lista({
                 </p>
               )}
               <div className="flex flex-wrap gap-2 pt-1">
+                {puedeInscripciones && e.inscripcion === "PROPIA" && (
+                  <a
+                    href={`/admin/calendario/${e.slug}/inscripciones`}
+                    className="rounded-full border border-emerald-300 px-4 py-1.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+                  >
+                    Ver los anotados
+                  </a>
+                )}
                 {puedeEditar && (
                   <button
                     type="button"
@@ -752,7 +966,7 @@ function Lista({
                     {e.publicado ? "Sacar del calendario" : "Publicar"}
                   </button>
                 )}
-                {puedeEditar && e.pedidos === 0 && (
+                {puedeEditar && e.pedidos === 0 && e.inscriptos === 0 && (
                   <button
                     type="button"
                     disabled={trabajando}

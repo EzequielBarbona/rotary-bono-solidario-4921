@@ -280,12 +280,13 @@ export async function crearPreferencia(opciones: {
   vence: Date;
   /**
    * Que es lo que se esta cobrando. Por omision es una orden de la rifa,
-   * que es como nacio esto; la tienda manda "pedido" y el webhook sabe en
-   * que tabla buscar. Sin esto, el id 7 de un pedido y el id 7 de una
-   * orden serian el mismo `external_reference` y el aviso acreditaria la
-   * que encontrara primero.
+   * que es como nacio esto; la tienda manda "pedido", las entradas de un
+   * evento mandan "inscripcion", y el webhook sabe en que tabla buscar.
+   * Sin esto, el id 7 de un pedido y el id 7 de una orden serian el mismo
+   * `external_reference` y el aviso acreditaria la que encontrara
+   * primero.
    */
-  tipo?: "orden" | "pedido";
+  tipo?: "orden" | "pedido" | "inscripcion";
   /** A donde vuelve el comprador. Por omision, el comprobante de la orden. */
   volverA?: string;
 }): Promise<{ id: string; irA: string }> {
@@ -294,7 +295,7 @@ export async function crearPreferencia(opciones: {
   const base = raffleConfig.siteUrl;
   const vuelve = `${base}${opciones.volverA ?? `/orden/${ordenId}`}`;
   // La rifa quedo con el numero pelado porque ya habia pagos hechos asi.
-  const referencia = tipo === "orden" ? String(ordenId) : `pedido:${ordenId}`;
+  const referencia = tipo === "orden" ? String(ordenId) : `${tipo}:${ordenId}`;
 
   const respuesta = await fetch(`${API}/checkout/preferences`, {
     method: "POST",
@@ -347,6 +348,8 @@ export type PagoDeMp = {
   ordenId: number | null;
   /** El numero de pedido de la tienda, o null si el pago no es de uno. */
   pedidoId: number | null;
+  /** El numero de inscripcion a un evento, o null si el pago no es de una. */
+  inscripcionId: number | null;
   cobradoPor: string | null;
 };
 
@@ -371,13 +374,16 @@ export async function traerPago(
 
   const cruda = String(d.external_reference ?? "");
   const dePedido = /^pedido:(\d+)$/.exec(cruda);
+  const deInscripcion = /^inscripcion:(\d+)$/.exec(cruda);
   const deOrden = Number(cruda);
+  const conPrefijo = Boolean(dePedido || deInscripcion);
   return {
     id: String(d.id),
     estado: String(d.status),
     monto: Number(d.transaction_amount),
-    ordenId: !dePedido && Number.isInteger(deOrden) && cruda !== "" ? deOrden : null,
+    ordenId: !conPrefijo && Number.isInteger(deOrden) && cruda !== "" ? deOrden : null,
     pedidoId: dePedido ? Number(dePedido[1]) : null,
+    inscripcionId: deInscripcion ? Number(deInscripcion[1]) : null,
     cobradoPor: d.collector_id != null ? String(d.collector_id) : null,
   };
 }

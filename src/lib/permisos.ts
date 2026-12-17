@@ -288,6 +288,18 @@ export const PERMISOS = {
     detalle: "Dejar un evento a la vista de todos en el calendario.",
     alcance: null,
   },
+  /*
+   * Va sin acotar como los otros tres del calendario: el calendario es
+   * del distrito entero, no hay uno por club. Y es delicado porque la
+   * lista de anotados trae el telefono y el documento de cada uno.
+   */
+  "calendario.inscripciones": {
+    etiqueta: "Ver y atender los anotados a un evento",
+    detalle:
+      "La lista de inscriptos con sus datos, confirmar los pagos, cancelar una inscripción y marcar quién llegó.",
+    alcance: null,
+    delicado: true,
+  },
 
   // ---------------------------------------------------------- tienda
   "tienda.ver": {
@@ -436,7 +448,12 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "calendario",
     titulo: "Calendario del distrito",
-    permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
+    permisos: [
+      "calendario.ver",
+      "calendario.editar",
+      "calendario.publicar",
+      "calendario.inscripciones",
+    ],
   },
   {
     id: "tienda",
@@ -534,9 +551,14 @@ export const PLANTILLAS: {
     id: "calendario",
     nombre: "Lleva el calendario",
     detalle:
-      "Carga los eventos y las fechas importantes del distrito, y los publica. No toca ventas ni la tienda.",
+      "Carga los eventos y las fechas importantes del distrito, los publica y atiende a los que se anotan. No toca ventas ni la tienda.",
     pideAlcance: null,
-    permisos: ["calendario.ver", "calendario.editar", "calendario.publicar"],
+    permisos: [
+      "calendario.ver",
+      "calendario.editar",
+      "calendario.publicar",
+      "calendario.inscripciones",
+    ],
   },
   {
     id: "vende-en-la-tienda",

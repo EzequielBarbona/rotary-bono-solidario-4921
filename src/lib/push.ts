@@ -171,6 +171,16 @@ export async function avisarPorTitular(
   return avisarA(await quienesPueden(permiso, alcances), aviso);
 }
 
+/**
+ * A todos los que tienen un permiso que no se acota.
+ *
+ * Es para lo que es del distrito entero y no de un club ni de una
+ * campaña: los anotados a un evento del calendario, por ejemplo.
+ */
+export async function avisarPorPermiso(permiso: Permiso, aviso: Aviso): Promise<number> {
+  return avisarA(await quienesPueden(permiso, []), aviso);
+}
+
 /** A los que atienden las ventas de esa campaña. */
 export async function avisarPorCampania(
   permiso: Permiso,

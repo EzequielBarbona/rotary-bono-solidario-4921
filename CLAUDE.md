@@ -156,6 +156,10 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/calendario.ts` | Los eventos del distrito. Un evento sin publicar no existe para nadie de afuera. |
 | `lib/calendario-tipos.ts` | Las listas del calendario (ramas, tipos, modalidades) **sin Prisma**, para el filtro del navegador. |
 | `lib/ics.ts` | El calendario en iCalendar, para suscribirse desde Google, Apple u Outlook. |
+| `lib/inscripciones-tipos.ts` | **Las reglas para anotarse a un evento** en funciones puras y sin Prisma: si entra, cuánto sale, cómo se escribe el código. |
+| `lib/inscripciones.ts` | Las inscripciones contra la base: el código libre, los lugares tomados, confirmar, cancelar y vencer. |
+| `components/calendario/FormularioDeInscripcion.tsx` | Anotarse: cuántos lugares, la pregunta extra y con qué se paga. |
+| `components/admin/PanelDeInscripciones.tsx` | La lista de anotados: confirmar el pago, marcar quién llegó, las notas. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
@@ -172,6 +176,8 @@ subastas juntos**, `/tienda/<slug>` la ficha de un producto y
 comprobante de un pedido, `/terminos` y `/arrepentimiento` lo que pide la
 ley, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
+`/calendario/<slug>/inscribirme` es anotarse a un evento e
+`/inscripcion/<id>` es la entrada con su código.
 `/socio-polioplus` es la inscripción y los aportes de cada socio
 PolioPlus, `/rotary/comite` e `/intercambios-y-becas` son
 páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
@@ -604,6 +610,88 @@ El **cronograma** es una tabla aparte (`EventoCronograma`) y no un texto
 largo adentro del evento, porque se carga despues, a pedazos y por varias
 personas: con un cuadro de texto, cada agregado es volver a escribir todo
 y pisarse con el de al lado.
+
+### Anotarse a un evento y pagar la entrada
+
+Cada evento elige **cómo se anota la gente** (`inscripcion`), y son tres
+cosas distintas:
+
+- **`NINGUNA`** — se avisa y se va. Es lo normal en una reunión abierta.
+- **`EXTERNA`** — el botón manda al formulario de Google que el
+  organizador ya tenía (`inscripcionUrl`). Acá no queda ninguna lista, y
+  eso es a propósito: la mitad de los eventos del distrito se organizan
+  con un formulario que ya circuló por WhatsApp, y obligar a rehacerlo
+  en el sitio es la forma de que el evento no se cargue.
+- **`PROPIA`** — se anotan acá, con cupo si hay y con la entrada cobrada
+  por transferencia o Mercado Pago. Queda la lista para controlar en la
+  puerta.
+
+Lo que es igual al resto del sitio, y por los mismos motivos:
+
+- **Se paga como en la tienda y en los bonos**: transferencia con la
+  captura que sube el que se anotó y confirma una persona, o Mercado
+  Pago, que se acredita solo. Es la misma `crearPreferencia()`, con
+  `external_reference` `inscripcion:<id>`, y el mismo webhook: la rifa
+  manda el número pelado y la tienda `pedido:<id>`.
+- **Quien cobra es un titular con ficha de vendedor**
+  (`TiendaVendedor`), no el evento. El CBU, el alias y la cuenta de
+  Mercado Pago ya cuelgan del titular: armar una segunda forma de
+  cobrar para las entradas obligaría al mismo club a cargar dos veces lo
+  mismo. Sin ficha activa la ruta no deja guardar el precio.
+- **Las reglas viven en un archivo sin Prisma**
+  (`lib/inscripciones-tipos.ts`), y la pantalla y la ruta corren **la
+  misma** `porQueNoEntra()`: la pantalla para avisar antes de mandar, la
+  ruta porque el formulario se puede saltear y porque entre que se
+  dibujó la página y el click el cupo se pudo llenar.
+- **Los lugares de Mercado Pago se sueltan a la media hora** y los de
+  transferencia no, igual que las reservas de la rifa y de la tienda.
+  Lo hace `liberarInscripcionesVencidas()` al leer, no un cron.
+- **El aviso al celular sale cuando hay algo que mirar**, no al
+  anotarse: una inscripción recién hecha espera al que se anotó, no al
+  distrito. Sale cuando entra el comprobante o cuando MP acredita, y va
+  a quien tenga `calendario.inscripciones` (`avisarPorPermiso()`).
+
+Y lo que es propio de esto:
+
+- **Los datos salen del perfil, no de un formulario.** Nombre, correo,
+  teléfono y DNI ya están cargados: volver a pedirlos es escribir dos
+  veces lo mismo, y encima quedarían dos versiones del teléfono de la
+  misma persona. Por eso hay que tener cuenta para anotarse, y la
+  pantalla lista lo que falte con un link a `/mi-cuenta` en vez de
+  mandar ahí sin decir nada. Lo único que se pregunta de más es
+  `preguntaExtra`, un campo de texto que carga el que arma el evento.
+- **Una inscripción puede llevar varios lugares** (hasta 10). El que va
+  con la familia se anota una vez: dos filas con el mismo apellido es
+  lo que hace que en la puerta se tilde una y quede la otra. Por eso el
+  cupo cuenta `cantidad` y no filas.
+- **El código es lo que se muestra en la puerta**, de 8 letras sin las
+  que se confunden (ni O ni 0, ni I ni 1), escrito en dos grupos de
+  cuatro. Se chequea contra la base al crearlo: es corto a propósito,
+  porque se lee en voz alta.
+- **Confirmar el pago y acreditar la llegada son dos cosas.** Pagó
+  quien transfirió; llegó quien apareció. El día del evento la lista se
+  mira parada en la puerta, y lo que se toca ahí es "Llegó", que se
+  puede destildar.
+- **Con gente anotada no se cambian las reglas**, igual que una subasta
+  con ofertas: el modo, el precio y quién cobra quedan fijos, y el cupo
+  no puede bajar de los lugares ya tomados. El texto, las fechas y subir
+  el cupo sí.
+- **Un evento con inscripciones no se borra**, por lo mismo que uno con
+  pedidos para retirar: se saca del calendario.
+- **Sin fecha de cierre, la inscripción cierra cuando empieza el
+  evento**, y una fecha de cierre cargada vale hasta las 23:59 de ese
+  día: "cierra el 10" incluye el 10 entero.
+- **La entrada (`/inscripcion/<id>`) no pasa por
+  `exigirSeccion("calendario")`**, por lo mismo que el arrepentimiento
+  no pasa por el de la tienda: si mañana el distrito reserva el
+  calendario a socios, el que ya pagó su entrada tiene que poder abrirla
+  igual. Se abre comparando el correo de la sesión con el de la
+  inscripción.
+
+```bash
+node ./scripts/respaldo.mjs                        # siempre primero
+node ./scripts/migrar-eventos-inscripcion.mjs      # 1 tabla nueva + 8 columnas opcionales en EventoDistrito
+```
 
 ### Sincronizar con Google y Apple
 
