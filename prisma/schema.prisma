@@ -226,6 +226,31 @@ model ClubSocio {
   @@index([club])
 }
 
+/// Cuantos socios tenia un club cada vez que se importo su padron.
+///
+/// Las altas y las bajas no se pueden reconstruir hacia atras: ClubSocio
+/// guarda una sola fecha, la de la ultima vez que se vio a cada persona,
+/// asi que de las cargas anteriores no queda rastro. Por eso cada
+/// importacion deja una fila aca, y por eso el grafico arranca vacio: lo
+/// que no se guardo cuando paso no esta.
+///
+/// Las dos cuentas se hacen en el momento de importar, que es el unico
+/// momento en que se sabe quien entro y quien dejo de figurar.
+model PadronCarga {
+  id        Int      @id @default(autoincrement())
+  club      String
+  /// Socios que figuraban en el padron en esta carga.
+  socios    Int
+  /// De esos, los que no estaban en la carga anterior.
+  altas     Int
+  /// Los de la carga anterior que ya no figuran.
+  bajas     Int
+  cargadoAt DateTime @default(now())
+
+  @@index([club, cargadoAt])
+  @@index([cargadoAt])
+}
+
 /// Una persona con cuenta en el sitio.
 ///
 /// Hasta noviembre de 2026 no habia usuarios: la clave *era* la identidad

@@ -6,6 +6,7 @@ import { toWhatsAppNumber } from "@/lib/phone";
 import { ChipFiltro } from "@/components/admin/ChipFiltro";
 import { TarjetaClubDifusion, type OrdenGlobal } from "@/components/admin/TarjetaClubDifusion";
 import type { ClubParaDifusion } from "@/lib/difusion";
+import type { PiezaDifusion } from "@/lib/piezas-difusion";
 
 /**
  * Las autoridades a las que hay que avisar, cada persona una sola vez. El
@@ -89,12 +90,23 @@ export function PanelDifusion({
   clubes,
   siteUrl,
   rutaDistrito,
+  piezas,
 }: {
   clubes: ClubParaDifusion[];
   siteUrl: string;
   rutaDistrito: string;
+  /** Lo que hay publicado para mandar. La primera es la que viene elegida. */
+  piezas: PiezaDifusion[];
 }) {
   const [busqueda, setBusqueda] = useState("");
+  /*
+   * Lo primero de la pantalla es que se manda, y no un filtro de clubes:
+   * el que entra aca ya sabe a quien le escribe, lo que elige es con
+   * que. Viene elegida la primera —la rifa abierta, si hay— porque es lo
+   * que se mandaba antes de que esto se pudiera elegir.
+   */
+  const [piezaId, setPiezaId] = useState(piezas[0]?.id ?? "");
+  const pieza = piezas.find((p) => p.id === piezaId) ?? null;
   const [activos, setActivos] = useState<Set<Filtro>>(new Set());
   const [orden, setOrden] = useState<Orden>("alfabetico");
   const [ordenGlobal, setOrdenGlobal] = useState<OrdenGlobal>({ abiertas: false, version: 0 });
@@ -170,6 +182,8 @@ export function PanelDifusion({
 
   return (
     <div className="flex flex-col gap-5">
+      <SelectorDePieza piezas={piezas} elegida={pieza} elegir={setPiezaId} />
+
       <div className="flex flex-wrap gap-3 text-sm">
         <Dato valor={`${vendieron}/${clubes.length}`} etiqueta="clubes con ventas" />
         <Dato valor={`${avisados}/${totalContactos}`} etiqueta="autoridades avisadas" destacado={avisados < totalContactos} />
@@ -289,6 +303,7 @@ export function PanelDifusion({
             key={c.club}
             datos={c}
             siteUrl={siteUrl}
+            pieza={pieza}
             // Quien escribe en el buscador está buscando a alguien: las
             // tarjetas que coinciden se muestran abiertas.
             abiertaForzada={busqueda.trim() !== ""}
@@ -320,5 +335,68 @@ function Dato({
       <span className="font-extrabold text-rotary-ink">{valor}</span>{" "}
       <span className="text-rotary-ink/70">{etiqueta}</span>
     </div>
+  );
+}
+
+/**
+ * Que se manda hoy.
+ *
+ * Es una lista de opciones y no un desplegable: son unas pocas y hay que
+ * poder leer de un vistazo cual esta elegida, porque el boton de
+ * WhatsApp de abajo manda lo que diga aca y no hay segunda pantalla
+ * donde darse cuenta del error.
+ */
+function SelectorDePieza({
+  piezas,
+  elegida,
+  elegir,
+}: {
+  piezas: PiezaDifusion[];
+  elegida: PiezaDifusion | null;
+  elegir: (id: string) => void;
+}) {
+  if (piezas.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-rotary-ink/20 px-4 py-4 text-sm text-rotary-ink/70 text-pretty">
+        No hay nada publicado para mandar: ninguna rifa abierta, ningún
+        producto en el Rotashop, ningún evento por venir y ningún Informativo
+        publicado. Los botones de WhatsApp quedan apagados hasta que haya algo.
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="rounded-xl border border-rotary-ink/10 bg-white px-4 py-3 flex flex-col gap-2">
+      <legend className="text-xs font-bold uppercase tracking-wide text-rotary-azure px-1">
+        Qué mandar
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {piezas.map((p) => {
+          const activa = elegida?.id === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => elegir(p.id)}
+              aria-pressed={activa}
+              className={`text-left rounded-xl border px-3 py-2 transition-colors ${
+                activa
+                  ? "border-rotary-azure bg-rotary-azure/10"
+                  : "border-rotary-ink/15 hover:border-rotary-azure/40"
+              }`}
+            >
+              <span className="block text-sm font-bold text-rotary-ink">{p.nombre}</span>
+              <span className="block text-xs text-rotary-ink/60">{p.detalle}</span>
+            </button>
+          );
+        })}
+      </div>
+      {elegida?.porClub && (
+        <p className="text-xs text-rotary-ink/60 text-pretty">
+          Cada club recibe su propio link y su volante con el código QR: quien
+          compre entrando por ahí le suma a ese club en la copa.
+        </p>
+      )}
+    </fieldset>
   );
 }

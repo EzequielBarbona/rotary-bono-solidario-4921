@@ -125,6 +125,7 @@ const MIGRACIONES = [
     "migrar-eventos-inscripcion",
     ["InscripcionEvento", "EventoDistrito.inscripcion", "EventoDistrito.precioArs"],
   ],
+  ["migrar-padron-cargas", ["PadronCarga"]],
 ];
 
 console.log("\n=== Las migraciones ===\n");

@@ -146,6 +146,12 @@ Otros lugares que conviene conocer antes de tocar:
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
 | `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Intercambios y becas). |
 | `components/BarraDeRotashop.tsx` | La segunda línea de la barra: "Tienda y subastas" y "Bonos". |
+| `lib/panel-mapa.ts` | **Qué pantallas tiene el panel y cómo se agrupan.** Una pantalla nueva se declara ahí y en ningún otro lado. |
+| `lib/panel-mapa-tipos.ts` | La forma de esa barra y qué ruta ilumina qué solapa, **sin Prisma**: lo lee `NavAdmin`, que es de cliente. |
+| `lib/socios-panel.ts` | **El padrón visto de cerca**: el tablero de clubes y la ficha de cada socio, cruzada con su cuenta, sus chapitas y lo que compró. |
+| `lib/socios-estadisticas.ts` | Los números del padrón: cuántos son, cuántos entraron al sitio, quién se fue, cumpleaños del mes y qué falta cargar. |
+| `lib/piezas.ts` | **Qué hay hoy para mandar por WhatsApp**, leído de lo que está publicado. |
+| `lib/piezas-difusion.ts` | Cómo se arma ese mensaje, en funciones puras y sin Prisma. |
 | `components/tienda/FiltroRotashop.tsx` | Los chips que eligen qué se ve en Rotashop. Recibe las dos listas **ya dibujadas**. |
 | `lib/distintivos-tipos.ts` | **Las chapitas del perfil** en funciones puras y sin Prisma: los colores, el descuento que corresponde y el año rotario de una fecha. |
 | `lib/distintivos.ts` | Las chapitas contra la base: ponerlas, vencerlas, y qué descuento le toca a quien mira. |
@@ -1482,6 +1488,120 @@ total sin que nada lo explique se lee como un precio mal calculado.
 ```bash
 node ./scripts/respaldo.mjs             # siempre primero
 node ./scripts/migrar-distintivos.mjs   # 5 tablas nuevas + 3 columnas; siembra la chapita socio-polioplus
+```
+
+## El panel por dentro
+
+La barra del panel son **cinco entradas con una segunda línea de
+solapas**, igual que Rotashop del lado público: Bonos, Rotashop, Socios,
+Contenido y Ajustes. Antes eran dieciocho links en una fila sola, que en
+una pantalla grande ocupaban tres renglones y no decían que "Sorteos" iba
+con "Rifas" ni que "Quiénes venden" era de la tienda.
+
+- **El mapa está en `lib/panel-mapa.ts` y en ningún otro lado.** El que
+  agrega una pantalla la declara ahí con su permiso y listo. Antes la
+  lista vivía escrita adentro del layout, y la tienda tenía además su
+  propio `layout.tsx` con cuatro solapas: dos listas que se
+  desincronizan a la primera pantalla nueva.
+- **Un grupo que queda sin solapas visibles no se dibuja**, y el nombre
+  del grupo lleva a su primera solapa visible. El que solo puede confirmar
+  pertenencias ve "Socios" y nada más.
+- **Con una sola solapa visible la segunda línea no se dibuja**, por lo
+  mismo que en Rotashop: un botón único es un título repetido.
+- **La solapa activa se elige por la coincidencia más larga.** Con el
+  prefijo a secas, estar en `/admin/tienda/pedidos` encendía también
+  "Productos". `/admin` es la excepción: se compara entera, porque es
+  prefijo de todo el panel.
+- **"Ventas por club" quedó en Bonos y no en Socios**: es el ranking de la
+  copa, no información de los socios. Y **"Cómo se cobra" está en
+  Ajustes**, porque la misma cuenta de Mercado Pago cobra rifas, tienda y
+  entradas.
+
+### El panel de socios
+
+Lo que era "Difusión" ahora es **Socios**, y la difusión es una solapa
+más adentro. Lo principal pasó a ser la persona: hasta acá, del padrón se
+sabía lo que trae My Rotary —nombre, club, cargo, correo y teléfono— y
+eso vivía escondido adentro de una herramienta para mandar material.
+
+**General** (`/admin/socios`) es una ficha por socio: si tiene cuenta en
+el sitio y cómo entra, qué declaró y si se lo confirmaron, las chapitas,
+el compromiso PolioPlus y si compró bonos, pidió algo en el Rotashop o se
+anotó a un evento.
+
+- **Se trabaja de a un club.** Son unos 1.800 socios y mandarlos todos en
+  cada carga es lo que la pantalla de difusión ya evitaba. Se entra por un
+  tablero de clubes; lo que cruza los 119 es el buscador, que corta en
+  100 filas y dice cuántas quedaron afuera.
+- **El buscador es un formulario que recarga, no un filtro del
+  navegador**, justamente porque la búsqueda se resuelve en el servidor
+  contra todo el padrón. Los chips de abajo sí filtran en el navegador:
+  son las filas que ya están en pantalla.
+- **La cuenta se engancha al socio del padrón por `socioId`, si no por
+  `rotaryId`, si no por correo**, en ese orden. El `socioId` es el único
+  seguro; el correo es el más flojo, porque un matrimonio comparte el del
+  club.
+- **Las fichas arrancan cerradas**, como los pedidos y los socios
+  PolioPlus: de un vistazo van el nombre, el cargo y si entró al sitio. El
+  correo, el teléfono y el documento se abren cuando hacen falta, que no
+  es siempre y son datos de una persona.
+- **El permiso es `socios.ver` acotado al club**, no sin acotar: el que
+  más va a usar esto es el presidente de su club. El club llega por la URL,
+  así que **se vuelve a chequear contra el alcance en la pantalla**: sin
+  eso, pegar otro nombre en la barra de direcciones abría el padrón ajeno.
+  `/admin/clubes`, que es el ranking de los 119, sigue pidiéndolo sin
+  acotar.
+
+**Estadísticas** (`/admin/socios/estadisticas`) son los números: socios
+por club, cuántos tienen cuenta, verificados contra declarados, el reparto
+por rama, los cumpleaños del mes y qué clubes tienen el padrón o las
+autoridades sin cargar. No se guarda ningún total, se calculan al leer.
+
+**Las altas y las bajas no se pueden reconstruir hacia atrás.** De cada
+socio se guarda una sola fecha, la de la última vez que apareció en el
+padrón (`ClubSocio.vistoAt`): de la carga anterior no queda rastro. Por
+eso cada importación deja una fila en **`PadronCarga`** con cuántos
+figuraban, cuántos entraron y cuántos se fueron, y por eso la pantalla
+arranca vacía y lo dice en vez de mostrar un cero que parece un dato.
+
+- **Las dos cuentas se hacen al importar**, que es el único momento en que
+  se sabe quién entró y quién dejó de figurar: el alta es el socio que no
+  estaba antes del upsert, y la baja el que quedó con la marca de la carga
+  anterior.
+- **Cada club se compara contra su propia importación anterior**, no
+  contra una fecha del calendario: los padrones no se cargan todos el
+  mismo día. Y se compara contra *esa* carga y no contra "cualquiera
+  anterior a hoy", porque si no el que se fue en marzo seguiría contándose
+  como baja en abril, en mayo y en todas las que siguen.
+
+**Difusión** (`/admin/socios/difusion`) es la de siempre —el link de cada
+club, el volante con el QR, las autoridades y la marca de "ya le mandé"—
+con una cosa nueva arriba de todo: **qué mandar**.
+
+- **Una pieza es lo que se manda**, y trae su propio texto y su link
+  (`lib/piezas-difusion.ts`). Antes el mensaje del Bono Solidario estaba
+  escrito adentro del botón de WhatsApp: cada cosa nueva que el distrito
+  quisiera difundir era tocar el componente.
+- **Las piezas salen de lo que está publicado**, no de una lista cargada a
+  mano: las rifas abiertas, el Rotashop si tiene algo, los próximos cuatro
+  eventos del calendario y el último Informativo. Una rifa que cerró o un
+  evento que ya pasó no se pueden mandar, y la lista no hay que
+  mantenerla.
+- **Solo los bonos tienen link y volante por club.** La venta se le
+  acredita al club por el link, que es de lo que se trata la copa; lo
+  demás es del distrito y el link es el mismo para los 119.
+- **El texto de la rifa quedó palabra por palabra como estaba**, incluido
+  que cambia según cómo venga vendiendo el club: es el que se mandó a los
+  119 clubes y el que funciona.
+- **El origen del link sale del navegador** y no de la configuración, así
+  lo que se manda desde una vista previa apunta a esa vista previa.
+- **`/admin/difusion` redirige a la solapa nueva**: es un link que está en
+  el historial y en algún favorito del que lo usa todos los días. Es lo
+  mismo que hacen `/tienda` y `/subastas` con Rotashop.
+
+```bash
+node ./scripts/respaldo.mjs              # siempre primero
+node ./scripts/migrar-padron-cargas.mjs  # solo crea la tabla PadronCarga
 ```
 
 ## El panel: cuentas y permisos
