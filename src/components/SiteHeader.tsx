@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
 import {
@@ -79,17 +80,40 @@ export function SiteHeader({
   // lado en un celular angosto.
   const unaSola = instituciones.length === 1;
 
+  /*
+   * El logo lleva a la home de lo que el logo representa: el del
+   * distrito a la portada, y el de una campaña a la pagina de esa
+   * campaña. Es lo que cualquiera prueba primero para volver —apretar
+   * el logo de arriba— y hasta ahora no hacia nada; el que entro por un
+   * link de WhatsApp no tiene a donde volver con el boton del
+   * navegador, porque esa es la primera pantalla de su historial.
+   *
+   * Es un solo link alrededor de los dos logos y no uno por logo: en un
+   * celular, dos destinos pegados del ancho de un dedo se aprietan mal,
+   * y los dos irian al mismo lado igual.
+   */
+  const inicio = campania ? campania.ruta : "/";
+
   return (
     <header className="bg-white py-4 px-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-rotary-ink/5">
-      {instituciones.map((inst) => (
-        <LogoInstitucion
-          key={inst.logo}
-          institucion={inst}
-          alto={unaSola ? 3 : 2}
-          altoSm={unaSola ? 4 : 3}
-          priority
-        />
-      ))}
+      {/* aria-label y no el alt de cada logo: lo que este link hace es
+          volver, y un lector de pantalla que anuncia "Rotary, Moiru" no
+          dice a donde lleva. */}
+      <Link
+        href={inicio}
+        aria-label={campania ? "Volver al inicio de la campaña" : "Volver al inicio"}
+        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-lg hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rotary-azure"
+      >
+        {instituciones.map((inst) => (
+          <LogoInstitucion
+            key={inst.logo}
+            institucion={inst}
+            alto={unaSola ? 3 : 2}
+            altoSm={unaSola ? 4 : 3}
+            priority
+          />
+        ))}
+      </Link>
     </header>
   );
 }

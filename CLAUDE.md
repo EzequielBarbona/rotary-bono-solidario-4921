@@ -173,6 +173,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `components/admin/PanelDeInscripciones.tsx` | La lista de anotados: confirmar el pago, marcar quién llegó, las notas. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
+| `components/SiteHeader.tsx` | La barra blanca con el logo. **El logo vuelve al inicio.** |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
@@ -1471,6 +1472,26 @@ Cada entrada se ofrece si quien mira ve **alguna** de sus secciones
 (`secciones: SeccionId[]`), y se pinta como activa también en las rutas
 de adentro (`tambien: string[]`): sin eso, estar en `/tienda` no
 iluminaba Rotashop y la barra parecía apagada.
+
+**El logo de arriba vuelve al inicio.** Es lo primero que cualquiera
+aprieta para volver, y hasta acá no hacía nada. Lleva a la home de lo
+que ese logo representa: el del distrito a `/`, y el de una campaña a la
+página de esa campaña, que es la marca que dibuja `SiteHeader` en los
+tres pasos de la compra y `BarraDeCampania` en el comprobante.
+
+- **El botón de atrás del navegador no alcanza.** Casi todo el que entra
+  llega por un link de WhatsApp: esa es la primera pantalla de su
+  historial y atrás no hay nada. Lo mismo el que abre el comprobante de
+  su pedido en una pestaña nueva.
+- **Es un solo link alrededor de los dos logos**, no uno por logo. En un
+  celular, dos destinos pegados del ancho de un dedo se aprietan mal, y
+  los dos llevarían al mismo lado.
+- **Lleva `aria-label` y no se apoya en el `alt` de cada logo.** Lo que
+  el link hace es volver; un lector de pantalla que anuncia "Rotary,
+  Moiru" no dice a dónde lleva.
+- En la portada y en la home de cada campaña no se dibuja esta barra
+  —traen su propia marca adentro del hero— así que ahí no hay nada que
+  linkear: ya se está en el inicio.
 
 **Rotashop no es una página índice: tiene una segunda línea de barra.**
 Abajo de la del sitio aparecen dos solapas —"Tienda y subastas" y

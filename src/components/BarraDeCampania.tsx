@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
 import type { Campania } from "@/lib/campanias";
 
@@ -15,15 +16,25 @@ export function BarraDeCampania({ campania }: { campania: Campania }) {
 
   return (
     <header className="bg-white py-4 px-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-rotary-ink/5">
-      {campania.instituciones.map((inst) => (
-        <LogoInstitucion
-          key={inst.logo}
-          institucion={inst}
-          alto={unaSola ? 3 : 2}
-          altoSm={unaSola ? 4 : 3}
-          priority
-        />
-      ))}
+      {/* El logo vuelve a la campaña, igual que en SiteHeader: desde el
+          comprobante no habia ningun camino de vuelta al sitio, y el que
+          abre el link del comprobante en una pestaña nueva no tiene
+          historial para atras. */}
+      <Link
+        href={campania.ruta}
+        aria-label="Volver al inicio de la campaña"
+        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-lg hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rotary-azure"
+      >
+        {campania.instituciones.map((inst) => (
+          <LogoInstitucion
+            key={inst.logo}
+            institucion={inst}
+            alto={unaSola ? 3 : 2}
+            altoSm={unaSola ? 4 : 3}
+            priority
+          />
+        ))}
+      </Link>
     </header>
   );
 }
