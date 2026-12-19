@@ -60,6 +60,22 @@ export function SiteFooter({ campanias }: { campanias?: CampaniaLiviana[] }) {
           <Link href="/terminos" className="text-rotary-ink/50 hover:text-rotary-ink">
             Condiciones de compra
           </Link>
+          <span aria-hidden className="text-rotary-ink/20">
+            ·
+          </span>
+          {/* Google Play no publica una app sin un link publico a la
+              politica de privacidad, y pide que se llegue desde adentro
+              de la app. El pie es el unico lugar que esta en todas las
+              pantallas. */}
+          <Link href="/privacidad" className="text-rotary-ink/50 hover:text-rotary-ink">
+            Privacidad
+          </Link>
+          <span aria-hidden className="text-rotary-ink/20">
+            ·
+          </span>
+          <Link href="/instalar" className="text-rotary-ink/50 hover:text-rotary-ink">
+            Instalar la app
+          </Link>
         </div>
       )}
       <div className="flex items-center gap-3">

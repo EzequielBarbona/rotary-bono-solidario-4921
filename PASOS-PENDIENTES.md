@@ -450,3 +450,30 @@ Para quien siga, sea persona o IA:
   ahí verificar en producción.
 - Leer "Trampas que ya costaron caro" en `CLAUDE.md` antes de pelearse
   con algo raro. Varias de esas ya costaron un día cada una.
+
+## Publicar la app en Google Play
+
+Los pasos completos, con los comandos, estan en **`PLAY-STORE.md`**. El
+resumen de lo que hay que hacer afuera del codigo, en orden:
+
+1. **Sacar el dominio propio** y cargarlo en Vercel. Va primero: la app
+   queda atada al dominio con el que se publica.
+2. **Crear la cuenta de Google Play Console** (US$ 25 una vez), de
+   organizacion y a nombre del distrito. Pide un numero D-U-N-S, que es
+   gratis y tarda unos dias. Una cuenta personal obliga ademas a una
+   prueba con 12 testers durante 14 dias seguidos antes de publicar.
+3. **Generar el .aab con Bubblewrap** y guardar el `.keystore` y su
+   contrasena en un gestor de contraseñas. Sin eso no se puede volver a
+   publicar nunca.
+4. **Cargar `TWA_PAQUETE` y `TWA_HUELLAS` en Vercel** con las dos
+   huellas que da Play Console, y redeployar. Sin esto la app muestra la
+   barra del navegador.
+5. **Armar la ficha de Play**: grafico de 1024x500, capturas, textos, y
+   el formulario de Seguridad de los datos, que tiene que coincidir con
+   `/privacidad`.
+6. **Cargar `PLAY_URL` en Vercel** una vez publicada, para que
+   `/instalar` ofrezca el boton de bajarla.
+
+En App Store no se publica: Apple rechaza con frecuencia los
+envoltorios de un sitio web. En iPhone se agrega desde Compartir, y
+`/instalar` lo explica.

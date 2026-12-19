@@ -12,6 +12,8 @@ comité.
 - Panel: `/admin` (usuario y contraseña; en producción todavía con una
   clave suelta, ver más abajo)
 - Repo: `EzequielBarbona/rotary-bono-solidario-4921` — **es público**
+- **`PLAY-STORE.md`**: cómo se publica la app en Google Play. La app
+  **es este mismo sitio** empaquetado como TWA, no un desarrollo aparte.
 - **`PASOS-PENDIENTES.md`**: lo que falta poner en marcha (migraciones
   de Neon, claves de Google, Blob, push y Mercado Pago, permisos). Nada
   de eso es escribir código, y hasta que se haga hay funciones que
@@ -131,7 +133,8 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/pedidos.ts` | Los pedidos como los ve el panel, y `queEspera()`: qué le falta hacer al club. |
 | `lib/subastas.ts` | Las subastas: leerlas, cerrarlas al vencer, las ofertas. |
 | `lib/subastas-tipos.ts` | **Las reglas de las 5 modalidades**, en funciones puras y **sin Prisma**: cuánto hay que ofertar, quién gana y cuánto paga. |
-| `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular. |
+| `app/manifest.ts` | Lo que hace que el sitio se pueda instalar en el celular, y lo que lee Bubblewrap para armar la app de Play. |
+| `app/.well-known/assetlinks.json/route.ts` | **Lo que enlaza la app de Play con este dominio.** Sin las huellas, 404. |
 | `public/sw.js` | El service worker. **No cachea ninguna pantalla**, a proposito. Ahi se dibuja el aviso que llega. |
 | `lib/push.ts` | Los avisos al celular de los del panel. Quien recibe sale de los permisos. |
 | `lib/pertenencia-tipos.ts` | **Rama, vínculo y club** en funciones puras y sin Prisma: las listas, y comparar dos clubes escritos distinto. |
@@ -188,6 +191,10 @@ la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 `/inscripcion/<id>` es la entrada con su código.
 `/socio-polioplus` es la inscripción y los aportes de cada socio
 PolioPlus, `/informativo/<corte>/revista.pdf` es esa edición en A4,
+`/privacidad` es lo que se hace con los datos de la gente, `/instalar`
+explica cómo dejar el ícono en el celular y
+`/.well-known/assetlinks.json` es lo que enlaza la app de Play con el
+sitio,
 `/rotary/comite` e `/intercambios-y-becas` son
 páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
 `/becas` son las secciones del distrito que todavía no tienen
@@ -1018,9 +1025,49 @@ Son tres piezas: `app/manifest.ts`, los iconos de `public/` y
   porque los iPhone viejos solo entienden esa y son los que mas hay
   entre los socios.
 
-Si algun dia se quiere en Google Play, desde acá el salto es corto: se
-empaqueta la misma PWA con Bubblewrap (TWA) y se publica. No se rehace
-nada.
+### Y en Google Play
+
+**La app de Play es este mismo sitio**: la PWA empaquetada con Bubblewrap
+en una TWA (*Trusted Web Activity*). Adentro corre Chrome sin barra de
+direcciones, así que cada deploy a Vercel actualiza la app sin pasar por
+Play; lo único que obliga a subir un `.aab` nuevo es cambiar
+`app/manifest.ts` o el *target API level* anual de Google. Los pasos
+están en **`PLAY-STORE.md`**; acá va solo lo que hay que saber antes de
+tocar el código.
+
+- **`/.well-known/assetlinks.json` es una ruta y no un archivo de
+  `public/`.** Chrome le saca la barra de direcciones a la app sólo si
+  encuentra ahí la huella del certificado, y esa huella no se sabe hasta
+  que Google firma la app. Sale de `TWA_PAQUETE` y `TWA_HUELLAS`.
+- **Son dos huellas, no una**: la de la clave de carga y la que genera
+  Play al volver a firmar. Con una sola, anda en el teléfono del que
+  compiló y muestra la barra en el de cualquiera que la baje de Play.
+- **Sin las variables contesta 404, a propósito.** Un archivo con una
+  huella de mentira hace que Chrome lo dé por bueno y deje de
+  reintentar, y después no se entiende por qué sigue apareciendo la
+  barra.
+- **La app queda atada a un dominio.** Publicar con el `.vercel.app` y
+  mudarse después obliga a publicar otra versión, y al que no actualice
+  le vuelve la barra. Por eso el dominio propio va antes que todo lo
+  demás.
+- **Play no publica sin política de privacidad** en una URL pública y
+  alcanzable desde adentro de la app: es `/privacidad`, linkeada desde
+  el pie, que es lo único que está en todas las pantallas. Lo que
+  declara el formulario de "Seguridad de los datos" de Play tiene que
+  coincidir con esa página: **un dato nuevo en el sitio se toca en los
+  dos lados**, y el que se olvida es el de Play.
+- **`/instalar` existe porque instalar una web es la función mejor
+  escondida de los teléfonos.** En Android a veces sale el cartel y a
+  veces no; en iPhone no sale nunca y hay que ir a Compartir → "Agregar
+  a inicio", con cualquier navegador. Las tres instrucciones se dibujan
+  siempre, sin detectar el aparato: la detección se equivoca con los
+  iPad, y el que no encuentra la suya se queda sin saber qué hacer. El
+  único atajo es `BotonInstalar`, que aparece donde el navegador dispara
+  `beforeinstallprompt`.
+- **En App Store no.** Apple rechaza con frecuencia las apps que son
+  sólo un sitio adentro de un envoltorio (regla 4.2), cobra US$ 99 por
+  año y pide una Mac con Xcode. "Agregar a inicio" deja lo mismo, y es
+  además la única forma de que lleguen los avisos en iPhone.
 
 ## Los avisos al celular
 

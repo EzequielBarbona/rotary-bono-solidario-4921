@@ -4,10 +4,13 @@ import type { MetadataRoute } from "next";
  * Lo que convierte al sitio en algo instalable en el celular.
  *
  * Con esto, Chrome en Android ofrece "Instalar app" y el sitio queda con
- * icono propio y sin la barra del navegador. No es una app de Google
- * Play: es la misma web, que es justamente la gracia —se actualiza sola
- * y no hay que publicar una version nueva cada vez que se corrige un
- * texto—.
+ * icono propio y sin la barra del navegador. Y es ademas lo que lee
+ * Bubblewrap para armar el .aab que va a Google Play: el nombre, el
+ * icono, los colores y `start_url` de la app de Play salen de aca y de
+ * ningun otro lado. Lo que se publica en Play sigue siendo la misma web
+ * —se actualiza sola, sin version nueva por cada texto que se corrige—;
+ * lo unico que hay que volver a subir a Play es cuando cambia algo de
+ * este archivo. Ver PLAY-STORE.md.
  *
  * `start_url` es la portada y no una pantalla de adentro: el que lo
  * instala desde la pagina de una subasta no quiere que el icono le abra
@@ -15,6 +18,12 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    /*
+     * Identifica la app aunque cambie `start_url`. Vale la pena ponerlo
+     * antes de publicar en Play y no despues: si se agrega cuando la app
+     * ya esta instalada en los telefonos, Chrome la toma por otra.
+     */
+    id: "/",
     name: "Comité de La Fundación Rotaria · Distrito 4921",
     // Lo que entra abajo del icono en la pantalla de inicio. Mas largo
     // que esto, Android lo corta con puntos suspensivos.
