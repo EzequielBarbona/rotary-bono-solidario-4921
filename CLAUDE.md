@@ -141,6 +141,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/marca.ts` | Lo cargado en `/admin/apariencia`, y qué cara le toca a quien está mirando. |
 | `lib/perfil-tipos.ts` | Los datos de la persona en funciones puras y sin Prisma: qué falta, las iniciales. |
 | `lib/perfil.ts` | Leer y guardar el perfil. |
+| `lib/mi-cuenta.ts` | **Lo suyo**: los bonos, los pedidos, las entradas y las ofertas de una persona, buscados por correo. |
 | `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
 | `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
@@ -1234,6 +1235,38 @@ y el cargo en su club. Las decisiones:
 - **La foto solo puede ser una URL de nuestro propio Blob.** Si se
   aceptara cualquiera, el perfil de una persona sería la forma de hacer
   que todo el que abre el panel le pegue a un servidor de afuera.
+
+### Lo tuyo: encontrar lo que uno compró
+
+Arriba de los datos, `/mi-cuenta` lista **los bonos, los pedidos del
+Rotashop, las entradas a eventos y las ofertas en subastas** de quien
+está mirando, cada fila con link al comprobante que ya existía. Antes de
+esto el único camino a `/orden/<id>` o a `/pedido/<id>` era la pestaña
+abierta o el correo de confirmación: el que la cerraba se quedaba sin
+forma de volver a sus números.
+
+- **Se busca por correo y no por `usuarioId`**, que es como están
+  guardadas las cuatro cosas y como las abre cada comprobante. Una cuenta
+  del panel sin correo no tiene nada que mostrar, y es correcto: no
+  compró nada.
+- **Va arriba de los datos.** El que vuelve a esta pantalla vuelve a
+  buscar un comprobante, no a corregirse el teléfono.
+- **Diez de cada cosa, y dice cuántas quedaron afuera.** Es la misma
+  regla que el buscador del padrón: se piden once para saber si falta
+  alguna sin una consulta de más. Sin techo, el que vende en su club se
+  lleva la pantalla entera.
+- **Las ofertas se agrupan por subasta.** En una puja abierta la persona
+  oferta cinco veces y las cinco son la misma historia: queda una fila con
+  su mejor oferta en pie y cuántas veces ofertó.
+- **"Vas ganando" solo en la puja abierta.** A sobre cerrado sería contar
+  justo lo que la modalidad esconde, y en la de varias unidades "primero"
+  no quiere decir nada, porque ganan los primeros N. De los demás que
+  ofertaron no sale nada a la pantalla, ni el monto que hay que superar.
+- **`PENDIENTE` son dos cosas y se dicen distinto**: "Falta pagar"
+  mientras no haya captura subida, "Lo están mirando" cuando ya la hay. Un
+  solo texto deja al que ya transfirió creyendo que le falta hacer algo.
+- **Si no compró nada, la sección no se dibuja**, como una sección vacía
+  de la revista: un título con nada abajo se lee como que algo se rompió.
 
 ```bash
 node ./scripts/respaldo.mjs         # siempre primero

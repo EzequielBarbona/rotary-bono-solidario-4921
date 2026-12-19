@@ -12,7 +12,9 @@ import {
 import { perfilDe } from "@/lib/perfil";
 import { chapitasDe } from "@/lib/distintivos";
 import { Chapita } from "@/components/admin/PanelDeDistintivos";
+import { loTuyoDe, hayAlgo } from "@/lib/mi-cuenta";
 import { MisDatos } from "@/components/cuenta/MisDatos";
+import { LoTuyo } from "@/components/cuenta/LoTuyo";
 import { ActualizarApariencia } from "@/components/cuenta/ActualizarApariencia";
 import { QuienSos } from "@/components/cuenta/QuienSos";
 import { SalirDeLaCuenta } from "@/components/cuenta/SalirDeLaCuenta";
@@ -20,8 +22,10 @@ import { SalirDeLaCuenta } from "@/components/cuenta/SalirDeLaCuenta";
 /*
  * La pantalla de la persona: quien es, y lo suyo.
  *
- * Por ahora tiene los datos y la pertenencia. Las compras, los pedidos y
- * las ofertas entran aca cuando esten.
+ * Lo suyo se busca **por correo y no por `usuarioId`**, igual que lo
+ * abren los comprobantes: es como estan guardadas las compras. Una cuenta
+ * del panel sin correo no tiene nada que mostrar ahi, y es correcto: no
+ * compro nada.
  */
 export const dynamic = "force-dynamic";
 
@@ -55,6 +59,7 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
   const apariencia = (await aparienciaDeCuenta(sesion.usuarioId)) ?? "";
   const conGoogle = persona.externas.some((e) => e.proveedor === "google");
   const chapitas = await chapitasDe(sesion.usuarioId);
+  const loTuyo = persona.email ? await loTuyoDe(persona.email) : null;
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-8">
@@ -104,6 +109,19 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
               % de descuento en la tienda, en todo lo que lo acepte.
             </p>
           )}
+        </section>
+      )}
+
+      {/*
+        * Lo suyo va arriba de los datos: el que vuelve a esta pantalla
+        * casi siempre vuelve a buscar un comprobante, no a corregirse el
+        * telefono. Si no compro nada todavia, la seccion no se dibuja:
+        * un titulo con nada abajo se lee como que algo se rompio.
+        */}
+      {loTuyo && hayAlgo(loTuyo) && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-rotary-ink">Lo tuyo</h2>
+          <LoTuyo lo={loTuyo} />
         </section>
       )}
 
