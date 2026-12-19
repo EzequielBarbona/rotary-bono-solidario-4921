@@ -153,10 +153,20 @@ export default function PrivacidadPage() {
         </Punto>
 
         <Punto titulo="Si sos menor de 18">
-          En Interact hay socios menores de edad. Para crear una cuenta y, sobre todo, para
-          comprar o para anotarse a un evento, hace falta el permiso de la madre, el padre o
-          quien esté a cargo. Si nos escriben para que borremos la cuenta de un menor, se
-          borra sin preguntar nada más.
+          En Interact hay socios menores de edad, y el sitio es de ellos también:{" "}
+          <strong>crear la cuenta y usar el sitio no necesita permiso de nadie</strong>. Mirar
+          el Informativo, el calendario y lo que hay en el Rotashop, cargarse el perfil y
+          declarar el club son cosas que un interactiano hace solo.
+          <p className="mt-3">
+            Lo que sí necesita el permiso de la madre, el padre o quien esté a cargo es{" "}
+            <strong>comprar</strong> —un bono, algo del Rotashop— y{" "}
+            <strong>anotarse a un evento</strong>. Ahí hay plata de por medio y hay que ir a
+            algún lado, que son las dos cosas que no decide un chico solo.
+          </p>
+          <p className="mt-3">
+            Si quien está a cargo nos escribe para que borremos la cuenta de un menor, o una
+            compra que se hizo sin su permiso, se hace sin preguntar nada más.
+          </p>
         </Punto>
 
         <Punto titulo="Tus derechos">

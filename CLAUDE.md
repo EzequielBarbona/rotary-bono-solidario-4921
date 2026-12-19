@@ -1056,6 +1056,17 @@ tocar el código.
   declara el formulario de "Seguridad de los datos" de Play tiene que
   coincidir con esa página: **un dato nuevo en el sitio se toca en los
   dos lados**, y el que se olvida es el de Play.
+- **Para el menor de 18, la cuenta es libre y la compra no.** Crear la
+  cuenta, mirar el sitio y cargarse el perfil no piden permiso de nadie:
+  en Interact hay socios menores y dejarlos afuera del sitio es dejarlos
+  afuera de su propio club. Lo que pide el permiso de quien está a cargo
+  es **comprar y anotarse a un evento**, que es donde hay plata y hay que
+  ir a algun lado. Está dicho en `/privacidad` y en `/terminos` **con la
+  misma regla en los dos**: la política y las condiciones de compra se
+  leen juntas, y si una dijera que hace falta permiso para tener cuenta,
+  el formulario de Play queda declarando algo que el sitio no hace.
+  **Todavía no hay nada en el checkout ni en la inscripción que lo
+  pregunte**: hoy es una condición escrita, no un casillero.
 - **`/instalar` existe porque instalar una web es la función mejor
   escondida de los teléfonos.** En Android a veces sale el cartel y a
   veces no; en iPhone no sale nunca y hay que ir a Compartir → "Agregar

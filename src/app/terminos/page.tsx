@@ -102,6 +102,14 @@ export default function TerminosPage() {
           </p>
         </Punto>
 
+        <Punto titulo="Si sos menor de 18">
+          Tener cuenta y usar el sitio no necesita permiso de nadie: en Interact hay socios
+          menores y el sitio es de ellos también. Pero{" "}
+          <strong>para comprar y para anotarse a un evento hace falta el permiso de la madre,
+          el padre o quien esté a cargo</strong>. Si quien está a cargo avisa que una compra
+          se hizo sin su permiso, se cancela y se devuelve lo pagado.
+        </Punto>
+
         <Punto titulo="Tus datos">
           Para despachar un pedido hace falta saber a nombre de quién, a dónde y a qué
           teléfono llamar si el correo no encuentra la dirección: por eso hay que tener
