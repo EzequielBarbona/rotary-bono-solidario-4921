@@ -74,12 +74,19 @@ export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]
           {/* --------------------------------------------------- fotos */}
           <div className="flex flex-col gap-3">
             {p.fotos[0] ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={p.fotos[0].url}
-                alt={p.fotos[0].alt ?? p.nombre}
-                className="w-full rounded-3xl border border-rotary-ink/10 object-cover aspect-square"
-              />
+              /*
+               * El marco lo pone el div y no la foto: el recorte tiene que
+               * quedar afuera de lo que se agranda, o al crecer la foto se
+               * le comen las esquinas redondeadas.
+               */
+              <div className="overflow-hidden rounded-3xl border border-rotary-ink/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.fotos[0].url}
+                  alt={p.fotos[0].alt ?? p.nombre}
+                  className="w-full object-cover aspect-square transition-transform duration-300 hover:scale-105"
+                />
+              </div>
             ) : (
               <div className="w-full aspect-square rounded-3xl bg-rotary-azure/5 grid place-items-center text-rotary-azure/40">
                 sin foto
@@ -88,12 +95,15 @@ export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]
             {p.fotos.length > 1 && (
               <ul className="grid grid-cols-4 gap-2">
                 {p.fotos.slice(1).map((f) => (
-                  <li key={f.id}>
+                  <li
+                    key={f.id}
+                    className="overflow-hidden rounded-xl border border-rotary-ink/10"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={f.url}
                       alt={f.alt ?? ""}
-                      className="w-full aspect-square object-cover rounded-xl border border-rotary-ink/10"
+                      className="w-full aspect-square object-cover transition-transform duration-300 hover:scale-105"
                       loading="lazy"
                     />
                   </li>

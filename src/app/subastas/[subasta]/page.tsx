@@ -109,12 +109,15 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
         {s.fotos.length > 0 && (
           <ul className="grid gap-3 sm:grid-cols-2">
             {s.fotos.map((f) => (
-              <li key={f.id}>
+              <li
+                key={f.id}
+                className="overflow-hidden rounded-2xl border border-rotary-ink/10"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={f.url}
                   alt={f.alt ?? s.titulo}
-                  className="w-full rounded-2xl border border-rotary-ink/10 object-cover"
+                  className="w-full object-cover transition-transform duration-300 hover:scale-105"
                 />
               </li>
             ))}

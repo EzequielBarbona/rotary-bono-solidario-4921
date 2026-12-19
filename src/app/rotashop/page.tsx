@@ -203,14 +203,20 @@ function TarjetaProducto({ p }: { p: ProductoPublico }) {
   const desde = desdeArs(p);
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-3xl border border-rotary-ink/10 bg-white">
+    /*
+     * `group` + `overflow-hidden`: la foto crece y el recuadro la recorta,
+     * asi la tarjeta no empuja a las de al lado. Es el unico aviso de que
+     * la tarjeta entera es un link; con el dedo no pasa nada, que esta
+     * bien, porque ahi se toca directamente.
+     */
+    <li className="group flex flex-col overflow-hidden rounded-3xl border border-rotary-ink/10 bg-white">
       <Link href={`/tienda/${p.slug}`} className="flex flex-col h-full">
         {foto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={foto.url}
             alt={foto.alt ?? p.nombre}
-            className={`w-full aspect-square object-cover ${agotado ? "opacity-50" : ""}`}
+            className={`w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105 ${agotado ? "opacity-50" : ""}`}
             loading="lazy"
           />
         ) : (
@@ -278,14 +284,14 @@ function TarjetaSubasta({
 }: TarjetaDeSubasta) {
   const foto = s.fotos[0] ?? null;
   return (
-    <li className="flex flex-col overflow-hidden rounded-3xl border-2 border-rotary-gold bg-white">
+    <li className="group flex flex-col overflow-hidden rounded-3xl border-2 border-rotary-gold bg-white">
       <Link href={`/subastas/${s.slug}`} className="flex flex-col h-full">
         {foto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={foto.url}
             alt={foto.alt ?? s.titulo}
-            className={`w-full aspect-square object-cover ${abierta ? "" : "opacity-50"}`}
+            className={`w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105 ${abierta ? "" : "opacity-50"}`}
             loading="lazy"
           />
         ) : (
