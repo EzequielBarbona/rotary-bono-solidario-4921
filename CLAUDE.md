@@ -121,6 +121,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/informativo-datos.ts` | Las ediciones leídas de la base, con las de muestra como respaldo. |
 | `lib/informativo-secciones.ts` | **Qué páginas lleva una edición y en qué orden**, en funciones puras y sin Prisma. |
 | `lib/informativo-formulario.ts` | El puente entre lo que se escribe en el panel y la revista que se dibuja al lado. Sin Prisma. |
+| `lib/informativo-pdf.ts` | **El PDF A4 de una edición**, dibujado con vectores: el que se imprime y el que se manda por WhatsApp. |
 | `components/informativo/PaginasRevista.tsx` | El dibujo de cada página de la revista: tapa, carta, equipo, podio, tabla, proyecto, placa. |
 | `lib/subir-foto.ts` | Las fotos a Vercel Blob. Lo usan el Informativo y la tienda. |
 | `lib/envio.ts` | **Cuánto sale mandar un pedido.** El único lugar donde se cotiza. |
@@ -186,7 +187,8 @@ la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 `/calendario/<slug>/inscribirme` es anotarse a un evento e
 `/inscripcion/<id>` es la entrada con su código.
 `/socio-polioplus` es la inscripción y los aportes de cada socio
-PolioPlus, `/rotary/comite` e `/intercambios-y-becas` son
+PolioPlus, `/informativo/<corte>/revista.pdf` es esa edición en A4,
+`/rotary/comite` e `/intercambios-y-becas` son
 páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
 `/becas` son las secciones del distrito que todavía no tienen
 contenido. **`/tienda` y `/subastas` a secas siguen existiendo y
@@ -334,11 +336,13 @@ sobre fondo oscuro con sus fotos, y las placas de campaña a página
 completa. Lo dibuja `components/informativo/PaginasRevista.tsx`; qué
 páginas van y en qué orden lo decide `lib/informativo-secciones.ts`.
 
-- **No se copia el A4.** El PDF de referencia es una hoja vertical y la
-  mayoría lo abre desde el celular: dibujar la hoja a escala deja la tabla
-  de 119 clubes en letra de 4 px. Se copia el lenguaje visual —las bandas,
-  los círculos, el marco amarillo— no la geometría del papel. Las columnas
-  se apilan y las páginas son del alto que necesitan.
+- **En pantalla no se copia el A4.** El PDF de referencia es una hoja
+  vertical y la mayoría lo abre desde el celular: dibujar la hoja a escala
+  deja la tabla de 119 clubes en letra de 4 px. Se copia el lenguaje visual
+  —las bandas, los círculos, el marco amarillo— no la geometría del papel.
+  Las columnas se apilan y las páginas son del alto que necesitan. El A4 de
+  verdad existe, pero es un archivo aparte que se baja: ver "El PDF que se
+  manda por WhatsApp" más abajo.
 - **Los colores salen de la paleta y no están escritos**, así la revista se
   pinta sola con el color de la rama de quien la mira.
 - **Qué páginas lleva cada edición se elige en el panel.** Se tildan, se
@@ -365,6 +369,50 @@ páginas van y en qué orden lo decide `lib/informativo-secciones.ts`.
   el control miraba solo la seccion que se movia; en el panel la flecha del
   vecino queda apagada, porque un boton que no hace nada se lee como que la
   pantalla se colgo.
+
+### El PDF que se manda por WhatsApp
+
+La revista en pantalla es una cosa y el PDF es otra: `/informativo/<corte>/revista.pdf`
+baja la misma edición en **A4 vertical, una sección por hoja**, para
+imprimirla o mandarla por WhatsApp, que es como circula el Informativo de
+la Coordinación. Lo dibuja `lib/informativo-pdf.ts` con pdf-lib. El botón
+está en la tapa; en el panel hay otro, que apunta a
+`/admin/informativo/<slug>/revista.pdf` y **también baja los borradores**,
+para poder mirar cómo va a quedar impreso antes de publicar.
+
+- **Son dos dibujos y no un `@media print`.** La pantalla a propósito no
+  es A4 —las columnas se apilan y las páginas son del alto que necesitan—,
+  así que no hay una hoja de estilos de impresión que arregle eso: habría
+  que rehacer la maqueta igual. Lo que **no** está duplicado es qué
+  páginas lleva cada edición: el PDF llama a `paginasDeLaRevista()` y a
+  `tieneContenido()`, las mismas que la pantalla.
+- **`tieneContenido()` vive en `lib/informativo.ts`** y no adentro del
+  componente, justamente por eso: estaba ahí y el PDF hubiera tenido que
+  escribir su propia copia de cuándo una sección está vacía.
+- **Se dibuja con vectores, no con una imagen por hoja.** El volante
+  (`lib/volante.tsx`) arma un PNG y lo mete en un PDF; quince hojas A4 así
+  son varios megas y WhatsApp no los manda. Dibujadas con texto y
+  rectángulos, las diez hojas de una edición pesan unos 35 kB, y encima se
+  puede buscar un club con Ctrl+F.
+- **Las tipografías se incrustan subconjunteadas** (`@pdf-lib/fontkit` con
+  `subset: true`), que es lo que hace que entren los acentos sin que el
+  archivo crezca: las de pdf-lib no tienen "ñ" ni "ó".
+- **La tabla de 119 clubes se parte sola y repite el encabezado**, y el
+  comité también ("El comité (sigue)", con el subcomité de vuelta arriba).
+  Una hoja que arranca con un nombre suelto no dice de qué subcomité es.
+- **El PDF no lleva el color de la rama.** No hay `data-rama` en un
+  archivo que se reenvía: lo abre cualquiera, así que siempre va con la
+  cara del distrito.
+- **Una foto que no baja no voltea el PDF.** `bajarFoto()` tiene techo de 6
+  segundos y nunca tira: la revista sigue siendo la revista sin la foto de
+  tapa, y una descarga que falla no se entiende desde el celular.
+- **Pasa por el mismo portón que la pantalla** (`exigirSeccion("informativo")`).
+  Si mañana el Informativo se reserva a socios, el PDF no puede ser la
+  puerta de atrás. El del panel pide `informativo.ver` y contesta **404 y no
+  401**, como el comprobante de un aporte.
+- **Se sirve `inline` y no `attachment`**: en el celular abre el visor, y
+  desde ahí se comparte. `attachment` lo deja en Descargas, que es un paso
+  más para el que lo único que quiere es reenviarlo.
 
 ### El panel dibuja la revista al lado
 

@@ -27,6 +27,7 @@
  */
 
 import { DISTRICT_CLUBS, esDelInforme, slugDeClub } from "@/lib/clubs";
+import type { SeccionId } from "@/lib/informativo-secciones";
 
 // ---------------------------------------------------------------- fondos
 
@@ -395,3 +396,48 @@ export const anioRotario = (n: number) => `${n - 1}-${String(n).slice(2)}`;
  */
 
 export const rutaDeEdicion = (e: Pick<Edicion, "slug">) => `/informativo/${e.slug}`;
+
+/** El PDF A4 de una edicion, el que se manda por WhatsApp. */
+export const pdfDeEdicion = (e: Pick<Edicion, "slug">) =>
+  `/informativo/${e.slug}/revista.pdf`;
+
+/**
+ * Si una seccion elegida tiene algo que mostrar.
+ *
+ * Una pagina elegida pero vacia no se dibuja: un titulo con nada abajo se
+ * lee como que algo se rompio. La tabla y el podio dependen de que la
+ * planilla este cargada, no de que alguien escriba.
+ *
+ * Vive aca y no adentro de la revista porque la revista de la pantalla y
+ * el PDF tienen que llevar exactamente las mismas paginas: dos copias de
+ * esta funcion son dos revistas distintas en cuanto una se corrija.
+ */
+export function tieneContenido(e: Edicion, id: SeccionId): boolean {
+  const hayPlanilla = e.informe.filas.length > 0;
+  switch (id) {
+    case "tapa":
+      return true;
+    case "carta":
+      return e.notas.length > 0;
+    case "equipo":
+      return (e.equipo?.length ?? 0) > 0;
+    case "fondos":
+      return hayPlanilla;
+    case "podio":
+      return hayPlanilla;
+    case "tabla":
+      return hayPlanilla && tablaDe(e).length > 0;
+    case "cero":
+      return hayPlanilla && sinAportar(e).length > 0;
+    case "proyectos":
+      return e.proyectos.length > 0;
+    case "subvenciones":
+      return e.subvenciones.length > 0;
+    case "placas":
+      return e.placas.length > 0;
+    case "anteriores":
+      // Lo decide quien dibuja: en la pantalla depende de cuantas otras
+      // ediciones haya, y en el PDF no va nunca.
+      return false;
+  }
+}

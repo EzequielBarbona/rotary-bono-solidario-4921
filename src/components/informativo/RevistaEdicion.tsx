@@ -29,47 +29,12 @@ import {
   PaginaTabla,
   Tapa,
 } from "@/components/informativo/PaginasRevista";
-import { sinAportar, tablaDe, type Edicion } from "@/lib/informativo";
+import { tieneContenido, type Edicion } from "@/lib/informativo";
 import {
   leerEleccion,
   paginasDeLaRevista,
   type SeccionId,
 } from "@/lib/informativo-secciones";
-
-/**
- * Si una seccion elegida tiene algo que mostrar.
- *
- * Una pagina elegida pero vacia no se dibuja: un titulo con nada abajo se
- * lee como que algo se rompio. La tabla y el podio dependen de que la
- * planilla este cargada, no de que alguien escriba.
- */
-function hayContenido(e: Edicion, id: SeccionId): boolean {
-  const hayPlanilla = e.informe.filas.length > 0;
-  switch (id) {
-    case "tapa":
-      return true;
-    case "carta":
-      return e.notas.length > 0;
-    case "equipo":
-      return (e.equipo?.length ?? 0) > 0;
-    case "fondos":
-      return hayPlanilla;
-    case "podio":
-      return hayPlanilla;
-    case "tabla":
-      return hayPlanilla && tablaDe(e).length > 0;
-    case "cero":
-      return hayPlanilla && sinAportar(e).length > 0;
-    case "proyectos":
-      return e.proyectos.length > 0;
-    case "subvenciones":
-      return e.subvenciones.length > 0;
-    case "placas":
-      return e.placas.length > 0;
-    case "anteriores":
-      return false; // Lo decide la pagina: depende de cuantas otras haya.
-  }
-}
 
 /** Como se llama cada pagina en el indice de la tapa. */
 function enElIndice(e: Edicion, id: SeccionId): [string, string][] {
@@ -95,10 +60,25 @@ function enElIndice(e: Edicion, id: SeccionId): [string, string][] {
   }
 }
 
-export function RevistaEdicion({ e, otras }: { e: Edicion; otras: Edicion[] }) {
+/*
+ * `pdf` es la ruta del PDF A4 de esta edicion, y llega como prop porque no
+ * es la misma en todos lados: la publica sirve lo publicado y la del panel
+ * sirve tambien los borradores. Sin ella —en el formulario, mientras se
+ * escribe— no se ofrece el boton: lo que se bajaria es lo ultimo guardado y
+ * no lo que se esta viendo al lado.
+ */
+export function RevistaEdicion({
+  e,
+  otras,
+  pdf,
+}: {
+  e: Edicion;
+  otras: Edicion[];
+  pdf?: string;
+}) {
   const eleccion = leerEleccion(e.secciones);
   const paginas = paginasDeLaRevista(eleccion, (id) =>
-    id === "anteriores" ? otras.length > 0 : hayContenido(e, id)
+    id === "anteriores" ? otras.length > 0 : tieneContenido(e, id)
   );
   const indice = paginas.flatMap((id) => enElIndice(e, id));
 
@@ -114,7 +94,7 @@ export function RevistaEdicion({ e, otras }: { e: Edicion; otras: Edicion[] }) {
       {paginas.map((id) => {
         switch (id) {
           case "tapa":
-            return <Tapa key={id} e={e} indice={indice} />;
+            return <Tapa key={id} e={e} indice={indice} pdf={pdf} />;
           case "carta":
             return e.notas.map((n) => <PaginaNota key={n.slug} nota={n} />);
           case "equipo":

@@ -175,12 +175,21 @@ export function ListaEdiciones({
                   {e.editadoPor && ` · lo último lo tocó ${e.editadoPor}`}
                 </p>
               </div>
-              <Link
-                href={`/admin/informativo/${e.slug}`}
-                className="border-2 border-rotary-azure text-rotary-azure-dark font-bold px-5 py-2 rounded-full text-sm hover:bg-rotary-azure/10"
-              >
-                {puedeEditar ? "Abrir" : "Mirar"}
-              </Link>
+              <div className="flex items-center gap-2">
+                {/* El del panel y no el publico: el borrador tambien se baja. */}
+                <a
+                  href={`/admin/informativo/${e.slug}/revista.pdf`}
+                  className="border-2 border-rotary-gold-dark text-rotary-gold-dark font-bold px-4 py-2 rounded-full text-sm hover:bg-rotary-gold/15"
+                >
+                  PDF
+                </a>
+                <Link
+                  href={`/admin/informativo/${e.slug}`}
+                  className="border-2 border-rotary-azure text-rotary-azure-dark font-bold px-5 py-2 rounded-full text-sm hover:bg-rotary-azure/10"
+                >
+                  {puedeEditar ? "Abrir" : "Mirar"}
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

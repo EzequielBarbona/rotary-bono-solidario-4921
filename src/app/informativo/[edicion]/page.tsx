@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
+import { pdfDeEdicion } from "@/lib/informativo";
 import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
 import { exigirSeccion } from "@/lib/secciones";
 
@@ -67,7 +68,7 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
    */
   return (
     <main className="flex-1 flex flex-col">
-      <RevistaEdicion e={e} otras={otras} />
+      <RevistaEdicion e={e} otras={otras} pdf={pdfDeEdicion(e)} />
     </main>
   );
 }

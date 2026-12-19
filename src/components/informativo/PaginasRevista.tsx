@@ -133,7 +133,15 @@ export function TituloDePagina({
  * el panel y puede ser cualquier foto: sin el, una foto clara deja el
  * titulo blanco sobre blanco.
  */
-export function Tapa({ e, indice }: { e: Edicion; indice: [string, string][] }) {
+export function Tapa({
+  e,
+  indice,
+  pdf,
+}: {
+  e: Edicion;
+  indice: [string, string][];
+  pdf?: string;
+}) {
   return (
     <section className="relative w-full bg-rotary-azure-dark text-white overflow-hidden">
       {e.fotoTapa ? (
@@ -222,6 +230,23 @@ export function Tapa({ e, indice }: { e: Edicion; indice: [string, string][] }) 
                 </a>
               ))}
             </nav>
+          )}
+
+          {/*
+           * El PDF va en la tapa y no al final: la revista se reparte por
+           * WhatsApp, y el que entra a buscarla para mandarla no va a
+           * bajar quince pantallas hasta el pie para encontrar el boton.
+           */}
+          {pdf && (
+            <a
+              href={pdf}
+              className="self-start rounded-full bg-rotary-gold hover:bg-rotary-gold-dark text-rotary-ink px-5 py-2.5 font-bold transition"
+            >
+              Descargar el PDF
+              <span className="block text-xs font-semibold text-rotary-ink/70">
+                Para imprimir o mandar por WhatsApp
+              </span>
+            </a>
           )}
         </div>
       </div>

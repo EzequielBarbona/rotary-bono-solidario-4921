@@ -51,7 +51,12 @@ export default async function VistaPrevia({
         </p>
       )}
       <main className="flex-1 flex flex-col">
-        <RevistaEdicion e={e} otras={otras} />
+        {/* El del panel y no el publico: asi el borrador tambien se baja. */}
+        <RevistaEdicion
+          e={e}
+          otras={otras}
+          pdf={`/admin/informativo/${e.slug}/revista.pdf`}
+        />
       </main>
     </>
   );
