@@ -42,6 +42,8 @@ export default async function OrderPage({ params }: PageProps<"/orden/[id]">) {
         rutaDifusion={rutaDeDifusion(campania)}
         textoDifusion={textoDeDifusion(campania)}
         mensajeParaCompartir={mensajeDeCampania(campania)}
+        rutaCampania={campania.ruta}
+        nombreCampania={campania.nombreCorto}
       />
     </>
   );

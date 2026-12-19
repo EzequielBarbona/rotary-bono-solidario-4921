@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { raffleConfig } from "@/lib/config";
 import { childrenProtected, pictogramScale } from "@/lib/impact";
 import { formatArs } from "@/lib/format";
@@ -396,6 +397,17 @@ export default async function Home() {
                   : "Una hoja A4 con el código QR del distrito. Si sos de un club, entrá por el link de tu club y descargá el de ustedes."}
               </p>
             </div>
+
+            {/* La camiseta y las rifas del panel ya tenían esta salida y el
+                PolioPlus no: es la campaña cerrada, así que el que llega
+                por un link viejo de WhatsApp necesita justamente que le
+                digan dónde están las que sí se pueden comprar. */}
+            <Link
+              href="/bonos"
+              className="mt-4 text-rotary-azure font-semibold hover:underline"
+            >
+              ‹ Ver todas las campañas
+            </Link>
           </div>
         </div>
       </section>

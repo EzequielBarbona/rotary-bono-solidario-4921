@@ -69,6 +69,7 @@ export default async function ComitePage() {
       titulo={TITULO}
       bajada={BAJADA}
       tarjetas={tarjetas}
+      vuelveA={{ href: "/rotary", texto: "Rotary" }}
       nota={
         <>
           El comité acompaña a los clubes del distrito en lo que donan y en lo

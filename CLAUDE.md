@@ -174,6 +174,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `components/SiteHeader.tsx` | La barra blanca con el logo. **El logo vuelve al inicio.** |
+| `components/VolverA.tsx` | La línea de "subir un nivel" de una pantalla que cuelga de otra. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
@@ -1492,6 +1493,41 @@ tres pasos de la compra y `BarraDeCampania` en el comprobante.
 - En la portada y en la home de cada campaña no se dibuja esta barra
   —traen su propia marca adentro del hero— así que ahí no hay nada que
   linkear: ya se está en el inicio.
+
+**Lo que cuelga de una sección lleva una línea de volver**
+(`components/VolverA.tsx`): una edición sube al índice del Informativo,
+el índice sube al comité y el comité sube a Rotary. Con la barra plana,
+estando adentro se ilumina "Rotary" y nada más: no dice que hay dos
+escalones en el medio ni cómo volver a ellos, y la revista no tenía
+ninguna otra salida —la página de "Otras ediciones" solo se dibuja si hay
+más de una publicada y si esa sección está tildada, así que la primera
+edición del distrito no iba a tener ninguna—.
+
+- **Es un link y no una miga completa** ("Inicio › Rotary › Comité"). El
+  camino tiene dos escalones y el que falta, la portada, ya está en la
+  barra como "Inicio".
+- **Las pantallas de primer nivel no la llevan**: ahí la barra alcanza.
+  `IndiceDeSeccion` la dibuja solo si recibe `vuelveA`.
+- **Va arriba del contenido y no abajo**, por lo mismo que la segunda
+  línea de Rotashop: queda siempre en el mismo lugar y no hay que ir a
+  buscarla al final.
+- En la edición se dibuja **en la página y no adentro de
+  `RevistaEdicion`**, que lo usan también la vista previa y el formulario
+  del panel: ahí un link al índice público no tiene sentido.
+
+**Un comprobante también tiene que tener salida.** `/orden/<id>` no tenía
+un solo link adentro: el que cerraba la pestaña se quedaba sin forma de
+volver a sus números. Ahora termina en "Ver todas mis compras"
+(`/mi-cuenta`, que ya los lista) y en la vuelta a su campaña, y las dos
+se dibujan también cuando la orden venció o se canceló, que es justo
+cuando la persona quiere volver a comprar.
+
+**Un texto que manda a buscar algo envejece.** `/bonos` decía "usá el
+link que te quedó al terminar la compra" para encontrar una orden, y era
+cierto hasta que `/mi-cuenta` pasó a listarlas. Lo mismo el "Ver todas
+las campañas" de cada campaña, que apuntaba a `/` desde antes de que las
+rifas se mudaran a `/bonos`: **cuando algo se muda, los links que lo
+nombran no avisan**.
 
 **Rotashop no es una página índice: tiene una segunda línea de barra.**
 Abajo de la del sitio aparecen dos solapas —"Tienda y subastas" y

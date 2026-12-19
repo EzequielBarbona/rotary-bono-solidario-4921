@@ -274,7 +274,10 @@ export default async function CamisetaSolidaria() {
           comprobante aparecen al final de la compra.
         </p>
 
-        <Link href="/" className="text-rotary-azure font-semibold hover:underline">
+        {/* A /bonos y no a la portada: las campañas se mudaron ahí cuando
+            la portada pasó a ser la del comité, y este link se quedó
+            apuntando a una pantalla que ya no es la lista. */}
+        <Link href="/bonos" className="text-rotary-azure font-semibold hover:underline">
           ‹ Ver todas las campañas
         </Link>
       </section>

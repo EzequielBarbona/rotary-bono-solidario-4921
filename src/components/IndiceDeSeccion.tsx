@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VolverA } from "@/components/VolverA";
 
 /*
  * La pantalla de una seccion que adentro tiene otras.
@@ -27,6 +28,7 @@ export function IndiceDeSeccion({
   tarjetas,
   loQueVaAVenir,
   nota,
+  vuelveA,
 }: {
   titulo: string;
   bajada: string;
@@ -40,9 +42,17 @@ export function IndiceDeSeccion({
   loQueVaAVenir?: string[];
   /** Un parrafo abajo de las tarjetas, para lo que no es un link. */
   nota?: React.ReactNode;
+  /*
+   * De que pantalla cuelga esta, cuando cuelga de otra. El comite es un
+   * indice adentro de Rotary, que a su vez es un indice: sin esto, la
+   * barra de arriba ilumina "Rotary" y no hay nada que lleve de vuelta
+   * al nivel de arriba. Los indices de primer nivel no lo pasan.
+   */
+  vuelveA?: { href: string; texto: string };
 }) {
   return (
     <main className="flex-1 flex flex-col">
+      {vuelveA && <VolverA href={vuelveA.href} texto={vuelveA.texto} />}
       <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-5xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
           <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">

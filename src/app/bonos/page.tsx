@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
 import { estadoDe } from "@/lib/campanias";
@@ -75,9 +76,18 @@ export default async function BonosPage() {
           ))}
         </div>
 
+        {/* Decía "usá el link que te quedó al terminar la compra", que era
+            cierto hasta que /mi-cuenta pasó a listar los bonos de cada
+            uno: mandar a buscar una pestaña cerrada cuando el sitio ya
+            sabe la respuesta es la clase de texto que envejece sin que
+            nadie lo note. */}
         <p className="mt-8 text-center text-sm text-foreground/70 text-pretty">
-          ¿Compraste un bono y querés ver tu orden? Usá el link que te quedó al
-          terminar la compra o escribile al club que te lo vendió.
+          ¿Compraste un bono y querés ver tu orden? Está en{" "}
+          <Link href="/mi-cuenta" className="font-semibold text-rotary-azure hover:underline">
+            Mi cuenta
+          </Link>
+          , si compraste con tu cuenta. Si no, usá el link que te quedó al terminar la
+          compra o escribile al club que te lo vendió.
         </p>
       </section>
     </main>

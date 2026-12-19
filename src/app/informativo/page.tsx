@@ -8,6 +8,7 @@ import {
 } from "@/lib/informativo";
 import { edicionesPublicadas } from "@/lib/informativo-datos";
 import { exigirSeccion } from "@/lib/secciones";
+import { VolverA } from "@/components/VolverA";
 
 /*
  * El indice del Informativo: todas las ediciones, la ultima primero.
@@ -47,6 +48,10 @@ export default async function InformativoPage() {
 
   return (
     <main className="flex-1 flex flex-col">
+      {/* Sube al comite y no a /rotary: el Informativo cuelga del comite,
+          que es de donde se entra, y la barra de arriba solo ilumina
+          "Rotary" sin decir que hay un escalon en el medio. */}
+      <VolverA href="/rotary/comite" texto="Comité de La Fundación Rotaria" />
       <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
           <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">

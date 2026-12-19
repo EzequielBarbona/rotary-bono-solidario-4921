@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
+import { VolverA } from "@/components/VolverA";
 import { pdfDeEdicion } from "@/lib/informativo";
 import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
 import { exigirSeccion } from "@/lib/secciones";
@@ -66,8 +67,19 @@ export default async function EdicionPage({ params }: PageProps<"/informativo/[e
    * panel dibuja la misma revista al lado de los campos, y ahi seria un
    * <main> adentro de otro.
    */
+  /*
+   * La linea de volver va aca y no adentro de RevistaEdicion: ese
+   * componente lo dibujan tambien la vista previa y el formulario del
+   * panel, donde un link al indice publico no tiene sentido.
+   *
+   * Hace falta porque la revista no tiene ninguna otra salida: la pagina
+   * de "Otras ediciones" solo se dibuja si hay mas de una publicada y si
+   * esa seccion esta tildada, asi que la primera edicion del distrito no
+   * va a tener ninguna.
+   */
   return (
     <main className="flex-1 flex flex-col">
+      <VolverA href="/informativo" texto="Todas las ediciones" />
       <RevistaEdicion e={e} otras={otras} pdf={pdfDeEdicion(e)} />
     </main>
   );
