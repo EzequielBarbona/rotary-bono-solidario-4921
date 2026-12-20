@@ -114,6 +114,24 @@ export type Cuenta = {
   numero?: string;
 };
 
+export type Ganador = {
+  /** El numero ganador, ya escrito como lo numera la campaña: "512". */
+  numero: string;
+  /** Como se lo anuncia. Nombre de pila, no el nombre completo. */
+  nombre: string;
+  /**
+   * Por que gano ese numero y no el que canto la loteria, cuando no son
+   * el mismo. Null cuando el primero que salio estaba vendido y no hay
+   * nada que explicar.
+   *
+   * Existe porque un numero suelto, sin explicacion, al lado de un
+   * extracto publico que dice otra cosa, se lee como un error o algo
+   * peor. Cada rifa tiene su regla para el numero que no se vendio y esa
+   * regla la decide el club, no el codigo.
+   */
+  porque: string | null;
+};
+
 export type Campania = {
   slug: string;
   /** La ruta de su pagina. */
@@ -156,6 +174,19 @@ export type Campania = {
   cierreAt: string | null;
   /** Texto del sorteo tal cual se anuncia. Null mientras no este definido. */
   sorteo: string | null;
+  /**
+   * Quien gano, una vez sorteada. Null mientras no este definido.
+   *
+   * Va aparte de `sorteo` y no pegado a ese texto porque `sorteo` se
+   * escribe tambien en el correo de confirmacion, en la tarjeta de
+   * WhatsApp y en el panel (ver lib/email.ts y lib/compartir.ts): el
+   * comprobante de alguien que compro en noviembre no tiene que
+   * anunciarle el ganador de diciembre.
+   *
+   * El nombre va como se lo anuncia, sin apellido completo: esta pagina
+   * la indexa Google y alcanza con que el ganador se reconozca.
+   */
+  ganador: Ganador | null;
   /**
    * A quien le escribe el comprador que se traba.
    *
@@ -264,6 +295,21 @@ export const CAMPANIAS: Campania[] = [
     // ultimas cifras.
     sorteo:
       "Por las 3 últimas cifras de la Lotería de la Ciudad de Buenos Aires · nocturna del sábado 19 de diciembre",
+    /*
+     * La nocturna del 19/12/2026 (sorteo 53316 de la Loteria de la
+     * Ciudad) canto 2265 de cabeza, o sea el 265, y ese numero no se
+     * habia vendido: de los 1.000 se vendieron 271. Se bajo por el
+     * extracto hasta el primer numero vendido, y los seis de arriba
+     * —265, 398, 279, 956, 819 y 197— estaban todos libres. El septimo,
+     * el 512, si estaba vendido. Quien decidio la regla fue el Rotary
+     * Club de Neuquen, que es el que organiza esta rifa.
+     */
+    ganador: {
+      numero: "512",
+      nombre: "Enrique",
+      porque:
+        "El primer número que salió no se había vendido, ni los cinco que siguieron en el extracto. El 512 es el primero de la lista que sí tenía dueño.",
+    },
     soporte: [
       { quien: "Rotary Club de Neuquén", wa: "5492994567773", texto: "+54 9 299 456-7773" },
       { quien: "Asociación Moiru", wa: "5492995036928", texto: "+54 9 299 503-6928" },
@@ -316,6 +362,9 @@ export const CAMPANIAS: Campania[] = [
     digitos: 4,
     cierreAt: "2026-10-24T18:00:00-03:00",
     sorteo: "Sorteada el 24 de octubre de 2026 por la Lotería Nacional",
+    // Se sorteo y el ganador no se publico acá: queda en null y la
+    // pagina no dibuja nada, que es lo que viene haciendo hasta hoy.
+    ganador: null,
     soporte: [
       { quien: "Subcomité PolioPlus", wa: "5492994736968", texto: "+54 9 299 4736968" },
     ],

@@ -171,14 +171,41 @@ export default async function CamisetaSolidaria() {
             >
               Comprar mi número
             </Link>
+          ) : campania.ganador ? (
+            /* Ya se sorteo: lo que la gente viene a buscar es quien gano,
+               no un boton de comprar. El numero va grande porque el que
+               entra lo compara con el suyo. */
+            <div
+              style={{ background: campania.paleta.acento, color: campania.paleta.acentoTexto }}
+              className="mt-1 rounded-3xl px-8 py-5 flex flex-col items-center gap-1 shadow-lg"
+            >
+              <p className="text-sm font-bold uppercase tracking-wide opacity-80">
+                Número ganador
+              </p>
+              <p className="text-5xl font-extrabold tabular-nums leading-none">
+                {campania.ganador.numero}
+              </p>
+              <p className="text-xl font-extrabold">{campania.ganador.nombre}</p>
+            </div>
           ) : (
+            /* Esta rama es "todavia no abrio". Una campaña cerrada y sin
+               ganador cargado caia acá y anunciaba que la venta abre en
+               los proximos dias, que es lo contrario de lo que paso. */
             <p className="mt-1 rounded-full bg-white/20 px-8 py-3 text-lg font-bold">
-              La venta abre en los próximos días
+              {estado === "cerrada"
+                ? "La venta ya cerró"
+                : "La venta abre en los próximos días"}
             </p>
           )}
 
           {campania.sorteo && (
             <p className="text-sm sm:text-base opacity-90">{campania.sorteo}</p>
+          )}
+
+          {campania.ganador?.porque && (
+            <p className="max-w-xl text-sm sm:text-base opacity-90">
+              {campania.ganador.porque}
+            </p>
           )}
         </div>
       </section>
