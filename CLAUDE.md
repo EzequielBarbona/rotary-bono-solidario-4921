@@ -1925,10 +1925,12 @@ de vuelta es `ADMIN_SECRET`, que es justo la llave que se quiere retirar.
   una fila y no recorrerlas todas.
 - **En la auditoría no va el código**, solo cuándo vence. Quedan las dos
   líneas: quién lo pidió y quién lo usó.
-- **El correo nunca lleva una contraseña**, solo el link. Y si no hay
-  `RESEND_API_KEY`, el cuerpo entero sale por `console.log`: en un entorno
-  sin correo configurado, el link se rescata del registro del servidor en
-  vez de perderse.
+- **El correo nunca lleva una contraseña**, solo el link. Y el link
+  **no se escribe en el registro del servidor en producción**: sin
+  `RESEND_API_KEY` queda una línea diciendo que no salió, y el cuerpo
+  entero sólo se imprime fuera de producción, que es donde hace falta para
+  poder probar esto sin mandar un correo. Un link en los logs convierte
+  "ver los registros del proyecto" en "entrar como cualquiera".
 - **Usar el link cierra todas las sesiones** de esa cuenta. Si alguien
   está pidiendo una contraseña nueva, la sesión abierta en otro lado es
   justamente lo que puede no ser suya.

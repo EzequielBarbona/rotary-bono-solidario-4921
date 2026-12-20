@@ -37,8 +37,15 @@ export async function sendConfirmationEmail(input: ConfirmationEmailInput) {
   ].join("\n");
 
   if (!process.env.RESEND_API_KEY) {
-    console.log("[email] RESEND_API_KEY no configurada, no se envio email. Contenido:");
-    console.log(`Para: ${buyerEmail}\nAsunto: ${subject}\n\n${body}`);
+    /*
+     * El cuerpo solo se escribe fuera de produccion. Lleva el nombre y el
+     * correo de quien compro, y el registro de Vercel lo lee cualquiera
+     * que tenga acceso al proyecto.
+     */
+    console.log("[email] RESEND_API_KEY no configurada, no se envio el correo de confirmacion.");
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`Para: ${buyerEmail}\nAsunto: ${subject}\n\n${body}`);
+    }
     return { sent: false as const };
   }
 
@@ -96,13 +103,19 @@ export async function enviarCorreoDeRecuperacion(input: RecuperacionInput) {
 
   if (!process.env.RESEND_API_KEY) {
     /*
-     * Sin clave de Resend no se tira: se escribe en el log del servidor,
-     * igual que el correo de confirmacion. Asi la recuperacion se puede
-     * probar en local y, en produccion, el que mira los logs puede pasarle
-     * el link a la persona por telefono en vez de quedarse sin salida.
+     * Sin clave de Resend no se tira, pero el cuerpo **solo** se escribe
+     * fuera de produccion: lleva el link, y el link es una llave que
+     * cambia la contrasena de esa cuenta. Escribirlo en el registro de
+     * Vercel convierte "ver los logs del proyecto" en "entrar como
+     * cualquiera", que es peor que quedarse sin recuperacion. En local, en
+     * cambio, es la unica forma de probar esto sin mandar un correo.
      */
-    console.log("[email] RESEND_API_KEY no configurada, no se envio email. Contenido:");
-    console.log(`Para: ${para}\nAsunto: ${subject}\n\n${body}`);
+    console.log(
+      "[email] RESEND_API_KEY no configurada, no salio el correo de recuperacion.",
+    );
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`Para: ${para}\nAsunto: ${subject}\n\n${body}`);
+    }
     return { sent: false as const };
   }
 
