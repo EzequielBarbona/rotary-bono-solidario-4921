@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useHidratado } from "@/components/useHidratado";
 import Link from "next/link";
 
 /*
@@ -20,13 +21,26 @@ import Link from "next/link";
 export function AdminLogin() {
   const router = useRouter();
   const [conClaveSuelta, setConClaveSuelta] = useState(false);
-  const [usuario, setUsuario] = useState("");
-  const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // El boton espera a que la pantalla este viva: ver useHidratado.
+  const listo = useHidratado();
 
-  async function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    /*
+     * Lo que se manda se lee del formulario, no del estado de React. El
+     * que escribe antes de que la pantalla termine de hidratar —o el
+     * gestor de contraseñas del celular, que rellena sin avisarle a
+     * React— deja el texto en el campo y el estado vacio: con el estado,
+     * el panel mandaba usuario y clave en blanco y el servidor contestaba
+     * "Contraseña incorrecta." sobre una clave que estaba bien escrita en
+     * la pantalla.
+     */
+    const campos = new FormData(e.currentTarget);
+    const usuario = String(campos.get("usuario") ?? "").trim();
+    const password = String(campos.get("password") ?? "");
+
     setEnviando(true);
     setError(null);
     try {
@@ -75,13 +89,12 @@ export function AdminLogin() {
             </span>
             <input
               required
+              name="usuario"
               autoFocus
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               autoComplete="username"
-              value={usuario}
-              onChange={(e) => setUsuario(e.target.value)}
               className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
             />
           </label>
@@ -91,22 +104,27 @@ export function AdminLogin() {
           <span className="font-semibold text-rotary-ink/80">Contraseña</span>
           <input
             required
+            name="password"
             type="password"
             autoFocus={conClaveSuelta}
             autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
             className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
           />
         </label>
 
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || !listo}
           className="bg-rotary-azure text-white font-bold rounded-full py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
         >
           {enviando ? "Ingresando..." : "Ingresar"}
         </button>
+
+        {!listo && (
+          <p className="text-xs text-center text-rotary-ink/60">
+            Esperá unos segundos: la pantalla se está terminando de cargar.
+          </p>
+        )}
 
         <button
           type="button"

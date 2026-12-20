@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useHidratado } from "@/components/useHidratado";
 import { useState } from "react";
 
 /*
@@ -29,14 +30,26 @@ export function FormularioDeCuenta({
 }) {
   const router = useRouter();
   const crear = modo === "crear";
-  const [nombre, setNombre] = useState("");
-  const [usuario, setUsuario] = useState("");
-  const [clave, setClave] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(errorInicial ?? null);
+  // El boton espera a que la pantalla este viva: ver useHidratado.
+  const listo = useHidratado();
 
-  async function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    /*
+     * Lo que se manda se lee del formulario, no del estado de React. El
+     * que escribe antes de que la pantalla termine de hidratar —o el
+     * gestor de contraseñas del celular, que rellena sin avisarle a
+     * React— deja el texto en el campo y el estado vacio: con el estado,
+     * el sitio mandaba los campos en blanco y contestaba que la
+     * contraseña estaba mal sobre una que estaba bien escrita.
+     */
+    const campos = new FormData(e.currentTarget);
+    const nombre = String(campos.get("nombre") ?? "").trim();
+    const usuario = String(campos.get("usuario") ?? "").trim();
+    const clave = String(campos.get("clave") ?? "");
+
     setEnviando(true);
     setError(null);
     try {
@@ -121,10 +134,9 @@ export function FormularioDeCuenta({
             <span className="font-semibold text-rotary-ink/80">Nombre y apellido</span>
             <input
               required
+              name="nombre"
               autoFocus
               autoComplete="name"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
               className={CAMPO}
             />
           </label>
@@ -142,8 +154,7 @@ export function FormularioDeCuenta({
             autoCorrect="off"
             spellCheck={false}
             autoComplete={crear ? "email" : "username"}
-            value={usuario}
-            onChange={(e) => setUsuario(e.target.value)}
+            name="usuario"
             className={CAMPO}
           />
         </label>
@@ -154,8 +165,7 @@ export function FormularioDeCuenta({
             required
             type="password"
             autoComplete={crear ? "new-password" : "current-password"}
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
+            name="clave"
             className={CAMPO}
           />
           {crear && (
@@ -168,11 +178,17 @@ export function FormularioDeCuenta({
 
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || !listo}
           className="bg-rotary-azure text-white font-bold rounded-full py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
         >
           {enviando ? "Un momento..." : crear ? "Crear mi cuenta" : "Entrar"}
         </button>
+
+        {!listo && (
+          <p className="text-xs text-center text-rotary-ink/60">
+            Esperá unos segundos: la pantalla se está terminando de cargar.
+          </p>
+        )}
       </form>
 
       <p className="text-sm text-center text-rotary-ink/70">

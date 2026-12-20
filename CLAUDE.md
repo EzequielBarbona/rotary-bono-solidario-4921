@@ -1979,6 +1979,23 @@ Para dar de alta los números de una campaña nueva:
 - **Un click y despues `waitForLoadState("load")` no esperan nada**: la
   pagina vieja todavia esta ahi y el load que se espera es el suyo. Va
   `waitForURL(/regex/)`, o directamente `goto`.
+- **Un formulario que manda con `fetch` no anda hasta que React hidrata, y
+  mientras tanto no se ve que no anda.** La pantalla la dibuja el servidor y
+  se ve entera, pero sin el `onSubmit` el formulario manda un GET a su
+  propia URL: el boton recarga la pagina, borra lo escrito y no manda nada,
+  asi que **en el servidor no queda ni el intento fallido**. Desde el
+  celular se describe como "aprieto entrar y abre algo y se cierra". Con
+  una raya de señal pasa en cada intento. Por eso los dos formularios de
+  ingreso esperan a `useHidratado()` y lo dicen mientras tanto.
+- **Lo que se manda se lee del formulario, no del estado de React.** El que
+  escribe antes de que la pantalla hidrate —o el gestor de contraseñas del
+  celular, que rellena sin avisarle a React— deja el texto en el campo y el
+  estado vacio. El panel mandaba usuario y clave en blanco y el servidor
+  contestaba **"Contraseña incorrecta."** sobre una clave que estaba bien
+  escrita ahi en la pantalla: manda a cambiar lo unico que no estaba mal.
+  Van con `name` y se leen con `new FormData(e.currentTarget)`. El `name`
+  ademas es lo que el gestor de contraseñas del celular necesita para poder
+  guardarla.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.

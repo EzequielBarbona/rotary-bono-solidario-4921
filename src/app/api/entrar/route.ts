@@ -38,6 +38,21 @@ export async function POST(request: Request) {
   const identificador = typeof cuerpo?.usuario === "string" ? cuerpo.usuario.trim() : "";
   const ip = ipDePedido(request);
 
+  /*
+   * El pedido que trae el campo `usuario`, aunque venga vacio, quiso
+   * entrar con su cuenta: no se lo manda al camino de la clave suelta.
+   * Sin esto, un usuario en blanco caia ahi y contestaba "Contraseña
+   * incorrecta." —el mensaje de la llave de emergencia— sobre una clave
+   * de cuenta que podia estar bien, que es el peor error posible: manda a
+   * cambiar lo unico que no estaba mal.
+   */
+  if (cuerpo && "usuario" in cuerpo && !identificador) {
+    return NextResponse.json(
+      { error: "Escribí tu usuario o tu correo." },
+      { status: 400 }
+    );
+  }
+
   // ---------------------------------------------- con cuenta
   if (identificador) {
     const resultado = await ingresar(identificador, clave);
