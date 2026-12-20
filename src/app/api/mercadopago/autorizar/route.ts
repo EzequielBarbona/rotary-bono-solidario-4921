@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sesionUsableDePedido, puede } from "@/lib/admin-auth";
 import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 import { campaniaDe } from "@/lib/campanias-base";
+import { raffleConfig } from "@/lib/config";
 import { leerTitular } from "@/lib/titular";
 import {
   apodoDeCuenta,
@@ -23,7 +24,13 @@ import {
  * programa leyendo un JSON.
  */
 function volver(mensaje: string, bien: boolean) {
-  const url = new URL("/admin/pagos", process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+  // El origen sale de raffleConfig y no de NEXT_PUBLIC_SITE_URL a secas,
+  // que es como estaba: sin esa variable cargada, esto devolvia al club a
+  // http://localhost:3000/admin/pagos, o sea a una pantalla muerta en su
+  // propia maquina, con la cuenta ya guardada y sin que se entendiera que
+  // habia funcionado. raffleConfig.siteUrl lee la misma variable pero cae
+  // en el dominio del sitio, que es lo que hace el resto del codigo.
+  const url = new URL("/admin/pagos", raffleConfig.siteUrl);
   url.searchParams.set(bien ? "listo" : "error", mensaje);
   return NextResponse.redirect(url);
 }
