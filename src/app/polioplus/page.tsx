@@ -398,7 +398,7 @@ export default async function Home() {
               </p>
             </div>
 
-            {/* La camiseta y las rifas del panel ya tenían esta salida y el
+            {/* La camiseta y los bonos del panel ya tenían esta salida y el
                 PolioPlus no: es la campaña cerrada, así que el que llega
                 por un link viejo de WhatsApp necesita justamente que le
                 digan dónde están las que sí se pueden comprar. */}

@@ -124,9 +124,9 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Un pago de la tienda, no de una rifa. Lo distingue el
+     * Un pago de la tienda, no de un bono. Lo distingue el
      * `external_reference`, que `traerPago` ya separo: "pedido:<id>" es un
-     * pedido de la tienda y un numero suelto es una orden de la rifa (asi
+     * pedido de la tienda y un numero suelto es una orden del bono (asi
      * quedo por compatibilidad: las ordenes que estan cobrando hoy se
      * crearon con el numero solo).
      */
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, aviso: "orden inexistente" });
     }
     /*
-     * Que la orden sea de quien cobro. Una rifa cobra con la cuenta de su
+     * Que la orden sea de quien cobro. Un bono cobra con la cuenta de su
      * campaña: si el pago entro por otra cuenta, no se acredita.
      */
     if (titular !== titularDeCampania(orden.campania)) {
@@ -207,7 +207,7 @@ export async function POST(request: Request) {
 
     /*
      * Se avisa aunque nadie tenga que hacer nada: es la unica forma de
-     * ver que la rifa esta vendiendo. El aviso va despues de confirmar y
+     * ver que el bono esta vendiendo. El aviso va despues de confirmar y
      * con techo de tiempo, porque MP reintenta el aviso si tardamos en
      * contestarle y un reintento no puede depender de que el servicio de
      * push este rapido.
@@ -228,7 +228,7 @@ export async function POST(request: Request) {
 /**
  * Acreditar un pedido de la tienda.
  *
- * Los mismos tres controles que una orden de la rifa, en el mismo orden:
+ * Los mismos tres controles que una orden del bono, en el mismo orden:
  * que el pedido exista, que sea de quien cobro —si no, la cuenta de un
  * club acreditaria los pedidos de otro— y que el monto alcance.
  */

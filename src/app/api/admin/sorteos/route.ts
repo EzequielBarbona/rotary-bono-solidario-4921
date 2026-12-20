@@ -116,8 +116,8 @@ export async function POST(request: Request) {
   }
 
   // Publicar. El numero que llega es el que la persona dio por bueno,
-  // pero tiene que ser uno de los de la rifa: publicar el 1500 en una
-  // rifa de mil numeros es un error de tipeo que nadie corrige despues,
+  // pero tiene que ser uno de los del bono: publicar el 1500 en un
+  // bono de mil numeros es un error de tipeo que nadie corrige despues,
   // porque la pagina queda diciendolo.
   const n = Number(d.numero);
   const ultimo = campania.primerNumero + campania.totalNumeros - 1;

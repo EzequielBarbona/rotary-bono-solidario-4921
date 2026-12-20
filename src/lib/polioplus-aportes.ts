@@ -56,7 +56,7 @@ export async function guardarAporte(nuevo: AporteNuevo) {
       /*
        * Huella del archivo: no bloquea nada, deja con que el panel avise
        * si dos aportes subieron la misma captura. Es la misma regla que
-       * en la rifa: bloquear aca dejaria afuera una foto repetida por
+       * en el bono: bloquear aca dejaria afuera una foto repetida por
        * error, sin que nadie se entere.
        */
       comprobanteHash: nuevo.imagen

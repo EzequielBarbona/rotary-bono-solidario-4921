@@ -18,7 +18,7 @@ import { rutaCaeEn, type GrupoDelPanel } from "@/lib/panel-mapa-tipos";
  *
  * Son **dos lineas**: arriba los cinco grupos y abajo las solapas del
  * grupo en el que estas parado. Con dieciocho links sueltos en una sola
- * fila no se encontraba nada y nada decia que "Sorteos" iba con "Rifas".
+ * fila no se encontraba nada y nada decia que "Sorteos" iba con "Campanias".
  * La segunda linea va pegada abajo de la primera y no adentro de cada
  * pantalla, por lo mismo que la del Rotashop: asi no se mueve al cambiar
  * de solapa, que es lo que las hace leer como un mismo lugar.

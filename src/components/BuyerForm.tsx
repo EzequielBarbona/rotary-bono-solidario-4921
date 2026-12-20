@@ -40,9 +40,9 @@ export function BuyerForm({
   soporte: Campania["soporte"];
   /** Club por cuyo link entro el comprador, si entro por uno. */
   clubInvitante: string | null;
-  /** Si la rifa tiene cuenta de Mercado Pago conectada (ver /admin/pagos). */
+  /** Si el bono tiene cuenta de Mercado Pago conectada (ver /admin/pagos). */
   aceptaMercadoPago: boolean;
-  /** Lo que sale un numero por Mercado Pago, con el recargo de la rifa. */
+  /** Lo que sale un numero por Mercado Pago, con el recargo del bono. */
   precioMercadoPago: number;
 }) {
   const router = useRouter();
@@ -59,7 +59,7 @@ export function BuyerForm({
   /*
    * Como va a pagar. Arranca siempre en transferencia, incluso cuando hay
    * Mercado Pago: es el medio que no cobra comision, asi que es el que le
-   * conviene a la rifa. Quien prefiera pagar con la tarjeta lo elige.
+   * conviene al bono. Quien prefiera pagar con la tarjeta lo elige.
    */
   const [medioPago, setMedioPago] = useState<"transferencia" | "mercadopago">(
     "transferencia"
@@ -214,7 +214,7 @@ export function BuyerForm({
         )}
       </div>
 
-      {/* El selector solo aparece si la rifa tiene Mercado Pago conectado.
+      {/* El selector solo aparece si el bono tiene Mercado Pago conectado.
           Sin eso no hay nada que elegir, y una sola opcion presentada como
           eleccion es un paso de mas en la pantalla donde mas gente
           abandona. */}

@@ -8,8 +8,8 @@ import { useRouter } from "next/navigation";
  * enterarse: el que acredita el pago es el webhook, en otro pedido y en
  * otra instancia. Asi que refresca sola.
  *
- * Cada minuto y por media hora, igual que la pantalla de la orden de la
- * rifa: el pago de MP se acredita en segundos, y un pedido que a la
+ * Cada minuto y por media hora, igual que la pantalla de la orden del
+ * bono: el pago de MP se acredita en segundos, y un pedido que a la
  * media hora sigue sin acreditarse ya vencio. Sondear para siempre es una
  * consulta a la base por minuto por cada pestaña que alguien dejo
  * abierta.

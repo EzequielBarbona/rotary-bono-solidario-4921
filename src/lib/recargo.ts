@@ -8,7 +8,7 @@
  */
 export function conRecargo(monto: number, recargoPorciento: number): number {
   if (recargoPorciento <= 0) return monto;
-  // Se redondea para arriba al peso: cobrar centavos en una rifa de bonos
+  // Se redondea para arriba al peso: cobrar centavos en un bono de bonos
   // no tiene sentido y el redondeo para abajo lo pagaria el club.
   return Math.ceil(monto * (1 + recargoPorciento / 100));
 }

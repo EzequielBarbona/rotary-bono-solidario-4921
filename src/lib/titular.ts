@@ -14,7 +14,7 @@
  *   club:Rotary Club de Neuquén
  *   distrito
  *
- * Asi una sola tabla de cuentas de Mercado Pago sirve para las rifas y
+ * Asi una sola tabla de cuentas de Mercado Pago sirve para los bonos y
  * para la tienda, y el dia que aparezca una tercera forma de vender,
  * tambien.
  */

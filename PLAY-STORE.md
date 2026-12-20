@@ -129,7 +129,7 @@ Lo que hay que tener a mano:
 
 Sobre eso último: Google exige su propia facturación para vender bienes
 digitales dentro de la app. Acá se venden bienes físicos (remeras,
-llaveros) y bonos de una rifa solidaria, que no son bienes digitales,
+llaveros) y bonos solidarios, que no son bienes digitales,
 así que va por afuera. Igual conviene decirlo claro en la descripción.
 
 ### 6. Cuando esté publicada

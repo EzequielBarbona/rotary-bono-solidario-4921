@@ -27,7 +27,7 @@ la segunda.
 oficial del Distrito 4921, no solo el lugar donde se venden bonos. Se va
 de a poco, pero cada cosa que se agrega se piensa para que aguante eso:
 cualquiera que necesite editar algo o mirar datos va a tener cuenta —quien
-organiza una rifa, quien maneja el padrón de socios, quien escribe el
+organiza un bono, quien maneja el padrón de socios, quien escribe el
 Informativo— y lo único que cambia entre ellos son los permisos. Por eso
 los permisos son finos por sección y no roles cerrados: cuando aparezca
 una sección nueva, se le agregan sus permisos al catálogo y las cuentas
@@ -107,7 +107,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/sesion-usuario.ts` | Las sesiones, que viven en la base. |
 | `lib/auditoria.ts` | Quién hizo cada cosa. |
 | `lib/panel-sesion.ts` | Qué campaña mira el panel. |
-| `lib/campanias-base.ts` | **Las rifas que se dan de alta en el panel**, y `campanias()`, que las junta con las dos del código. |
+| `lib/campanias-base.ts` | **Los bonos que se dan de alta en el panel**, y `campanias()`, que los junta con los dos del código. |
 | `lib/quiniela-tipos.ts` | Leer lo que contesta la Lotería de la Ciudad, **sin red ni Prisma**: las quinielas, el extracto y las últimas cifras. |
 | `lib/quiniela.ts` | Preguntarle a la Lotería qué salió. Nunca tira: si no contesta, no hay número. |
 | `lib/sorteos.ts` | **El sorteo de cada campaña**: la propuesta y el ganador publicado. |
@@ -179,7 +179,7 @@ Otros lugares que conviene conocer antes de tocar:
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
-campañas escritas a mano, `/bonos` la lista de rifas y `/bono/<slug>`
+campañas escritas a mano, `/bonos` la lista de bonos y `/bono/<slug>`
 cualquiera cargada desde el panel,
 `/comprar/[campania]/{cantidad,numeros,datos}` es la compra,
 `/orden/[id]` el comprobante, **`/rotashop` es el catálogo: productos y
@@ -230,7 +230,7 @@ El PolioPlus tiene cosas propias que las demás campañas no comparten:
 textos en `lib/copy.ts`, su tarjeta en `lib/tarjeta.tsx`, el impacto en
 vacunas, el ranking por club y el padrón del distrito.
 
-### Dar de alta una rifa desde el panel
+### Dar de alta un bono desde el panel
 
 En `/admin/campanias`. El permiso es `campanias.editar`, **acotado a un
 club**: un club carga la suya, sin acotar es el distrito y puede con
@@ -247,7 +247,7 @@ momento en que empieza a entrar plata.
   alguien pagó, y subirla no crearía las filas nuevas.
 - **Se guarda incompleta y no se publica incompleta**, igual que la ficha
   de un vendedor de la tienda. Nadie tiene el CBU a mano el día que se le
-  ocurre la rifa. Lo que falta lo lista `faltaParaPublicar()` y lo vuelve
+  ocurre el bono. Lo que falta lo lista `faltaParaPublicar()` y lo vuelve
   a chequear la ruta.
 - **Nace sin publicar y sin publicar da 404**, no una página que dice
   "próximamente". Es la regla del Informativo y del calendario: el club
@@ -257,21 +257,21 @@ momento en que empieza a entrar plata.
   vendedor: los números y las órdenes ya cuelgan de la campaña.
 - **Al que la da de alta se le dan los permisos de ventas de esa
   campaña**, en el acto y acotados a ella: son los de la plantilla
-  "Organiza un bono". Sin eso, el que organiza la rifa la carga y no ve
+  "Organiza un bono". Sin eso, el que organiza el bono lo carga y no ve
   una sola compra hasta que el distrito se acuerde, que es el trámite que
   esta pantalla vino a sacar del medio. Los permisos se leen al entrar,
   así que hay que volver a entrar: la pantalla lo dice.
 - **Va en `/bono/<slug>` y no en la raíz.** Ahí no puede chocar con
   `/rotary`, `/becas`, `/admin` ni con una sección que todavía no existe,
-  y el que elige el slug es el que carga la rifa.
+  y el que elige el slug es el que carga el bono.
 - **Los colores salen de una lista, no de una caja de texto.** Quien
-  carga la rifa es el tesorero de un club: un campo que pide
+  carga el bono es el tesorero de un club: un campo que pide
   `linear-gradient(...)` se llena mal o se deja vacío. La ruta igual
   rechaza un color con `;`, `{` o `<`, porque eso se escribe tal cual
   adentro de un atributo `style`.
 - **El encabezado y el pie reciben las campañas por props.** Son
   componentes de cliente —miran la ruta— y no pueden consultar: sin eso,
-  la rifa de un club mostraría la barra del distrito encima de su propio
+  el bono de un club mostraría la barra del distrito encima de su propio
   hero y el pie ofrecería el WhatsApp de otra campaña. El layout, que es
   del servidor, les pasa `livianasDeLaBase()`.
 
@@ -283,7 +283,7 @@ node ./scripts/migrar-campanias.mjs   # solo crea la tabla CampaniaBono
 ### El ganador del sorteo
 
 En `/admin/sorteos`. Se dice por qué lotería, qué quiniela, qué día y por
-cuántas cifras se sortea una rifa; el día del sorteo el sitio va a buscar
+cuántas cifras se sortea un bono; el día del sorteo el sitio va a buscar
 el extracto y propone el ganador. **Publicarlo lo hace una persona.**
 
 - **La Lotería de la Ciudad no tiene API documentada, pero sí un JSON.**
@@ -300,7 +300,7 @@ el extracto y propone el ganador. **Publicarlo lo hace una persona.**
   nadie haya mirado si el extracto que contestó la lotería es el que
   corresponde.
 - **El número se puede corregir antes de publicar.** Si el que salió no se
-  vendió, cada rifa tiene su regla —el inmediato superior, el siguiente
+  vendió, cada bono tiene su regla —el inmediato superior, el siguiente
   vendido, volver a sortear— y eso no lo decide el código. El campo llega
   cargado con lo que dijo la lotería y se puede pisar; en la auditoría
   queda que lo cambió una persona. Si se publica igual, la página dice el
@@ -493,12 +493,12 @@ de cada campaña está en `lib/campanias.ts`.
 
 **Mercado Pago.** Se confirma solo. Cada club autoriza su propia cuenta
 por OAuth desde `/admin/pagos`, y la plata cae **en la cuenta del club**:
-nunca pasa por una del distrito. Dos rifas de dos clubes pueden estar
+nunca pasa por una del distrito. Dos bonos de dos clubes pueden estar
 vendiendo el mismo día, cada una cobrando en lo suyo. Cobrar todo junto y
 repartir después sería mucho más fácil de programar y un problema
 contable para el distrito, que pasaría a recibir plata que no es suya.
 
-El recargo por pagar con MP es **un porcentaje por rifa**, no un sí/no,
+El recargo por pagar con MP es **un porcentaje por bono**, no un sí/no,
 porque MP no cobra un número fijo: cobra según cómo pague la persona y eso
 se sabe después del pago. El valor por omisión cubre pagar con saldo en
 cuenta; **a quien pague con tarjeta de crédito, la diferencia la absorbe
@@ -554,7 +554,7 @@ node ./scripts/migrar-pagos.mjs      # toca "Order": leer el encabezado del scri
 
 ## La tienda y el calendario
 
-La tienda es la tercera seccion del sitio, al lado de las rifas y el
+La tienda es la tercera seccion del sitio, al lado de los bonos y el
 Informativo. Los productos los carga un club desde el panel; el comprador
 elige envio a domicilio o retiro en un evento del distrito.
 
@@ -562,7 +562,7 @@ elige envio a domicilio o retiro en un evento del distrito.
 `lib/titular.ts`: `campania:<slug>`, `club:<nombre>` o `distrito`. Antes la
 cuenta de Mercado Pago estaba atada a una campaña; pasar al titular es lo
 que permite que un club conecte su cuenta **una sola vez** y le sirva para
-su rifa y para lo que venda en la tienda. Armar una segunda tabla de
+su bono y para lo que venda en la tienda. Armar una segunda tabla de
 cuentas para la tienda hubiera obligado al mismo club a autorizar dos
 veces y a nosotros a mantener dos OAuth iguales.
 
@@ -608,7 +608,7 @@ medida que el comprador suma productos, y cada uno se paga por separado.
 y `reservado`: lo disponible es la resta. Asi una reserva que vence no
 tiene que devolver nada, solo bajar `reservado`, y nunca queda un stock
 inventado por una suma que se hizo dos veces. Las reservas de Mercado Pago
-vencen a los 30 minutos, igual que en la rifa; las de transferencia no.
+vencen a los 30 minutos, igual que en el bono; las de transferencia no.
 
 **Las variantes existen siempre, aunque el formulario no las pregunte.**
 El stock, la reserva y el precio viven en `ProductoVariante`, asi que un
@@ -695,7 +695,7 @@ Lo que es igual al resto del sitio, y por los mismos motivos:
 - **Se paga como en la tienda y en los bonos**: transferencia con la
   captura que sube el que se anotó y confirma una persona, o Mercado
   Pago, que se acredita solo. Es la misma `crearPreferencia()`, con
-  `external_reference` `inscripcion:<id>`, y el mismo webhook: la rifa
+  `external_reference` `inscripcion:<id>`, y el mismo webhook: el bono
   manda el número pelado y la tienda `pedido:<id>`.
 - **Quien cobra es un titular con ficha de vendedor**
   (`TiendaVendedor`), no el evento. El CBU, el alias y la cuenta de
@@ -708,7 +708,7 @@ Lo que es igual al resto del sitio, y por los mismos motivos:
   ruta porque el formulario se puede saltear y porque entre que se
   dibujó la página y el click el cupo se pudo llenar.
 - **Los lugares de Mercado Pago se sueltan a la media hora** y los de
-  transferencia no, igual que las reservas de la rifa y de la tienda.
+  transferencia no, igual que las reservas del bono y de la tienda.
   Lo hace `liberarInscripcionesVencidas()` al leer, no un cron.
 - **El aviso al celular sale cuando hay algo que mirar**, no al
   anotarse: una inscripción recién hecha espera al que se anotó, no al
@@ -845,7 +845,7 @@ semana no cobra el precio de hace una semana.
 ### A donde transfiere el comprador
 
 `TiendaVendedor` tiene `cbu` y `alias`, opcionales. Van ahi y no en
-`lib/campanias.ts` como los de la rifa porque **cada club cobra en lo suyo**
+`lib/campanias.ts` como los del bono porque **cada club cobra en lo suyo**
 y las fichas se dan de alta desde el panel, no en un deploy. Si los dos
 estan vacios y el club no conecto Mercado Pago, no hay con que pagarle: el
 checkout no ofrece transferencia y **la ruta tambien lo rechaza**, porque
@@ -857,9 +857,9 @@ entre que se dibujo la pantalla y el click el club pudo borrar el alias.
 `CANCELADO` desde cualquiera. Lo que mueve cada paso:
 
 - **De PENDIENTE a PAGADO hay dos caminos y los dos pasan por
-  `confirmarPedido()`**, igual que las ordenes de la rifa: el club confirma
+  `confirmarPedido()`**, igual que las ordenes del bono: el club confirma
   la transferencia desde el panel, o el webhook de Mercado Pago acredita.
-  El `external_reference` del pago es `pedido:<id>` y la rifa manda
+  El `external_reference` del pago es `pedido:<id>` y el bono manda
   `orden:<id>`, que es lo que le permite al mismo webhook atender las dos.
   Ahi recien **baja el stock y se libera lo reservado**, en la misma
   transaccion.
@@ -1141,7 +1141,7 @@ node ./scripts/migrar-push.mjs    # solo crea la tabla de suscripciones
 
 ## Las cuentas y quién es cada uno
 
-Cualquiera puede tener cuenta: el que organiza una rifa, el que escribe
+Cualquiera puede tener cuenta: el que organiza un bono, el que escribe
 el Informativo y el que entró una vez a comprar un bono. **Es una sola
 clase de cuenta.** Lo que cambia es lo que tiene colgado: los permisos
 (qué puede hacer en el panel) y la pertenencia (quién es en la familia
@@ -1271,7 +1271,7 @@ rotaractianos de los 119 clubes).
   que todo el que entra le pegue a un servidor de afuera. Y nada de SVG,
   que es un documento que puede traer script y acá se dibuja en todas las
   pantallas.
-- **En una pantalla de campaña manda la campaña.** El que compra la rifa
+- **En una pantalla de campaña manda la campaña.** El que compra el bono
   de Cipolletti ve esa marca aunque sea interactiano; la rama sólo pinta
   donde el logo era el del distrito.
 - **La tipografía no cambia**, y no es un olvido: la familia Rotary usa
@@ -1317,7 +1317,7 @@ domicilio y, para el que es de la casa, el número de socio de My Rotary
 y el cargo en su club. Las decisiones:
 
 - **No hay nada obligatorio salvo el nombre.** La persona entró a
-  comprar una rifa, no a llenar una ficha: un formulario que no deja
+  comprar un bono, no a llenar una ficha: un formulario que no deja
   guardar hasta completarlo es un formulario que no se completa. Lo que
   sí hace la pantalla es decir qué falta y para qué sirve, y el
   circulito lleva un punto dorado mientras falte algo.
@@ -1389,7 +1389,7 @@ elige en **`/admin/secciones`**, sección por sección y rama por rama.
 Con una lista cableada, abrirle el Informativo a los rotaractianos en
 marzo sería un deploy; acá es un casillero.
 
-Las secciones están en `lib/secciones-tipos.ts`: rifas, subastas,
+Las secciones están en `lib/secciones-tipos.ts`: bonos, subastas,
 tienda, Informativo, calendario, y las cinco del distrito que todavía no
 tienen contenido (Rotary, Rotaract, Interact, intercambios y becas).
 Cada una se guarda con tres datos —`publico`, qué `ramas` y si es
@@ -1417,7 +1417,7 @@ que inventar una por cada cruce.
   lo que hace que un permiso mal escrito no compile.
 - **Destildar la última rama no hace nada.** Eso sería "reservada para
   nadie", que no es lo que quiso hacer el que destildó.
-- **Las rifas no se pueden reservar, ni por error.** Están en
+- **Los bonos no se pueden reservar, ni por error.** Están en
   `SIEMPRE_ABIERTAS`: el panel no ofrece el casillero, la ruta rechaza
   el pedido y hasta una fila escrita a mano en la base se ignora al
   leer. El que compra un bono casi nunca tiene cuenta —es el vecino al
@@ -1525,8 +1525,8 @@ cuando la persona quiere volver a comprar.
 **Un texto que manda a buscar algo envejece.** `/bonos` decía "usá el
 link que te quedó al terminar la compra" para encontrar una orden, y era
 cierto hasta que `/mi-cuenta` pasó a listarlas. Lo mismo el "Ver todas
-las campañas" de cada campaña, que apuntaba a `/` desde antes de que las
-rifas se mudaran a `/bonos`: **cuando algo se muda, los links que lo
+las campañas" de cada campaña, que apuntaba a `/` desde antes de que los
+bonos se mudaran a `/bonos`: **cuando algo se muda, los links que lo
 nombran no avisan**.
 
 **Rotashop no es una página índice: tiene una segunda línea de barra.**
@@ -1539,7 +1539,7 @@ de ella eran tres cosas, y dos se miran igual: se fundieron en una sola
 grilla con chips de filtro (`FiltroRotashop`), como el del calendario y
 por el mismo motivo —son decenas de filas, no miles, así que filtra el
 navegador—. Los bonos quedan al lado y no adentro de la grilla: son
-rifas, con numeración y sorteo, y mezclar números con remeras no ayuda
+bonos, con numeración y sorteo, y mezclar números con remeras no ayuda
 a nadie.
 
 La línea va **pegada abajo de la barra del sitio y no adentro de cada
@@ -1587,7 +1587,7 @@ en el código. El día que el distrito quiera una de "Socio Paul Harris" o
   (`hastaAt`). Fue socia ese año y eso no deja de ser cierto; lo que
   deja de valer es el descuento.
 - **Los colores salen de una lista cerrada**, por lo mismo que los de
-  una rifa: lo elegido termina adentro de un `className` y quien carga
+  un bono: lo elegido termina adentro de un `className` y quien carga
   esto no escribe CSS.
 - **Se le pone a alguien por correo o usuario, nunca por nombre.** Hay
   dos "María González" en el distrito.
@@ -1712,15 +1712,16 @@ con "Campañas" ni que "Quiénes venden" era de la tienda.
   sinónimo suelto —la campaña entera se llamaba rifa y el número, bono— y
   en el panel se leían las dos sin que nada dijera que eran lo mismo. El
   texto quedó con una sola: "un bono nuevo", "este bono no acepta Mercado
-  Pago", "Organiza un bono". **Los identificadores no se tocaron**: la
-  sección sigue siendo `"rifas"` en `Setting`, la plantilla
-  `organiza-rifa`, y `RifaEnPagos` se llama así. Renombrar el id de la
-  sección sería dejar sin efecto lo que ya está guardado en el panel. La
-  solapa de `/admin/campanias` se llama **"Campañas"** y no "Bonos",
-  porque el grupo que la contiene ya se llama Bonos.
+  Pago", "Organiza un bono"; los comentarios y esta documentación también.
+  **Los identificadores no se tocaron**: la sección sigue siendo
+  `"rifas"` en `Setting`, la plantilla `organiza-rifa`, y `RifaEnPagos` se
+  llama así. Renombrar el id de la sección sería dejar sin efecto lo que
+  ya está guardado en el panel. La solapa de `/admin/campanias` se llama
+  **"Campañas"** y no "Bonos", porque el grupo que la contiene ya se llama
+  Bonos.
 - **"Ventas por club" quedó en Bonos y no en Socios**: es el ranking de la
   copa, no información de los socios. Y **"Cómo se cobra" está en
-  Ajustes**, porque la misma cuenta de Mercado Pago cobra rifas, tienda y
+  Ajustes**, porque la misma cuenta de Mercado Pago cobra bonos, tienda y
   entradas.
 
 **Al apretar "Editar" la pantalla se va hasta el formulario**
@@ -1728,7 +1729,7 @@ con "Campañas" ni que "Quiénes venden" era de la tienda.
 formulario se dibuja arriba de la lista y el botón está abajo de todo: al
 apretarlo aparecía, pero la pantalla se quedaba donde estaba y desde el
 celular se lee como que el botón no hizo nada. Lo usan Productos,
-Subastas, Quiénes venden, Rifas, Calendario y Distintivos.
+Subastas, Quiénes venden, Bonos, Calendario y Distintivos.
 
 - **Se mira *qué* se está editando, no si el formulario está abierto.** Con
   un booleano, apretar "Editar" en otra fila con el formulario ya abierto
@@ -1823,14 +1824,14 @@ con una cosa nueva arriba de todo: **qué mandar**.
   escrito adentro del botón de WhatsApp: cada cosa nueva que el distrito
   quisiera difundir era tocar el componente.
 - **Las piezas salen de lo que está publicado**, no de una lista cargada a
-  mano: las rifas abiertas, el Rotashop si tiene algo, los próximos cuatro
-  eventos del calendario y el último Informativo. Una rifa que cerró o un
+  mano: los bonos abiertos, el Rotashop si tiene algo, los próximos cuatro
+  eventos del calendario y el último Informativo. Un bono que cerró o un
   evento que ya pasó no se pueden mandar, y la lista no hay que
   mantenerla.
 - **Solo los bonos tienen link y volante por club.** La venta se le
   acredita al club por el link, que es de lo que se trata la copa; lo
   demás es del distrito y el link es el mismo para los 119.
-- **El texto de la rifa quedó palabra por palabra como estaba**, incluido
+- **El texto del bono quedó palabra por palabra como estaba**, incluido
   que cambia según cómo venga vendiendo el club: es el que se mandó a los
   119 clubes y el que funciona.
 - **El origen del link sale del navegador** y no de la configuración, así

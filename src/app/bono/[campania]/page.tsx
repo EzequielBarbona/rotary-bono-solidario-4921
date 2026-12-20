@@ -15,7 +15,7 @@ import { exigirSeccion } from "@/lib/secciones";
 import { ganadorPublicado } from "@/lib/sorteos";
 
 /*
- * La pagina de cualquier rifa dada de alta desde el panel.
+ * La pagina de cualquier bono dado de alta desde el panel.
  *
  * Es **una sola pagina para todas**: el PolioPlus y la camiseta tienen la
  * suya escrita a mano, con los parrafos que redactaron las instituciones y
@@ -26,14 +26,14 @@ import { ganadorPublicado } from "@/lib/sorteos";
  *
  * Que el molde sea mas pobre que las dos a medida es a proposito y no una
  * etapa: una pantalla que se arma sola es la unica forma de que un club
- * abra su rifa un martes sin esperar un deploy. Cuando una campaña
+ * abra su bono un martes sin esperar un deploy. Cuando una campaña
  * merezca su propia pagina, se le escribe, y esta sigue sirviendo para
  * las demas.
  *
  * Va en /bono/<slug> y no en la raiz: ahi no puede chocar nunca con
  * /rotary, /becas, /admin ni con una seccion que todavia no existe. Un
  * slug igual al de una seccion romperia esa seccion, y el que lo elige es
- * el que carga la rifa.
+ * el que carga el bono.
  */
 
 export const dynamic = "force-dynamic";
@@ -257,7 +257,7 @@ export default async function PaginaDeBono({ params }: PageProps<"/bono/[campani
 
         {/*
          * Quien organiza, con nombre. El que compra tiene derecho a saber
-         * a quien le esta comprando antes de transferir, y en una rifa de
+         * a quien le esta comprando antes de transferir, y en un bono de
          * un club eso no sale de ningun otro lado de la pantalla.
          */}
         <p className="text-sm text-foreground/70">

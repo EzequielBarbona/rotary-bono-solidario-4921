@@ -111,7 +111,7 @@ export async function ofertasDelPanel(subastaId: number): Promise<Oferta[]> {
  * Pasa a cerradas las que les llego la hora.
  *
  * Lo hace al leer, igual que `liberarVencidasDeMercadoPago()` con las
- * reservas de la rifa, y por el mismo motivo: no hay tareas programadas
+ * reservas del bono, y por el mismo motivo: no hay tareas programadas
  * —el sitio corre en Vercel sin cron— y meter una para esto seria una
  * pieza mas que puede fallar en silencio. Cerrar al leer significa que
  * la primera persona que entra despues de la hora ve la subasta cerrada,

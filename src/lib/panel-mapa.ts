@@ -9,7 +9,7 @@ export { rutaCaeEn } from "@/lib/panel-mapa-tipos";
  *
  * Antes la lista vivia en el layout: dieciocho links en una sola fila,
  * tres renglones en una pantalla grande, y nada decia que "Sorteos" iba
- * con "Rifas" ni que "Quienes venden" era de la tienda. Se agrupan en
+ * con "Campanias" ni que "Quienes venden" era de la tienda. Se agrupan en
  * cinco entradas con una segunda linea de solapas adentro, que es lo
  * mismo que ya hacia el Rotashop del lado publico y lo que hacia la
  * tienda por su cuenta con un layout propio.

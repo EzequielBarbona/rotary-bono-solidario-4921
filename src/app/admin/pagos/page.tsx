@@ -27,7 +27,7 @@ export default async function PagosPanel() {
   const conectadas = await cuentasConectadas();
 
   /*
-   * Solo las rifas que esta persona puede mirar. El que organiza una rifa
+   * Solo los bonos que esta persona puede mirar. El que organiza un bono
    * de su club tiene el permiso acotado a su campaña: no tiene por que
    * ver con que cuenta cobra el club de al lado.
    */

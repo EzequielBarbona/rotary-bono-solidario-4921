@@ -102,7 +102,7 @@ export function PanelDifusion({
   /*
    * Lo primero de la pantalla es que se manda, y no un filtro de clubes:
    * el que entra aca ya sabe a quien le escribe, lo que elige es con
-   * que. Viene elegida la primera —la rifa abierta, si hay— porque es lo
+   * que. Viene elegida la primera —el bono abierto, si hay— porque es lo
    * que se mandaba antes de que esto se pudiera elegir.
    */
   const [piezaId, setPiezaId] = useState(piezas[0]?.id ?? "");

@@ -120,7 +120,7 @@ export default async function Portada() {
         <div className="max-w-5xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
           {/*
             * El logo de la rama, sobre una tarjeta blanca: igual que en
-            * la pagina de una rifa, porque casi ningun logo tiene
+            * la pagina de un bono, porque casi ningun logo tiene
             * version en blanco y sobre el azul se pierde. Si la rama no
             * cargo el suyo no va ninguno: la portada ya se presenta con
             * el titulo, y un logo del distrito arriba del titulo de

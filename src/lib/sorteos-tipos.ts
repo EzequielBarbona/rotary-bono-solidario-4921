@@ -55,8 +55,8 @@ export function faltaParaSortear(config: ConfigDeSorteo, digitos: number): strin
   if (!(CIFRAS_QUINIELA as readonly number[]).includes(config.cifras)) {
     falta.push("por cuántas cifras se sortea");
   } else if (config.cifras < digitos) {
-    // Con menos cifras que la rifa, el extracto deja afuera los numeros
-    // mas altos: una rifa de 000 a 999 sorteada por dos cifras nunca
+    // Con menos cifras que el bono, el extracto deja afuera los numeros
+    // mas altos: un bono de 000 a 999 sorteada por dos cifras nunca
     // podria ganar el 347. Es el error que no se ve hasta el dia del
     // sorteo, cuando ya se vendio todo.
     falta.push(

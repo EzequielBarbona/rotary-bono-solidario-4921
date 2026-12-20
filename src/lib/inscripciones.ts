@@ -81,8 +81,8 @@ export async function entradasTomadas(eventoId: number): Promise<number> {
  * volvieron.
  *
  * No hay cron en Vercel, asi que la limpieza se cuelga de que alguien
- * mire la pantalla, igual que `liberarVencidasDeMercadoPago()` en la
- * rifa. Las de transferencia **no vencen**: el que transfirio y todavia
+ * mire la pantalla, igual que `liberarVencidasDeMercadoPago()` en el
+ * bono. Las de transferencia **no vencen**: el que transfirio y todavia
  * no subio la captura no puede perder el lugar.
  */
 export async function liberarInscripcionesVencidas(ahora = new Date()): Promise<number> {
@@ -197,7 +197,7 @@ export async function confirmarInscripcion(opciones: {
       });
       if (tocados.count !== 1) throw new YaEstaba();
 
-      // Adentro de la transaccion, como en la rifa: es plata, y un pago
+      // Adentro de la transaccion, como en el bono: es plata, y un pago
       // confirmado por nadie es peor que un boton que hay que apretar de
       // nuevo.
       await registrarEn(tx, {

@@ -28,7 +28,7 @@ export default async function DatosPage({
   const clubInvitante = cookieClub ? clubDeSlug(cookieClub) : null;
 
   /*
-   * Si esta rifa acepta Mercado Pago. Con conLimite porque es el ultimo
+   * Si este bono acepta Mercado Pago. Con conLimite porque es el ultimo
    * paso de la compra: si la base tarda, se ofrece la transferencia —que
    * siempre funciona— antes que dejar la pantalla colgada.
    */

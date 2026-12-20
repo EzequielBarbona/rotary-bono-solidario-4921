@@ -14,7 +14,7 @@ export * from "@/lib/perfil-tipos";
  *
  * **Nada de esto es obligatorio.** Obligar a completar el perfil antes
  * de dejar usar el sitio es la pantalla que se abandona: la persona
- * entro a comprar una rifa, no a llenar una ficha. Lo que si se hace es
+ * entro a comprar un bono, no a llenar una ficha. Lo que si se hace es
  * decirle que le falta, y completarle con eso los formularios de compra
  * y de oferta, que es la mitad de la gracia de tener cuenta en un
  * celular.

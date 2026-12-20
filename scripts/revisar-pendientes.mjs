@@ -196,7 +196,7 @@ if (tablas.has("Usuario")) {
       ["socios.verificar", "nadie confirma pertenencias en /admin/pertenencias"],
       ["tienda.subastas", "nadie recibe los avisos de ofertas"],
       ["secciones.configurar", "nadie puede entrar a /admin/secciones"],
-      ["campanias.editar", "nadie puede dar de alta una rifa en /admin/campanias"],
+      ["campanias.editar", "nadie puede dar de alta un bono en /admin/campanias"],
       ["sorteo.publicar", "nadie puede publicar el ganador de un sorteo en /admin/sorteos"],
       ["apariencia.editar", "nadie puede cargar el logo ni la portada de cada rama en /admin/apariencia"],
     ]) {

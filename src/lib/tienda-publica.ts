@@ -129,7 +129,7 @@ export function eventosParaRetirar(p: ProductoPublico, ahora = new Date()) {
 /**
  * Suelta el stock de los pedidos de Mercado Pago que nadie pago.
  *
- * Igual que con las reservas de la rifa: corre al leer la tienda y antes
+ * Igual que con las reservas del bono: corre al leer la tienda y antes
  * de reservar, **no en una tarea programada**, porque no hay ninguna (el
  * sitio corre en Vercel sin cron) y meter una seria una pieza mas que
  * puede fallar en silencio.

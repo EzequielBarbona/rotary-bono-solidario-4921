@@ -8,10 +8,10 @@ import { pesos } from "@/lib/pesos";
 import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 /*
- * Dar de alta una rifa desde el panel.
+ * Dar de alta un bono desde el panel.
  *
  * Es el formulario mas largo del sitio y no hay forma de que sea corto:
- * una rifa necesita premio, precio, numeracion, cierre, sorteo, cuenta
+ * un bono necesita premio, precio, numeracion, cierre, sorteo, cuenta
  * bancaria y a quien le escribe el que se traba. Lo que si se puede es
  * que se entienda sola, asi que va partido en bloques con un titulo en
  * castellano cada uno, en el orden en que la gente lo piensa: primero que
@@ -19,7 +19,7 @@ import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
  *
  * **Se guarda incompleta y no se publica incompleta**, igual que la ficha
  * de un vendedor de la tienda. Nadie tiene el CBU a mano el dia que se le
- * ocurre la rifa, y un formulario que no deja guardar hasta completarlo
+ * ocurre el bono, y un formulario que no deja guardar hasta completarlo
  * es un formulario que se abandona. Lo que falta se lista en la tarjeta,
  * y el boton de publicar lo vuelve a chequear en el servidor.
  */
@@ -94,7 +94,7 @@ type Form = Omit<
 /*
  * Los fondos que se ofrecen, en vez de un campo donde escribir CSS.
  *
- * Quien carga la rifa es el tesorero de un club, no un diseñador: una
+ * Quien carga el bono es el tesorero de un club, no un diseñador: una
  * caja de texto que pide "linear-gradient(...)" se llena mal o se deja
  * vacia. Son los colores del brand center de Rotary, que son los que
  * corresponden igual.
@@ -204,7 +204,7 @@ export function PanelDeCampanias({
   campanias: FilaEnPanel[];
   /** Las dos que viven en el repositorio, para nombrarlas y que nadie las busque acá. */
   fijas: { nombreCorto: string; ruta: string }[];
-  /** Los clubes para los que esta persona puede crear una rifa. */
+  /** Los clubes para los que esta persona puede crear un bono. */
   clubes: string[];
   /** Si además puede crear una del distrito, que no es un club. */
   puedeDistrito: boolean;

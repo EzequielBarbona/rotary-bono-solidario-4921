@@ -15,7 +15,7 @@ import { ACCION, registrarEn } from "@/lib/auditoria";
  * alguien que ya transfirio, y en un checkout que se abandono no
  * transfirio nadie. Si no vencieran, cada persona que abre Mercado Pago y
  * cierra la pestaña dejaria numeros muertos hasta que un admin los
- * libere a mano, y en una rifa de mil numeros eso se nota en un dia.
+ * libere a mano, y en un bono de mil numeros eso se nota en un dia.
  *
  * Todo lo de aca va por campaña: el 7 del PolioPlus y el 007 de la
  * camiseta son dos bonos distintos, y el precio lo pone cada campaña.

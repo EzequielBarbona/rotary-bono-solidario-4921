@@ -9,15 +9,15 @@
  * agregar sus permisos a este archivo y los chequeos donde corresponda,
  * en el mismo commit.
  *
- * El sitio va camino a ser el del distrito entero, no el de una rifa, asi
+ * El sitio va camino a ser el del distrito entero, no el de un bono, asi
  * que el modelo tiene que aguantar casos que todavia no existen: el que
- * organiza una rifa y no tiene que ver las otras, el que solo necesita
+ * organiza un bono y no tiene que ver las otras, el que solo necesita
  * datos de los socios de su club, el que escribe el Informativo y no
  * toca la plata. De ahi las dos ideas que siguen.
  *
  * **Uno: el permiso puede tener alcance.** "ventas.confirmar" a secas es
  * todas las campañas; con alcance "campania:camiseta-solidaria" es esa y
- * ninguna otra. Asi el que organiza su rifa recibe los permisos de
+ * ninguna otra. Asi el que organiza su bono recibe los permisos de
  * ventas acotados a lo suyo, sin que haya que inventar un permiso nuevo
  * por cada campaña que aparezca. Lo mismo vale para los clubes.
  *
@@ -96,7 +96,7 @@ export const PERMISOS = {
 
   // ------------------------------------------------------- campanias
   /*
-   * Dar de alta una rifa es decidir el premio, el precio y en que cuenta
+   * Dar de alta un bono es decidir el premio, el precio y en que cuenta
    * cae la plata, asi que esta acotado a un club igual que lo de la
    * tienda: el club que organiza la suya, y nada mas. Sin acotar es el
    * distrito, que puede con todas.

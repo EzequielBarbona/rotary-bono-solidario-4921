@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 /*
  * La captura de la transferencia de un pedido de la tienda.
  *
- * En la rifa el comprobante se sube **durante** la compra, antes de
+ * En el bono el comprobante se sube **durante** la compra, antes de
  * reservar los numeros. Aca va despues: el pedido ya existe con su
  * numero, y el comprador tiene que ir al banco, transferir y volver. Si
  * se pidiera en el mismo paso, el que todavia no transfirio no podria

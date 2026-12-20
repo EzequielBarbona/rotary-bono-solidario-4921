@@ -23,7 +23,7 @@ export type Chapita = {
 
 /*
  * Los colores salen de una lista cerrada y no de una caja de texto, por
- * lo mismo que los de una rifa: quien carga esto no escribe CSS, y lo
+ * lo mismo que los de un bono: quien carga esto no escribe CSS, y lo
  * elegido termina adentro de un `className`. Con un campo libre, una
  * chapita con una llave de mas rompe el dibujo de todas las pantallas
  * donde aparece.

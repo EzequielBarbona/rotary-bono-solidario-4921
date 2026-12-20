@@ -80,7 +80,7 @@ export async function confirmarPedido(opciones: {
         });
       }
 
-      // Adentro de la transaccion, como en la rifa: es plata, y un pago
+      // Adentro de la transaccion, como en el bono: es plata, y un pago
       // confirmado por nadie es peor que un boton que hay que apretar de
       // nuevo.
       await registrarEn(tx, {

@@ -435,8 +435,8 @@ export async function reemplazarPermisos(
  *
  * El formulario de permisos reemplaza la lista entera, que es lo que
  * corresponde cuando alguien edita casillas. Esto es para lo otro: la
- * persona que da de alta una rifa se queda con los permisos de ventas de
- * **esa** campaña en el mismo momento. Sin eso, el que organiza la rifa
+ * persona que da de alta un bono se queda con los permisos de ventas de
+ * **esa** campaña en el mismo momento. Sin eso, el que organiza el bono
  * la crea y no ve una sola compra hasta que el distrito se acuerde de
  * darle el permiso, que es exactamente el tramite que esta pantalla vino
  * a sacar del medio.

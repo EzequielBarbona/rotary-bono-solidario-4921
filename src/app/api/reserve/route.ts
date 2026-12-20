@@ -132,7 +132,7 @@ export async function POST(request: Request) {
 
   if (porMercadoPago) {
     /*
-     * Que la rifa tenga cuenta conectada se chequea **antes** de reservar
+     * Que el bono tenga cuenta conectada se chequea **antes** de reservar
      * nada. Al reves, el comprador se quedaria con numeros tomados y una
      * pantalla que no lo lleva a ningun lado.
      */

@@ -46,7 +46,7 @@ export default async function PedidosPanel() {
   }
 
   /*
-   * Lo mismo que la grilla de la rifa: se liberan los vencidos **al leer**
+   * Lo mismo que la grilla del bono: se liberan los vencidos **al leer**
    * y no con una tarea programada, que no hay. Aca ademas es el lugar
    * donde mas conviene, porque el que abre el panel es el que se iba a
    * confundir viendo como pendiente un pedido que ya no existe.

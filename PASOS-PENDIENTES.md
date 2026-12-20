@@ -32,8 +32,8 @@ ejemplo. Las claves viven en Vercel y en `.env.local`, que está
 ignorado. Si en algún paso hay que mostrar una clave, se muestra en la
 pantalla de quien la está creando y no se pega en ningún lado más.
 
-**A `master` no se toca hasta el 19/12/2026.** Es producción y hay una
-rifa vendiéndose (la camiseta solidaria, que se sortea ese día). El
+**A `master` no se toca hasta el 19/12/2026.** Es producción y hay un
+bono vendiéndose (la camiseta solidaria, que se sortea ese día). El
 trabajo va en la rama `tienda`, que es la que está adelante. Un cambio
 chico y urgente va a master por `cherry-pick`, nunca arrastrando la
 rama.
@@ -41,7 +41,7 @@ rama.
 **Hay una sola base de datos para las dos ramas.** Por eso todas las
 migraciones de abajo son *aditivas*: agregan tablas y columnas opcionales
 y no tocan ni borran nada de lo que ya existe. Eso es lo que permite
-correrlas hoy, con la rifa andando, sin esperar a diciembre.
+correrlas hoy, con el bono andando, sin esperar a diciembre.
 
 **Las migraciones se corren contra Neon de producción.** No hay base de
 staging. Por eso cada script está escrito como una transacción que
@@ -122,8 +122,8 @@ node ./scripts/migrar-subastas.mjs   # 3 tablas nuevas: subastas y ofertas
 node ./scripts/migrar-push.mjs       # 1 tabla nueva: avisos al celular
 node ./scripts/migrar-cuentas.mjs    # columnas nuevas en Usuario + tabla CuentaExterna (Google)
 node ./scripts/migrar-perfil.mjs     # 7 columnas nuevas en Usuario, todas opcionales
-node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: rifas dadas de alta desde el panel
-node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada rifa y quien gano
+node ./scripts/migrar-campanias.mjs  # 1 tabla nueva: bonos dados de alta desde el panel
+node ./scripts/migrar-sorteos.mjs    # 1 tabla nueva: por donde se sortea cada bono y quien gano
 node ./scripts/migrar-informativo-secciones.mjs  # 1 columna de texto: que paginas lleva cada edicion
 node ./scripts/migrar-comite-subcomite.mjs       # 1 columna de texto: en que subcomite esta cada integrante
 node ./scripts/migrar-tienda-cobro.mjs            # 2 columnas opcionales en TiendaVendedor: a donde transfiere el comprador
@@ -316,7 +316,7 @@ Permisos que conviene repartir apenas haya cuentas (en
 atajos y no quedan guardadas):
 
 - `ventas.confirmar`, acotado a la campaña — al que mira los
-  comprobantes de esa rifa. Es además quien recibe los avisos de esa
+  comprobantes de ese bono. Es además quien recibe los avisos de esa
   campaña.
 - `socios.verificar`, acotado al club — al presidente o secretario de
   cada club, para que confirme quién es socio de ahí desde
@@ -340,7 +340,7 @@ atajos y no quedan guardadas):
   del perfil en `/admin/distintivos`. Es delicado: una chapita con
   descuento se la cobra la tienda a todos los clubes que vendan.
 - `campanias.editar`, acotado a la campaña o al club — a quien arme
-  rifas nuevas desde `/admin/campanias`.
+  bonos nuevos desde `/admin/campanias`.
 - `calendario.inscripciones`, sin acotar — **a quien atienda a los que
   se anotan a un evento**: confirma los pagos de las entradas y marca
   quién llegó, en `/admin/calendario/<evento>/inscripciones`. Sin esto
@@ -348,7 +348,7 @@ atajos y no quedan guardadas):
   una entrada para mirar". Es delicado: la lista lleva el correo, el
   teléfono y el DNI de cada anotado.
 - `sorteo.configurar` y `sorteo.publicar`, acotados a la campaña — al
-  que anota qué sorteo de la quiniela define cada rifa y al que después
+  que anota qué sorteo de la quiniela define cada bono y al que después
   confirma el número ganador en `/admin/sorteos`. Sin esto el ganador
   no se publica solo: la lotería lo propone, pero nadie lo firma.
 - `informativo.ver`, `informativo.editar`, `informativo.importar` y
@@ -391,7 +391,7 @@ Tres cosas de esa pantalla que no son obvias:
 3. Un cambio tarda **hasta medio minuto** en verse en el sitio. La
    pantalla lo avisa. No es que no guardó.
 
-Las **rifas no se pueden reservar** y eso es deliberado: el que compra
+Los **bonos no se pueden reservar** y eso es deliberado: el que compra
 un bono casi nunca tiene cuenta.
 
 ---

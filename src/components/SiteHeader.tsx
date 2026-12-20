@@ -28,7 +28,7 @@ import type { Marca } from "@/lib/marca-tipos";
 /*
  * Las campañas que se dieron de alta desde el panel las pasa el layout,
  * que es del servidor: esto es un componente de cliente y no puede
- * consultar la base. Sin ellas, la rifa de un club mostraria esta barra
+ * consultar la base. Sin ellas, el bono de un club mostraria esta barra
  * encima de su propio hero, con dos logos repetidos.
  */
 export function SiteHeader({
@@ -60,7 +60,7 @@ export function SiteHeader({
   // no son de ninguna y siguen con el lockup del distrito.
   const campania = campaniaDeRuta(pathname, campanias);
   /*
-   * En una pantalla de campaña manda la campaña: el que compra la rifa
+   * En una pantalla de campaña manda la campaña: el que compra el bono
    * del club de Cipolletti tiene que ver esa marca aunque sea
    * interactiano. La rama solo pinta donde el logo es el del distrito.
    */

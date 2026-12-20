@@ -10,7 +10,7 @@ import {
 import { conCeros, faltaParaSortear, LOTERIAS } from "@/lib/sorteos-tipos";
 
 /*
- * El sorteo de cada rifa: por donde se sortea y quien gano.
+ * El sorteo de cada bono: por donde se sortea y quien gano.
  *
  * **El sitio propone y una persona confirma.** Arriba de cada tarjeta se
  * configura por que loteria y que quiniela se sortea; el dia del sorteo,
@@ -21,7 +21,7 @@ import { conCeros, faltaParaSortear, LOTERIAS } from "@/lib/sorteos-tipos";
  * haya mirado.
  *
  * **El numero se puede corregir antes de publicar.** Si el que salio no
- * se vendio, cada rifa tiene su regla —el inmediato superior, el siguiente
+ * se vendio, cada bono tiene su regla —el inmediato superior, el siguiente
  * vendido, volver a sortear— y eso no lo decide el codigo. El campo llega
  * cargado con lo que dijo la loteria y se puede pisar; en la auditoria
  * queda que lo cambio una persona.

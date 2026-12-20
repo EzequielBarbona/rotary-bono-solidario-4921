@@ -4,12 +4,12 @@ import { cifrar, descifrar } from "@/lib/secreto";
 import { raffleConfig } from "@/lib/config";
 
 /**
- * Cobrar con Mercado Pago, con la cuenta de cada rifa.
+ * Cobrar con Mercado Pago, con la cuenta de cada bono.
  *
  * La idea de fondo: **la plata nunca pasa por una cuenta nuestra.** Cada
  * club autoriza la aplicacion del distrito (OAuth) y desde ahi el sitio
  * puede crear cobros *a nombre del club*, que caen en la cuenta del club.
- * Dos rifas de dos clubes distintos pueden estar vendiendo el mismo dia y
+ * Dos bonos de dos clubes distintos pueden estar vendiendo el mismo dia y
  * cada una cobra en su cuenta.
  *
  * La alternativa —cobrar todo en una cuenta del distrito y repartir
@@ -163,7 +163,7 @@ export type CuentaDeCobro = {
   mpUserId: string;
   apodo: string | null;
   accessToken: string;
-  /** Lo que se le suma al precio al pagar por MP. 0 = la rifa lo absorbe. */
+  /** Lo que se le suma al precio al pagar por MP. 0 = el bono lo absorbe. */
   recargoPorciento: number;
 };
 
@@ -205,7 +205,7 @@ export async function cuentaDeCobro(titular: CadenaTitular): Promise<CuentaDeCob
 }
 
 /**
- * Si una rifa acepta Mercado Pago y con cuanto recargo.
+ * Si un bono acepta Mercado Pago y con cuanto recargo.
  *
  * Es lo que pregunta la pantalla publica de compra. No descifra ni renueva
  * nada a proposito: `cuentaDeCobro` puede salir a hablar con MP para
@@ -255,7 +255,7 @@ export async function guardarCuenta(opciones: {
   await prisma.cuentaMercadoPago.upsert({
     where: { titular },
     // Al reconectar se deja el recargo como estaba: es una decision de
-    // quien arma la rifa y no tiene nada que ver con el token.
+    // quien arma el bono y no tiene nada que ver con el token.
     update: { ...datos, editadaPor: quien, editadaAt: new Date() },
     create: { titular, ...datos, conectadaPor: quien },
   });
@@ -266,7 +266,7 @@ export async function guardarCuenta(opciones: {
  *
  * Se excluyen los pagos en efectivo (Rapipago, Pago Facil) y los cajeros:
  * quedan pendientes dias y mientras tanto los numeros estarian reservados
- * sin que nadie sepa si se van a pagar. En una rifa con fecha de sorteo
+ * sin que nadie sepa si se van a pagar. En un bono con fecha de sorteo
  * eso no sirve. Tambien se fija una sola cuota, que es lo que mantiene la
  * comision en el piso.
  */
@@ -279,7 +279,7 @@ export async function crearPreferencia(opciones: {
   email: string;
   vence: Date;
   /**
-   * Que es lo que se esta cobrando. Por omision es una orden de la rifa,
+   * Que es lo que se esta cobrando. Por omision es una orden del bono,
    * que es como nacio esto; la tienda manda "pedido", las entradas de un
    * evento mandan "inscripcion", y el webhook sabe en que tabla buscar.
    * Sin esto, el id 7 de un pedido y el id 7 de una orden serian el mismo
@@ -294,7 +294,7 @@ export async function crearPreferencia(opciones: {
   const tipo = opciones.tipo ?? "orden";
   const base = raffleConfig.siteUrl;
   const vuelve = `${base}${opciones.volverA ?? `/orden/${ordenId}`}`;
-  // La rifa quedo con el numero pelado porque ya habia pagos hechos asi.
+  // El bono quedo con el numero pelado porque ya habia pagos hechos asi.
   const referencia = tipo === "orden" ? String(ordenId) : `${tipo}:${ordenId}`;
 
   const respuesta = await fetch(`${API}/checkout/preferences`, {
@@ -344,7 +344,7 @@ export type PagoDeMp = {
   id: string;
   estado: string;
   monto: number;
-  /** El numero de orden de la rifa, o null si el pago no es de una. */
+  /** El numero de orden del bono, o null si el pago no es de una. */
   ordenId: number | null;
   /** El numero de pedido de la tienda, o null si el pago no es de uno. */
   pedidoId: number | null;

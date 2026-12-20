@@ -39,7 +39,7 @@ import { vendedoresDelPanel } from "@/lib/tienda";
  * una, no en dos secciones del menu.
  *
  * Los bonos quedan al lado, en su solapa (`BarraDeRotashop`): son
- * rifas, con numeracion y sorteo, y mezclar una grilla de numeros con
+ * bonos, con numeracion y sorteo, y mezclar una grilla de numeros con
  * una grilla de remeras no ayuda a nadie.
  */
 

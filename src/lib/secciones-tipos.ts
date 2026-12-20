@@ -109,7 +109,7 @@ export const seccion = (id: SeccionId) => SECCIONES.find((s) => s.id === id)!;
 /**
  * Las que no se pueden reservar, ni siquiera por error.
  *
- * Las rifas son la venta, y el que compra un bono casi nunca tiene
+ * Los bonos son la venta, y el que compra un bono casi nunca tiene
  * cuenta: es el vecino al que un socio le pasa el link por WhatsApp.
  * Reservarlas con un clic seria cortar la venta sin darse cuenta, asi
  * que el panel ni siquiera ofrece el casillero. Si algun dia hace falta

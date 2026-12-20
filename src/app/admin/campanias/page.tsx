@@ -13,7 +13,7 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
 import { PanelDeCampanias, type FilaEnPanel } from "@/components/admin/PanelDeCampanias";
 
-// Se lee en cada visita: el que acaba de dar de alta una rifa tiene que
+// Se lee en cada visita: el que acaba de dar de alta un bono tiene que
 // verla en la lista, no dentro de diez minutos.
 export const dynamic = "force-dynamic";
 
@@ -93,7 +93,7 @@ export default async function CampaniasPanel() {
   /*
    * Los clubes que se le ofrecen al dar de alta. Acotado, los suyos; sin
    * acotar es el distrito y se le ofrece la lista del padron, porque el
-   * distrito carga la rifa de cualquier club que se lo pida.
+   * distrito carga el bono de cualquier club que se lo pida.
    */
   const clubes = alcance.todo ? DISTRICT_CLUBS : alcance.valores;
 

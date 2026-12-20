@@ -17,7 +17,7 @@ import {
  *
  * Se pregunta despues de entrar y no antes: pedir club y rama para
  * dejar crear la cuenta es la pantalla que se abandona, y el que solo
- * quiere comprar una rifa no tiene nada que contestar.
+ * quiere comprar un bono no tiene nada que contestar.
  *
  * Lo que la persona dice queda **declarado**, no confirmado. La pantalla
  * lo dice con todas las letras, porque si no, el que elige "Rotary" y no

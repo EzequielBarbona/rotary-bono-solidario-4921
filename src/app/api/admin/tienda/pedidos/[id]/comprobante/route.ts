@@ -6,7 +6,7 @@ import { puedeSobreTitular, sesionUsableDePedido } from "@/lib/admin-auth";
  * La captura de la transferencia de un pedido, para el que la tiene que
  * mirar.
  *
- * Igual que la de una orden de la rifa: el permiso se chequea sobre el
+ * Igual que la de una orden del bono: el permiso se chequea sobre el
  * titular del pedido leido de la base, y si no alcanza contesta "no
  * encontrado" y no "no autorizado", asi probar numeros de pedido no sirve
  * para averiguar cuanto vende otro club.

@@ -30,7 +30,7 @@ import {
  * que contesto la loteria es el que corresponde.
  *
  * **La propuesta se puede corregir antes de publicar.** Si el numero que
- * salio no se vendio, cada rifa tiene su regla —el inmediato superior, el
+ * salio no se vendio, cada bono tiene su regla —el inmediato superior, el
  * siguiente vendido, volver a sortear— y eso no lo decide el codigo. El
  * panel muestra lo que dijo la loteria y deja escribir otro numero; en la
  * auditoria queda que lo cambio una persona.
@@ -160,7 +160,7 @@ export async function proponerGanador(
   if (!fecha) return fila;
 
   // Antes del dia del sorteo no hay nada que buscar, y preguntar igual
-  // seria pegarle a la loteria todos los dias desde que se carga la rifa.
+  // seria pegarle a la loteria todos los dias desde que se carga el bono.
   const hoy = fechaDeLoteria(new Date().toISOString().slice(0, 10));
   if (hoy && aNumero(fecha) > aNumero(hoy)) return fila;
 
@@ -227,7 +227,7 @@ export type DuenioDelNumero = {
  *
  * Solo una orden pagada cuenta: un numero reservado y sin confirmar no es
  * de nadie todavia. Devuelve null cuando no se vendio, que es lo normal
- * en una rifa que no vendio todo.
+ * en un bono que no vendio todo.
  */
 export async function duenioDelNumero(
   slug: string,

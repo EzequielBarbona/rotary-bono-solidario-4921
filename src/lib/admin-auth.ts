@@ -18,8 +18,8 @@ import {
  * Quien entro al panel y que puede hacer.
  *
  * Hasta noviembre de 2026 la clave *era* la identidad: una clave maestra
- * y una por campaña, en variables de entorno. Con cinco voluntarios y una
- * rifa eso alcanzaba y evitaba mantener usuarios. Dejo de alcanzar cuando
+ * y una por campaña, en variables de entorno. Con cinco voluntarios y un
+ * bono eso alcanzaba y evitaba mantener usuarios. Dejo de alcanzar cuando
  * el sitio empezo a ser el del distrito y no el de un sorteo: con una
  * clave compartida no se puede saber quien confirmo un pago, se la tiene
  * que cambiar todo el mundo cuando se va uno, y rotarla pide un deploy.
@@ -313,7 +313,7 @@ export const puedeSinAcotar = (sesion: SesionAdmin, permiso: Permiso) =>
  * se cumple en la practica: quien coordina la tienda del distrito tiene el
  * permiso sobre todos los clubes de todas formas.
  *
- * Una campaña no vende en la tienda (vende numeros de rifa), asi que un
+ * Una campaña no vende en la tienda (vende numeros de bono), asi que un
  * titular de campaña nunca da true: si aparece uno aca es un error de
  * programacion, y negarlo es mas seguro que adivinar.
  */

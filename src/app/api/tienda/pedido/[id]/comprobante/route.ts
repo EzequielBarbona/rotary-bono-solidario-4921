@@ -9,7 +9,7 @@ import { raffleConfig } from "@/lib/config";
 /*
  * La captura de la transferencia de un pedido.
  *
- * La imagen se guarda en la base, como la de la rifa, y no en Blob: es la
+ * La imagen se guarda en la base, como la del bono, y no en Blob: es la
  * prueba de un pago y tiene que estar en la misma transaccion de respaldo
  * que el pedido. Las fotos de productos si van a Blob, porque son
  * publicas y se piden en cada visita.
@@ -79,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       receiptMimeType: imagen.type,
       // Huella del archivo: no bloquea nada, deja con que el panel avise
       // si dos pedidos subieron la misma captura. Es la misma regla que
-      // en la rifa: bloquear aca dejaria afuera una foto repetida por
+      // en el bono: bloquear aca dejaria afuera una foto repetida por
       // error, sin que nadie se entere.
       receiptHash: createHash("sha256").update(bytes).digest("hex"),
     },

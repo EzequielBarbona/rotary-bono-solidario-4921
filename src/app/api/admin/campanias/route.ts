@@ -64,7 +64,7 @@ const Logo = z.object({
  * que usa la camiseta ("linear-gradient(...)"), pero no cualquier cosa:
  * esto se escribe tal cual adentro de un atributo `style`, asi que se
  * cortan el punto y coma y las llaves. Sin eso, un club con el permiso
- * podria meter CSS en la pagina de su rifa.
+ * podria meter CSS en la pagina de su bono.
  */
 const Color = z
   .string()
@@ -76,7 +76,7 @@ const Color = z
 const Formulario = z.object({
   // Sin id: campaña nueva. Con id: se edita esa.
   id: z.number().int().positive().optional(),
-  /** Solo al dar de alta: a quien se le acredita la rifa. */
+  /** Solo al dar de alta: a quien se le acredita el bono. */
   club: z.string().trim().max(160).optional(),
   titulo: z.string().trim().min(5, "El título es muy corto.").max(200),
   nombreCorto: z.string().trim().min(2, "Falta el nombre corto.").max(40),
@@ -227,7 +227,7 @@ export async function POST(request: Request) {
   // --- dar de alta ---
   /*
    * A quien se le acredita. Un club manda el suyo; el distrito puede
-   * mandar un club (crea la rifa de ese club) o ninguno, y entonces la
+   * mandar un club (crea el bono de ese club) o ninguno, y entonces la
    * organiza el distrito. No se deduce de la sesion: alguien puede tener
    * el permiso sobre dos clubes.
    */
@@ -242,11 +242,11 @@ export async function POST(request: Request) {
 
   /*
    * Al que la dio de alta se le dan los permisos de ventas de esta
-   * campaña, en el acto. Sin esto, el que organiza la rifa la carga y no
+   * campaña, en el acto. Sin esto, el que organiza el bono lo carga y no
    * ve una sola compra hasta que el distrito se acuerde de darle el
    * permiso: justo el tramite que esta pantalla vino a sacar del medio.
    *
-   * Son los de la plantilla "Organiza una rifa", que es la lista que el
+   * Son los de la plantilla "Organiza un bono", que es la lista que el
    * distrito le tildaria a mano de todas formas, acotados a esta campaña
    * y a ninguna otra. La llave de emergencia no recibe nada: no es una
    * persona, no hay cuenta a la que colgarle un permiso.

@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
  *
  * Rotashop junta dos cosas que se miran distinto: lo que se compra
  * —productos y subastas, que se ven en la misma grilla— y los bonos,
- * que son rifas con su numeracion y su sorteo. En vez de una pantalla
+ * que son bonos con su numeracion y su sorteo. En vez de una pantalla
  * indice con tarjetas, que obliga a un clic de mas cada vez, se entra
  * directo a lo que se compra y los bonos quedan a un toque al lado.
  *

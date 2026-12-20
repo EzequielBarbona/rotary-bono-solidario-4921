@@ -33,7 +33,7 @@ import {
  * recibir y a donde.
  */
 
-/** Media hora, igual que la reserva de numeros de la rifa. */
+/** Media hora, igual que la reserva de numeros del bono. */
 const MINUTOS_PARA_PAGAR = 30;
 
 const malo = (mensaje: string, estado = 400) =>

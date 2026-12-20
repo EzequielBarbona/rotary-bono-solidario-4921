@@ -104,7 +104,7 @@ model Order {
 
 /// La cuenta de Mercado Pago donde cobra cada vendedor.
 ///
-/// Una por titular: en una rifa de club va la cuenta del club y en una
+/// Una por titular: en un bono de club va la cuenta del club y en una
 /// del distrito la del distrito, y las dos pueden estar vendiendo el
 /// mismo dia. La plata nunca pasa por una cuenta intermedia.
 ///
@@ -133,10 +133,10 @@ model CuentaMercadoPago {
   /// perdida y nadie se enteraria.
   vencimientoToken DateTime
   /// Cuanto se le suma al precio cuando se paga por Mercado Pago, en por
-  /// ciento. Lo elige quien arma la rifa, por eso vive aca y no en el
+  /// ciento. Lo elige quien arma el bono, por eso vive aca y no en el
   /// codigo de la campaña.
   ///
-  /// En 0 la rifa absorbe la comision y el numero sale lo mismo por los
+  /// En 0 el bono absorbe la comision y el numero sale lo mismo por los
   /// dos medios.
   ///
   /// No es un si/no porque MP no cobra un numero fijo: cobra segun como
@@ -255,7 +255,7 @@ model PadronCarga {
 ///
 /// Hasta noviembre de 2026 no habia usuarios: la clave *era* la identidad
 /// —una clave maestra y una por campaña, en variables de entorno—. Eso
-/// alcanzaba para un subcomite de cinco personas administrando una rifa,
+/// alcanzaba para un subcomite de cinco personas administrando un bono,
 /// y dejo de alcanzar por tres motivos: la clave compartida obliga a
 /// cambiarsela a todos cuando se va uno, no se puede saber quien confirmo
 /// un pago, y rotar una clave pide un deploy.
@@ -304,7 +304,7 @@ model Usuario {
   /*
    * Quien es en la familia rotaria. Son tres datos y no uno solo porque
    * son independientes: se puede ser aspirante de Rotaract, socio de
-   * Rotary, o nada de eso y solo haber comprado una rifa.
+   * Rotary, o nada de eso y solo haber comprado un bono.
    */
 
   /// Rotary, Rotaract o Interact. Vacio es el que no pertenece a la
@@ -392,7 +392,7 @@ enum Vinculo {
 /// funciona igual para comprar, pero no abre nada reservado a socios: si
 /// alcanzara con declararse, no habria nada reservado.
 enum EstadoVinculo {
-  /// No dijo nada: el que entro a comprar una rifa.
+  /// No dijo nada: el que entro a comprar un bono.
   SIN_DECLARAR
   /// Lo dijo y todavia no lo miro nadie.
   DECLARADO
@@ -1012,7 +1012,7 @@ model InscripcionEvento {
   mpEstado        String?
 
   /// Cuando vence la reserva del lugar. Solo las de Mercado Pago vencen
-  /// solas, igual que en la rifa y en la tienda.
+  /// solas, igual que en el bono y en la tienda.
   expiresAt DateTime?
 
   notasInternas String?
@@ -1077,7 +1077,7 @@ enum EstadoPedido {
 ///
 /// Se identifica con el mismo "titular" que la cuenta de cobro
 /// ("club:<nombre>", "distrito"), asi un club conecta Mercado Pago una sola
-/// vez y le sirve para la rifa y para la tienda.
+/// vez y le sirve para el bono y para la tienda.
 model TiendaVendedor {
   id               Int       @id @default(autoincrement())
   titular          String    @unique
@@ -1104,7 +1104,7 @@ model TiendaVendedor {
   /// A donde transfiere el comprador. Opcional porque un club puede cobrar
   /// solo con Mercado Pago, pero sin esto ni cuenta de MP conectada no hay
   /// con que pagarle: el checkout no ofrece transferencia si estan vacios.
-  /// Van aca y no en `lib/campanias.ts` como los de la rifa porque cada club
+  /// Van aca y no en `lib/campanias.ts` como los del bono porque cada club
   /// cobra en lo suyo y se dan de alta desde el panel.
   cbu              String?
   alias            String?
@@ -1275,7 +1275,7 @@ model PedidoTienda {
 
   subtotalArs Int
   envioArs    Int @default(0)
-  /// El recargo por pagar con Mercado Pago, con la misma regla que la rifa.
+  /// El recargo por pagar con Mercado Pago, con la misma regla que el bono.
   recargoArs  Int @default(0)
   /// Lo que se le descuento por un distintivo, ya en pesos. Se guarda el
   /// monto y no el porcentaje: el porcentaje del distintivo cambia, y un
@@ -1300,7 +1300,7 @@ model PedidoTienda {
   mpEstado        String?
 
   /// Cuando vence la reserva de stock. Solo los pedidos de Mercado Pago
-  /// vencen solos, igual que en la rifa.
+  /// vencen solos, igual que en el bono.
   expiresAt DateTime?
 
   /// Que acepto y cuando. La ley pide que el comprador haya podido leer las
@@ -1551,10 +1551,10 @@ model CampaniaBono {
   /// Neuquen" o "distrito". Es el mismo valor con el que se decide quien
   /// la puede editar, y el mismo vocabulario que usa la cuenta de
   /// Mercado Pago, asi que un club que ya conecto la suya para la tienda
-  /// no la vuelve a conectar para su rifa.
+  /// no la vuelve a conectar para su bono.
   ///
   /// No se cambia despues del alta: los numeros y las ordenes ya estan
-  /// colgados de la campaña, y mover la rifa de un club a otro le pasaria
+  /// colgados de la campaña, y mover el bono de un club a otro le pasaria
   /// al segundo las ventas del primero, con la plata cobrada en la cuenta
   /// del primero.
   titular String
@@ -1571,7 +1571,7 @@ model CampaniaBono {
   /// un enum sobre una base con una venta en curso; lo valida el codigo.
   documento String  @default("dni")
   /// Si el formulario pregunta que club invito al comprador. Solo tiene
-  /// sentido en una rifa que venden varios clubes.
+  /// sentido en un bono que venden varios clubes.
   pideClub  Boolean @default(false)
 
   totalNumeros Int
@@ -1634,7 +1634,7 @@ model SorteoCampania {
   campania String @unique
 
   /// Por ahora solo "ciudad" (Loteria de la Ciudad de Buenos Aires).
-  /// String y no enum: agregar la de Cordoba el dia que una rifa se
+  /// String y no enum: agregar la de Cordoba el dia que un bono se
   /// sortee por ahi no tiene que ser una migracion de la base.
   loteria   String @default("ciudad")
   /// PREVIA | PRIMERA | MATUTINA | VESPERTINA | NOCTURNA
@@ -1654,7 +1654,7 @@ model SorteoCampania {
 
   /// El numero que se publico. Se guarda aparte de `cabeza` porque la
   /// propuesta se puede corregir antes de publicar: si el numero que
-  /// salio no se vendio, la regla de cada rifa la aplica una persona.
+  /// salio no se vendio, la regla de cada bono la aplica una persona.
   numero          String?
   /// Como se nombra al ganador en la pantalla publica: el nombre de pila
   /// y la inicial del apellido. Se guarda armado y no se recalcula, para

@@ -6,7 +6,7 @@
 // "no cobra por transferencia": el checkout no la va a ofrecer hasta que
 // alguien cargue el dato en /admin/tienda.
 //
-// Por que no estaba: la rifa tiene el CBU en lib/campanias.ts, escrito a
+// Por que no estaba: el bono tiene el CBU en lib/campanias.ts, escrito a
 // mano, porque son dos campañas. En la tienda cada club cobra en lo suyo
 // y se dan de alta desde el panel, asi que el dato va con la ficha del
 // vendedor.

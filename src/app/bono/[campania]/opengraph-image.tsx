@@ -4,10 +4,10 @@ import { campaniaDe } from "@/lib/campanias-base";
 
 /*
  * Tarjeta que muestran WhatsApp, Facebook e Instagram cuando alguien pega
- * el link de una rifa cargada desde el panel.
+ * el link de un bono cargado desde el panel.
  *
  * Sin este archivo heredaria la tarjeta de la raiz, que es la del
- * PolioPlus: el link de la rifa de un club saldria con el logo de End
+ * PolioPlus: el link del bono de un club saldria con el logo de End
  * Polio y un cartel de "La venta cerró". Y WhatsApp guarda la vista
  * previa por URL en el telefono del que la manda, asi que una tarjeta
  * equivocada que empieza a circular no se corrige mas.

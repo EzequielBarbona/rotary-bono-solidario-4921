@@ -136,7 +136,7 @@ export type Ganador = {
    *
    * Existe porque un numero suelto, sin explicacion, al lado de un
    * extracto publico que dice otra cosa, se lee como un error o algo
-   * peor. Cada rifa tiene su regla para el numero que no se vendio y esa
+   * peor. Cada bono tiene su regla para el numero que no se vendio y esa
    * regla la decide el club, no el codigo.
    */
   porque: string | null;
@@ -312,7 +312,7 @@ export const CAMPANIAS: Campania[] = [
      * extracto hasta el primer numero vendido, y los seis de arriba
      * —265, 398, 279, 956, 819 y 197— estaban todos libres. El septimo,
      * el 512, si estaba vendido. Quien decidio la regla fue el Rotary
-     * Club de Neuquen, que es el que organiza esta rifa.
+     * Club de Neuquen, que es el que organiza este bono.
      */
     ganador: {
       numero: "512",

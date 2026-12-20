@@ -96,7 +96,7 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   /*
    * Una consulta, con 20 segundos de memoria corta, para que el
-   * encabezado y el pie conozcan las rifas cargadas desde el panel. El
+   * encabezado y el pie conozcan los bonos cargados desde el panel. El
    * layout ya era dinamico por la barra de secciones, asi que no agrega
    * un costo nuevo de cacheo: agrega una consulta que casi siempre sale
    * de la memoria del proceso.
@@ -152,9 +152,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <MenuDelSitio />
         {/*
           * El encabezado y el pie son del navegador —miran la ruta— asi
-          * que no pueden enterarse solos de las rifas que se cargaron
+          * que no pueden enterarse solos de los bonos que se cargaron
           * desde el panel. Se las pasa el layout, reducidas a la marca y
-          * a los telefonos de soporte: sin eso, la rifa de un club
+          * a los telefonos de soporte: sin eso, el bono de un club
           * mostraria la barra del distrito arriba de su propio hero y el
           * pie ofreceria el WhatsApp de otra campaña.
           */}

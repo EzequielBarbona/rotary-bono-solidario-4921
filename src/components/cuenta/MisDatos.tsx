@@ -9,8 +9,8 @@ import { PROVINCIAS, faltaEnElPerfil, iniciales, type Perfil } from "@/lib/perfi
  * Los datos de la persona: nombre, foto, contacto, cumpleaños y, para el
  * que es de la casa, el id de My Rotary y el cargo en su club.
  *
- * **Nada es obligatorio salvo el nombre.** La persona entro a comprar una
- * rifa, no a llenar una ficha: si el formulario no deja guardar hasta
+ * **Nada es obligatorio salvo el nombre.** La persona entro a comprar un
+ * bono, no a llenar una ficha: si el formulario no deja guardar hasta
  * completarlo, no se completa ninguno. Lo que si hace la pantalla es
  * decir que falta y para que sirve cada cosa.
  *

@@ -49,7 +49,7 @@ export function GanadorDelSorteo({
           <p className="text-xl sm:text-2xl font-extrabold">{ganador.ganador}</p>
         ) : (
           /*
-           * Pasa, y hay que decirlo: en una rifa que no vendio todo, el
+           * Pasa, y hay que decirlo: en un bono que no vendio todo, el
            * numero que sale puede no tener dueño. Callarlo deja la pagina
            * diciendo un numero sin explicar por que no hay nombre, y el
            * que compro cerca de ese numero se queda preguntando.

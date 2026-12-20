@@ -5,7 +5,7 @@
  * dos cuentas que importan: leer lo que contesta la Loteria y sacar las
  * ultimas cifras. Separado por lo de siempre —el formulario del panel es
  * un componente de cliente y no puede importar un archivo que toque
- * Prisma— y porque es la cuenta que decide quien gano una rifa: tiene que
+ * Prisma— y porque es la cuenta que decide quien gano un bono: tiene que
  * poder probarse sin levantar Postgres ni salir a internet.
  */
 
@@ -35,9 +35,9 @@ export function modalidadQuiniela(id: string) {
 /**
  * Cuantas cifras se pueden sortear.
  *
- * La cabeza de la quiniela son cuatro numeros, asi que una rifa de mas de
- * cuatro cifras no se puede sortear con un solo extracto. Nadie hizo una
- * rifa de diez mil numeros todavia, pero la pantalla tiene que decirlo
+ * La cabeza de la quiniela son cuatro numeros, asi que un bono de mas de
+ * cuatro cifras no se puede sortear con un solo extracto. Nadie hizo un
+ * bono de diez mil numeros todavia, pero la pantalla tiene que decirlo
  * antes y no despues del sorteo.
  */
 export const CIFRAS_QUINIELA = [1, 2, 3, 4] as const;
@@ -46,8 +46,8 @@ export const CIFRAS_QUINIELA = [1, 2, 3, 4] as const;
  * El numero que gano, a partir de la cabeza del extracto.
  *
  * La cabeza viene siempre de cuatro cifras, con los ceros adelante
- * ("0347"). Una rifa de tres cifras se sortea por las tres ultimas, y el
- * resultado se devuelve con los ceros que le corresponden a la rifa:
+ * ("0347"). Un bono de tres cifras se sortea por las tres ultimas, y el
+ * resultado se devuelve con los ceros que le corresponden al bono:
  * "047" y no "47", porque el bono dice 047.
  */
 export function ultimasCifras(cabeza: string, cifras: number): string | null {

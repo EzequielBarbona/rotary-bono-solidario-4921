@@ -11,8 +11,8 @@ import type { PiezaDifusion } from "@/lib/piezas-difusion";
 /**
  * Lo que hoy hay para mandar por WhatsApp.
  *
- * Sale de lo que esta publicado, no de una lista cargada a mano: una
- * rifa que cerro, un evento que ya paso o una edicion sin publicar no
+ * Sale de lo que esta publicado, no de una lista cargada a mano: un
+ * bono que cerro, un evento que ya paso o una edicion sin publicar no
  * tienen que poder mandarse, y mantener la lista al dia seria un trabajo
  * mas que nadie hace. Si no hay nada publicado, la pantalla lo dice.
  */

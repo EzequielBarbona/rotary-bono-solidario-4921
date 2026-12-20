@@ -135,7 +135,7 @@ export function filaACampania(fila: FilaCampania): Campania {
     // escribe a mano el archivo de las dos campañas viejas.
     cierreAt: fila.cierreAt ? fila.cierreAt.toISOString() : null,
     sorteo: fila.sorteo,
-    // Siempre null: el ganador de una rifa cargada desde el panel sale de
+    // Siempre null: el ganador de un bono cargado desde el panel sale de
     // SorteoCampania, que es donde queda quien lo publico y cuando. El
     // campo `ganador` existe para las dos campañas del codigo, que se
     // sortearon antes de que /admin/sorteos estuviera en la web.
@@ -249,9 +249,9 @@ export async function slugTomado(slug: string, exceptoId?: number): Promise<bool
  * El slug de una campaña nueva, armado del nombre corto.
  *
  * Sin año pegado atras, al contrario de los eventos: una campaña se
- * anuncia por su nombre ("la rifa de la camiseta") y el link se reparte
- * por WhatsApp. "rifa-camiseta-2027" se lee peor y no agrega nada, porque
- * la misma rifa no se repite dos años seguidos con el mismo nombre. Si
+ * anuncia por su nombre ("el bono de la camiseta") y el link se reparte
+ * por WhatsApp. "bono-camiseta-2027" se lee peor y no agrega nada, porque
+ * el mismo bono no se repite dos años seguidos con el mismo nombre. Si
  * pasa, `slugLibreDeCampania()` le pone un -2.
  */
 export function slugDeCampania(nombre: string): string {

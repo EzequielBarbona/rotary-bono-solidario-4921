@@ -123,7 +123,7 @@ export async function titularesLibres(): Promise<
 /**
  * Si ese titular puede llegar a vender en la tienda.
  *
- * Una campaña no: vende numeros de rifa, no productos. Se chequea al dar
+ * Una campaña no: vende numeros de bono, no productos. Se chequea al dar
  * de alta porque el alta es el unico lugar donde entra un titular escrito
  * a mano.
  */

@@ -62,7 +62,7 @@ export async function declarar(
   });
   if (!persona) throw new Error("No existe esa cuenta.");
 
-  // Sin rama no hay nada que confirmar: es el que compra una rifa y no es
+  // Sin rama no hay nada que confirmar: es el que compra un bono y no es
   // de la casa, y tambien el que se declaro por error y se vuelve atras.
   if (!datos.rama) {
     const limpio = await prisma.usuario.update({

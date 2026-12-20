@@ -47,7 +47,7 @@ export const PERFIL_VACIO: Perfil = {
  *
  * - **telefono**: es por donde se avisa que entro un pago o que una
  *   subasta cerro. Sin el, el club llama al correo y nadie contesta.
- * - **documento**: lo pide la compra de una rifa y lo pide ofertar.
+ * - **documento**: lo pide la compra de un bono y lo pide ofertar.
  * - **nacimiento**: para saludar, que es la mitad de lo que hace un club.
  *
  * El domicilio no esta: solo hace falta si alguna vez compra algo que se
