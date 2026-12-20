@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { sesionActiva } from "@/lib/admin-auth";
+import { sesionDeCuenta } from "@/lib/admin-auth";
 import { hayGoogle, destinoSeguro } from "@/lib/google";
 import { FormularioDeCuenta } from "@/components/cuenta/FormularioDeCuenta";
 
@@ -14,10 +14,13 @@ export const dynamic = "force-dynamic";
 
 export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
   const { error, volverA } = await searchParams;
-  const sesion = await sesionActiva();
+  const sesion = await sesionDeCuenta();
   const destino = destinoSeguro(typeof volverA === "string" ? volverA : null);
 
-  // Ya entro: no tiene sentido mostrarle la puerta.
+  // Ya entro: no tiene sentido mostrarle la puerta. Se pregunta por la
+  // cuenta y no por `sesionActiva()`: con la llave del panel esto lo
+  // devolvia a la pantalla de la que venia, que es "aprieto entrar y no me
+  // lleva a ningun lado". Ver sesionDeCuenta().
   if (sesion) redirect(destino);
 
   return (

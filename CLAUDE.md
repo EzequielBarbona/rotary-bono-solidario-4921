@@ -1993,6 +1993,26 @@ Para dar de alta los números de una campaña nueva:
   cargo un chunk no es aceptable. Crear la cuenta sigue pidiendo
   javascript —`/api/cuenta` solo habla JSON—, y ahi el boton espera a
   `useHidratado()`.
+- **"¿Hay sesion?" y "¿hay una persona?" no son la misma pregunta.** Las
+  llaves viejas (`ADMIN_SECRET` y las de campaña) abren el panel pero **no
+  son la cuenta de nadie**: su sesion viene con `usuarioId` en null, sin
+  correo, sin perfil y sin la cookie de apariencia. El que todavia tenia
+  en el celular la cookie de la clave del panel —cualquiera que haya
+  entrado a `/admin` antes de que existieran las cuentas— quedo encerrado
+  afuera: el boton flotante sale de la cookie de apariencia, que esa llave
+  no escribe nunca, asi que decia "Entrar"; `/entrar` preguntaba
+  `sesionActiva()`, encontraba la llave y lo mandaba de vuelta a la
+  pantalla de la que venia; y `/mi-cuenta`, que pide `usuarioId`, lo
+  mandaba a `/entrar`. Apretar "Entrar" lo devolvia al mismo lugar —"no me
+  lleva a ningun lado"— y `/mi-cuenta` era un rebote infinito entre las dos
+  pantallas. **Nunca llegaba a ver un formulario, asi que en el servidor no
+  quedaba ni el intento**: la auditoria no tenia una sola linea suya, que
+  es por lo que no se encontro mirando los registros. Las pantallas que
+  preguntan "¿ya entraste?" para no mostrar la puerta usan
+  `sesionDeCuenta()`; las de `/admin` siguen con `sesionActiva()`, porque
+  ahi la llave tiene que seguir abriendo. Y la leccion que se repite: **dos
+  cookies que opinan distinto sobre si entraste es una puerta girando sobre
+  si misma.**
 - **Un `<Link>` que se cuelga esperando al servidor no mueve la pantalla y
   no avisa.** Es el mismo problema que el de arriba, un escalon antes: el
   que aprieta "Entrar" no llega nunca al formulario. `<Link>` intercepta el

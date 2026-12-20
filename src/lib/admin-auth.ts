@@ -192,6 +192,39 @@ export async function sesionActiva(): Promise<SesionAdmin | null> {
 }
 
 /**
+ * La sesion **de una persona con cuenta**, si hay alguna.
+ *
+ * No es lo mismo que `sesionActiva()`, y la diferencia costo caro: las
+ * llaves viejas abren el panel pero **no son la cuenta de nadie**. Su
+ * sesion viene con `usuarioId` en null, sin correo, sin perfil y sin la
+ * cookie de apariencia.
+ *
+ * Preguntar `sesionActiva()` donde hace falta una persona deja la puerta
+ * girando sobre si misma. Pasaba de verdad, y es lo que vivio el que tenia
+ * la cookie de la clave del panel de antes de que existieran las cuentas:
+ *
+ *   - el boton flotante sale de la cookie de apariencia, que esa llave no
+ *     escribe nunca, asi que decia "Entrar";
+ *   - /entrar preguntaba `sesionActiva()`, encontraba la llave y lo
+ *     mandaba de vuelta a la pantalla de la que venia;
+ *   - y /mi-cuenta, que pide `usuarioId`, lo mandaba a /entrar.
+ *
+ * O sea: apretar "Entrar" lo devolvia al mismo lugar —"aprieto el boton
+ * entrar y no me lleva a ningun lado"— y entrar a /mi-cuenta era un rebote
+ * infinito entre las dos pantallas. Nunca llegaba a ver un formulario, asi
+ * que **en el servidor no quedaba ni el intento**: la auditoria no tenia
+ * una sola linea suya y por eso no se encontraba mirando los registros.
+ *
+ * Las pantallas que preguntan "¿ya entraste?" para no mostrar la puerta
+ * usan esta. Las de /admin siguen con `sesionActiva()`: ahi la llave tiene
+ * que seguir abriendo, que es para lo que esta.
+ */
+export async function sesionDeCuenta(): Promise<SesionAdmin | null> {
+  const sesion = await sesionActiva();
+  return sesion?.usuarioId ? sesion : null;
+}
+
+/**
  * La sesion de un pedido a la API, **sin mirar si la clave es provisoria**.
  *
  * La cabecera `x-admin-secret` sigue andando para los scripts del
