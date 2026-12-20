@@ -66,14 +66,23 @@ const aBanner = (f: Fila): BannerEnPanel => ({
  * imagen quedaria como un recuadro vacio arriba de todo en la portada
  * del distrito. Es la misma regla que el producto que deja de poder
  * entregarse.
+ *
+ * Y nunca tira, como la consulta a la Loteria: esto se lee en la portada,
+ * que es la primera pantalla de casi todos, y la tabla no existe hasta
+ * que alguien corra la migracion contra la base. Una publicidad que no
+ * se puede leer es una portada sin publicidades, no una portada caida.
  */
 export async function bannersPublicados(): Promise<BannerEnPanel[]> {
-  const filas = await prisma.banner.findMany({
-    where: { publicado: true },
-    orderBy: [{ orden: "asc" }, { id: "asc" }],
-    select: CAMPOS,
-  });
-  return filas.map(aBanner).filter((b) => faltaParaPublicar(b).length === 0);
+  try {
+    const filas = await prisma.banner.findMany({
+      where: { publicado: true },
+      orderBy: [{ orden: "asc" }, { id: "asc" }],
+      select: CAMPOS,
+    });
+    return filas.map(aBanner).filter((b) => faltaParaPublicar(b).length === 0);
+  } catch {
+    return [];
+  }
 }
 
 /** Todas, publicadas o no, para el panel. */
