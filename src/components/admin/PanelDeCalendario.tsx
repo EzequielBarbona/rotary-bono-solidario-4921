@@ -11,6 +11,7 @@ import {
   type TipoEvento,
 } from "@/lib/calendario-tipos";
 import { MODOS_INSCRIPCION, type ModoInscripcion } from "@/lib/inscripciones-tipos";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 export type RenglonEnPanel = {
   fecha: string;
@@ -178,6 +179,7 @@ export function PanelDeCalendario({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.id ?? "nuevo") : null);
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
 
@@ -339,6 +341,7 @@ export function PanelDeCalendario({
 
       {form && (
         <form
+          ref={alFormulario}
           className="flex flex-col gap-4 rounded-2xl border border-rotary-ink/15 bg-white p-4 sm:p-5"
           onSubmit={(ev) => {
             ev.preventDefault();

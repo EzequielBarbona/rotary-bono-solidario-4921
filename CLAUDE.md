@@ -1713,6 +1713,24 @@ con "Rifas" ni que "Quiénes venden" era de la tienda.
   Ajustes**, porque la misma cuenta de Mercado Pago cobra rifas, tienda y
   entradas.
 
+**Al apretar "Editar" la pantalla se va hasta el formulario**
+(`components/admin/useIrAlFormulario.ts`). En casi todos los paneles el
+formulario se dibuja arriba de la lista y el botón está abajo de todo: al
+apretarlo aparecía, pero la pantalla se quedaba donde estaba y desde el
+celular se lee como que el botón no hizo nada. Lo usan Productos,
+Subastas, Quiénes venden, Rifas, Calendario y Distintivos.
+
+- **Se mira *qué* se está editando, no si el formulario está abierto.** Con
+  un booleano, apretar "Editar" en otra fila con el formulario ya abierto
+  no movería nada, que es justo el caso en el que la pantalla quedó más
+  lejos.
+- **Se le descuenta el alto de la barra del panel, leído del DOM**
+  (`[data-barra-panel]` en `NavAdmin`). Es `sticky`, así que sin eso el
+  título del formulario queda tapado abajo de las solapas; y a 375 px la
+  barra son dos renglones, no uno, así que el número no se puede escribir
+  a mano.
+- Respeta `prefers-reduced-motion`.
+
 **Lo que cuelga de una solapa lleva la misma línea de volver que el lado
 público** (`components/VolverA.tsx`): los anotados a un evento suben al
 calendario del panel y la vista previa de una edición sube a su editor.

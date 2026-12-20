@@ -75,7 +75,12 @@ export function NavAdmin({
   const solapas = activa?.grupo.solapas ?? [];
 
   return (
-    <nav className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-rotary-ink/10">
+    // La marca la lee useIrAlFormulario, que necesita el alto de esta barra
+    // para no dejar el formulario tapado abajo de las solapas.
+    <nav
+      data-barra-panel
+      className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-rotary-ink/10"
+    >
       <div className="max-w-4xl mx-auto px-4 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         {/* En un celular angosto los grupos no entran: la fila scrollea en
             horizontal en vez de apilarse. */}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { MODALIDADES, pesos, type Modalidad } from "@/lib/subastas-tipos";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 export type OfertaEnPanel = {
   id: number;
@@ -152,6 +153,7 @@ export function PanelDeSubastas({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.id ?? "nuevo") : null);
   const [abierta, setAbierta] = useState<number | null>(null);
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
@@ -294,6 +296,7 @@ export function PanelDeSubastas({
 
       {form && (
         <form
+          ref={alFormulario}
           onSubmit={(e) => {
             e.preventDefault();
             guardar();

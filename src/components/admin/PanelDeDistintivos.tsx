@@ -7,6 +7,7 @@ import {
   clasesDeColor,
   inicialesDeChapita,
 } from "@/lib/distintivos-tipos";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 /*
  * Las chapitas del perfil: crearlas, corregirlas y ponerselas a alguien.
@@ -121,6 +122,7 @@ export function PanelDeDistintivos({
   const [form, setForm] = useState<Formulario>(VACIO);
   /** El slug que se esta editando, o null cuando es una chapita nueva. */
   const [editando, setEditando] = useState<string | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLElement>(editando);
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -260,7 +262,10 @@ export function PanelDeDistintivos({
       </section>
 
       {/* --------------------------------------------- crear o corregir */}
-      <section className="rounded-3xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-4">
+      <section
+        ref={alFormulario}
+        className="rounded-3xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-4"
+      >
         <h2 className="text-xl font-extrabold text-rotary-azure-dark">
           {editando ? `Corregir "${form.nombre}"` : "Una chapita nueva"}
         </h2>

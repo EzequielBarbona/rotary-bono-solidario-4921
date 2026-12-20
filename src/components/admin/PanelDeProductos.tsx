@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubirFoto } from "@/components/admin/SubirFoto";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 export type VarianteEnPanel = {
   id: number;
@@ -205,6 +206,7 @@ export function PanelDeProductos({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.id ?? "nuevo") : null);
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
 
@@ -420,6 +422,7 @@ export function PanelDeProductos({
 
       {form && (
         <form
+          ref={alFormulario}
           onSubmit={(e) => {
             e.preventDefault();
             guardar();

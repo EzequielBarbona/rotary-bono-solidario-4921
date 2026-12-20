@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { DOCUMENTOS, type TipoDocumento } from "@/lib/campanias";
 import { pesos } from "@/lib/pesos";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 /*
  * Dar de alta una rifa desde el panel.
@@ -211,6 +212,7 @@ export function PanelDeCampanias({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Form | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLDivElement>(form ? (form.id ?? "nuevo") : null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -351,17 +353,19 @@ export function PanelDeCampanias({
 
       {/* ------------------------------------------------- el formulario */}
       {form ? (
-        <Formulario
-          form={form}
-          cambiar={cambiar}
-          clubes={clubes}
-          puedeDistrito={puedeDistrito}
-          guardando={guardando}
-          onGuardar={guardar}
-          onCancelar={() => setForm(null)}
-          onFoto={agregarFoto}
-          onLogo={agregarLogo}
-        />
+        <div ref={alFormulario}>
+          <Formulario
+            form={form}
+            cambiar={cambiar}
+            clubes={clubes}
+            puedeDistrito={puedeDistrito}
+            guardando={guardando}
+            onGuardar={guardar}
+            onCancelar={() => setForm(null)}
+            onFoto={agregarFoto}
+            onLogo={agregarLogo}
+          />
+        </div>
       ) : (
         <>
           {puedeCrear && (

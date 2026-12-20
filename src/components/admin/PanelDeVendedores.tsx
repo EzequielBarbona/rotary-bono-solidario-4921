@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { cuitValido, formatearCuit, soloDigitos } from "@/lib/cuit";
+import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
 export type VendedorEnPanel = {
   titular: string;
@@ -99,6 +100,7 @@ export function PanelDeVendedores({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<Formulario | null>(null);
+  const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.titular || "nuevo") : null);
   const [envio, setEnvio] = useState(tarifaEnvio === null ? "" : String(tarifaEnvio));
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
@@ -239,6 +241,7 @@ export function PanelDeVendedores({
 
       {form && (
         <form
+          ref={alFormulario}
           onSubmit={(e) => {
             e.preventDefault();
             guardar();
