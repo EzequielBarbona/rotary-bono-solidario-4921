@@ -54,3 +54,67 @@ export async function sendConfirmationEmail(input: ConfirmationEmailInput) {
 
   return { sent: true as const };
 }
+
+type RecuperacionInput = {
+  para: string;
+  nombre: string;
+  /** El link entero, ya armado con el origen del sitio. */
+  link: string;
+  horas: number;
+};
+
+/**
+ * El correo con el link para elegir una contraseña nueva.
+ *
+ * Va en **texto plano y con el link escrito entero**, no detras de un
+ * boton: los clientes de correo que no dibujan HTML son justo los del
+ * telefono viejo desde el que se entra, y un "hacé clic acá" que no se
+ * puede copiar deja a la persona sin forma de seguir. Por lo mismo no
+ * lleva logo ni colores: lo unico que tiene que hacer es llegar.
+ *
+ * **Nunca lleva la contraseña**, ni una provisoria: lo que viaja es un
+ * codigo que vence y que solo sirve para elegir una nueva. Un correo es
+ * texto guardado para siempre en dos casillas y en el servidor del medio.
+ */
+export async function enviarCorreoDeRecuperacion(input: RecuperacionInput) {
+  const { para, nombre, link, horas } = input;
+
+  const subject = "Recuperá tu contraseña · Distrito Rotary 4921";
+  const body = [
+    `Hola ${nombre},`,
+    "",
+    "Alguien pidió recuperar la contraseña de tu cuenta en el sitio del",
+    "Distrito 4921. Si fuiste vos, entrá acá y elegí una nueva:",
+    "",
+    link,
+    "",
+    `El link vale ${horas} hora${horas === 1 ? "" : "s"} y se usa una sola vez.`,
+    "",
+    "Si no lo pediste, no hace falta que hagas nada: tu contraseña sigue",
+    "siendo la de siempre y este link vence solo.",
+  ].join("\n");
+
+  if (!process.env.RESEND_API_KEY) {
+    /*
+     * Sin clave de Resend no se tira: se escribe en el log del servidor,
+     * igual que el correo de confirmacion. Asi la recuperacion se puede
+     * probar en local y, en produccion, el que mira los logs puede pasarle
+     * el link a la persona por telefono en vez de quedarse sin salida.
+     */
+    console.log("[email] RESEND_API_KEY no configurada, no se envio email. Contenido:");
+    console.log(`Para: ${para}\nAsunto: ${subject}\n\n${body}`);
+    return { sent: false as const };
+  }
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  await resend.emails.send({
+    from:
+      process.env.RESEND_FROM_EMAIL ??
+      "Distrito Rotary 4921 <onboarding@resend.dev>",
+    to: para,
+    subject,
+    text: body,
+  });
+
+  return { sent: true as const };
+}

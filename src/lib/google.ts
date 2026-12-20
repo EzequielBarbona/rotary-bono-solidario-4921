@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { raffleConfig } from "@/lib/config";
+import { siteOrigin } from "@/lib/config";
 
 /*
  * Entrar con Google.
@@ -45,7 +45,7 @@ export const hayGoogle = (): boolean =>
  * se carga en la consola de Google Cloud, incluido el http de local.
  */
 export const urlDeVuelta = (): string =>
-  `${(process.env.NEXT_PUBLIC_SITE_URL ?? raffleConfig.siteUrl).replace(/\/$/, "")}/api/entrar/google/vuelta`;
+  `${siteOrigin()}/api/entrar/google/vuelta`;
 
 /** La cookie que prueba que el que vuelve es el que se fue. Diez minutos. */
 export const COOKIE_ESTADO = "google_estado";

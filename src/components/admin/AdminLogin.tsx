@@ -138,6 +138,15 @@ export function AdminLogin({
           {enviando ? "Ingresando..." : "Ingresar"}
         </button>
 
+        {!conClaveSuelta && (
+          <a
+            href="/recuperar"
+            className="self-center text-sm text-rotary-azure hover:underline"
+          >
+            Olvidé mi contraseña
+          </a>
+        )}
+
         {/* Los links de esta pantalla son <a> pelados y no <Link>: un
             <Link> intercepta el click y espera la respuesta del servidor
             antes de mover la pantalla, y con media raya de señal ese

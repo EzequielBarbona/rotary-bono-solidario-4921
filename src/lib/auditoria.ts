@@ -64,6 +64,10 @@ export const ACCION = {
   sesionesCerradas: "sesion.cerrar-todas",
   claveCambiada: "clave.cambiar",
   claveReseteada: "clave.resetear",
+  /** Quien pidio un link de recuperacion, y a que cuenta. */
+  claveRecuperacionPedida: "clave.recuperar-pedir",
+  /** Quien uso el link y eligio una clave nueva. */
+  claveRecuperada: "clave.recuperar",
 
   ordenConfirmada: "orden.confirmar",
   ordenCancelada: "orden.cancelar",

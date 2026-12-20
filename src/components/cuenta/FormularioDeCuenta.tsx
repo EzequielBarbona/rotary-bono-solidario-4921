@@ -208,6 +208,15 @@ export function FormularioDeCuenta({
         )}
       </form>
 
+      {!crear && (
+        <a
+          href="/recuperar"
+          className="text-sm text-center text-rotary-azure hover:underline"
+        >
+          Olvidé mi contraseña
+        </a>
+      )}
+
       <p className="text-sm text-center text-rotary-ink/70">
         {crear ? "¿Ya tenés cuenta? " : "¿Todavía no tenés cuenta? "}
         {/* Los links de esta pantalla son <a> pelados y no <Link>, por lo

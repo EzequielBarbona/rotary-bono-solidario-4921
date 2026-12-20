@@ -1,3 +1,23 @@
+/**
+ * El origen del sitio, sin la barra del final.
+ *
+ * Esta acá y no repetido en cada archivo porque lo necesitan el link de
+ * recuperacion de clave, la vuelta de Google y la de Mercado Pago, y los
+ * tres tienen que escribir exactamente el mismo: uno con barra de mas y
+ * Google rechaza el `redirect_uri`.
+ *
+ * Es la direccion canonica, que es lo que hace falta cuando el link se abre
+ * en otro lado: un correo, o la vuelta de un servicio de afuera.
+ * `request.url` sirve para lo que se resuelve en el momento, pero corriendo
+ * con `next start` da `localhost:3000` y en un deploy de prueba da la URL
+ * larga de ese deploy.
+ */
+export const siteOrigin = (): string =>
+  (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://rotary-bono-solidario-4921.vercel.app"
+  ).replace(/\/$/, "");
+
 export const raffleConfig = {
   title: process.env.RAFFLE_TITLE ?? "Bono Solidario PolioPlus - Distrito 4921",
   // URL publica del sitio. La usa la metadata para armar las URLs

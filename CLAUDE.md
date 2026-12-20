@@ -187,7 +187,7 @@ subastas juntos**, `/tienda/<slug>` la ficha de un producto y
 `/subastas/<slug>` la de una subasta, `/carrito`,
 `/tienda/comprar/[titular]` el checkout, `/pedido/[id]` el
 comprobante de un pedido, `/terminos` y `/arrepentimiento` lo que pide la
-ley, `/entrar`, `/crear-cuenta` y `/mi-cuenta`
+ley, `/entrar`, `/crear-cuenta`, `/recuperar` y `/mi-cuenta`
 la cuenta de cada uno, `/admin/*` el panel, `/flyer/*` los volantes.
 `/calendario/<slug>/inscribirme` es anotarse a un evento e
 `/inscripcion/<id>` es la entrada con su código.
@@ -1896,6 +1896,48 @@ panel; ahora es un token que se pide en **`/admin/socios/importar`**
   no se puede cambiar de un deploy: el día que nadie la use, se borra la
   variable de Vercel y esta ruta no se toca.
 
+### Recuperar la contraseña por correo
+
+En `/recuperar`. Se escribe el correo de la cuenta y llega un link que
+vale **1 hora** para elegir una contraseña nueva. El link está en las dos
+pantallas de ingreso (`/entrar` y `/admin`), no en `/admin?clave=1`: la
+clave suelta no es la cuenta de nadie.
+
+Esto **no reemplaza** el reseteo desde `/admin/usuarios`, y el comentario
+de `resetearClave()` explica por qué se había elegido así: una
+recuperación que depende de que el mail llegue a destino es una
+recuperación que a veces no existe. Las dos conviven. La de correo es la
+que hace falta cuando **hay una sola cuenta**: sin ella, el único camino
+de vuelta es `ADMIN_SECRET`, que es justo la llave que se quiere retirar.
+
+- **Un pedido a la vez por cuenta, y 2 minutos de espera entre uno y
+  otro.** Sin eso, el formulario es un botón para llenarle la casilla a
+  cualquiera cuyo correo se conozca. Un pedido nuevo invalida el anterior.
+- **La respuesta es siempre la misma**, exista o no la cuenta, esté o no
+  activa. Un "ese correo no está registrado" convierte el formulario en
+  una forma de averiguar quién tiene cuenta en el distrito. Por eso
+  también el envío va adentro de un `try`: que Resend falle no puede
+  cambiar lo que se contesta.
+- **Guardado queda solo el hash** (sha256, por lo mismo que el token del
+  padrón: es un valor al azar, no una contraseña que alguien eligió), en
+  `Setting`, una fila por cuenta (`clave.recuperar.<id>`). Sin migración.
+- **El código empieza por el id** (`<id>-<secreto>`), así buscarlo es leer
+  una fila y no recorrerlas todas.
+- **En la auditoría no va el código**, solo cuándo vence. Quedan las dos
+  líneas: quién lo pidió y quién lo usó.
+- **El correo nunca lleva una contraseña**, solo el link. Y si no hay
+  `RESEND_API_KEY`, el cuerpo entero sale por `console.log`: en un entorno
+  sin correo configurado, el link se rescata del registro del servidor en
+  vez de perderse.
+- **Usar el link cierra todas las sesiones** de esa cuenta. Si alguien
+  está pidiendo una contraseña nueva, la sesión abierta en otro lado es
+  justamente lo que puede no ser suya.
+- **Anda sin javascript**, como el ingreso: formularios nativos y 303. Es
+  la pantalla a la que se llega cuando ya algo salió mal.
+- **La cuenta sin correo no recibe nada** —las que crea el panel pueden no
+  tenerlo— y la pantalla lo dice, con el camino de pedirle a alguien del
+  comité que la resetee.
+
 Las claves viven en Vercel y en `.env.local`. **Nunca en el repo ni en un
 commit.** Si hay que cambiar una, se cambia en Vercel (`vercel env rm` +
 `vercel env add`) y se redeploya: la sesión vieja deja de valer sola.
@@ -2077,6 +2119,17 @@ Para dar de alta los números de una campaña nueva:
   Van con `name` y se leen con `new FormData(e.currentTarget)`. El `name`
   ademas es lo que el gestor de contraseñas del celular necesita para poder
   guardarla.
+- **El origen de un link que va adentro de un correo no sale de
+  `request.url`.** El pedido se contesta donde esta corriendo el sitio, y
+  eso no siempre es la direccion por la que la gente entra: con
+  `next start` el origen es `http://localhost:3000` aunque el encabezado
+  `Host` diga otra cosa, y en una vista previa de Vercel es la URL larga
+  del deploy. Para una pantalla da igual —el link es relativo y el que
+  navega ya esta ahi—, pero un correo se abre despues, en otro aparato:
+  tiene que llevar la direccion canonica. De ahi `siteOrigin()` en
+  `lib/config.ts`, que lee `NEXT_PUBLIC_SITE_URL`. Lo encontro una prueba
+  que buscaba el link en el registro del servidor y lo encontro apuntando
+  a localhost.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.
