@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
 /*
  * El ingreso al panel.
@@ -139,21 +138,24 @@ export function AdminLogin({
           {enviando ? "Ingresando..." : "Ingresar"}
         </button>
 
-        <Link
+        {/* Los links de esta pantalla son <a> pelados y no <Link>: un
+            <Link> intercepta el click y espera la respuesta del servidor
+            antes de mover la pantalla, y con media raya de señal ese
+            pedido no falla, se cuelga, sin barra de carga ni error. Se
+            describe como "aprieto y no me lleva a ningun lado". Esta es
+            justo la pantalla del que no puede entrar. */}
+        <a
           href={conClaveSuelta ? "/admin" : "/admin?clave=1"}
           className="self-center text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
         >
           {conClaveSuelta
             ? "Entrar con mi usuario y contraseña"
             : "Entrar con la clave del panel"}
-        </Link>
+        </a>
 
-        <Link
-          href="/"
-          className="self-center text-sm text-rotary-azure hover:underline"
-        >
+        <a href="/" className="self-center text-sm text-rotary-azure hover:underline">
           ‹ Volver a la página principal
-        </Link>
+        </a>
       </form>
     </main>
   );

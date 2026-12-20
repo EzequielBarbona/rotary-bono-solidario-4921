@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { COOKIE_APARIENCIA, type Apariencia } from "@/lib/tema";
 import { iniciales } from "@/lib/perfil-tipos";
@@ -22,10 +21,21 @@ import { iniciales } from "@/lib/perfil-tipos";
  * En el panel no se dibuja: la barra de /admin ya tiene el nombre y el
  * boton de salir, y dos lugares para lo mismo en la misma pantalla es
  * la clase de cosa por la que alguien aprieta el que no cierra sesion.
+ *
+ * **Los links de acá son <a> pelados y no <Link>.** Un <Link> intercepta
+ * el click y espera la respuesta del servidor antes de mover la pantalla;
+ * con media raya de señal ese pedido no falla, se cuelga, y mientras
+ * tanto no pasa absolutamente nada: ni barra de carga, ni error, ni la
+ * pantalla vieja avisando. Desde el celular se describe como "aprieto
+ * entrar y no me lleva a ningun lado", y el que lo aprieta se queda
+ * afuera de su cuenta sin entender por que. Con el <a>, el navegador
+ * pone su barra de carga y, si de verdad no hay señal, contesta el
+ * service worker con la pantalla de "sin conexion". El precio es
+ * recargar la pagina entera, y para el link que te deja entrar es
+ * barato.
  */
 export function MenuDeCuenta() {
   const pathname = usePathname();
-  const router = useRouter();
   const [quien, setQuien] = useState<Apariencia | null>(null);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
@@ -75,8 +85,10 @@ export function MenuDeCuenta() {
     setAbierto(false);
     setQuien(null);
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
-    router.refresh();
-    router.push("/");
+    // Tambien con el navegador y no con el router, por lo mismo que los
+    // links: un "Salir" que no mueve la pantalla se lee como que no cerro
+    // la sesion, que es justo la duda que este boton tiene que sacar.
+    window.location.assign("/");
   }
 
   // El panel tiene lo suyo, y las pantallas de entrar no necesitan un
@@ -87,12 +99,12 @@ export function MenuDeCuenta() {
   if (!quien) {
     return (
       <div className="fixed top-2 right-2 z-40">
-        <Link
+        <a
           href={`/entrar?volverA=${encodeURIComponent(pathname ?? "/")}`}
           className="block bg-white/90 backdrop-blur border border-rotary-ink/10 shadow-sm rounded-full px-4 py-1.5 text-sm font-semibold text-rotary-azure hover:bg-white"
         >
           Entrar
-        </Link>
+        </a>
       </div>
     );
   }
@@ -138,21 +150,19 @@ export function MenuDeCuenta() {
               Te faltan datos por cargar.
             </p>
           )}
-          <Link
+          <a
             href="/mi-cuenta"
-            onClick={() => setAbierto(false)}
             className="block px-4 py-2 hover:bg-rotary-azure/5 text-rotary-ink"
           >
             Mi perfil
-          </Link>
+          </a>
           {quien.panel && (
-            <Link
+            <a
               href="/admin"
-              onClick={() => setAbierto(false)}
               className="block px-4 py-2 hover:bg-rotary-azure/5 text-rotary-ink"
             >
               Panel
-            </Link>
+            </a>
           )}
           <button
             type="button"

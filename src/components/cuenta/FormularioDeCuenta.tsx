@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useHidratado } from "@/components/useHidratado";
 import { useState } from "react";
@@ -211,17 +210,21 @@ export function FormularioDeCuenta({
 
       <p className="text-sm text-center text-rotary-ink/70">
         {crear ? "¿Ya tenés cuenta? " : "¿Todavía no tenés cuenta? "}
-        <Link
+        {/* Los links de esta pantalla son <a> pelados y no <Link>, por lo
+            mismo que los de MenuDeCuenta: un <Link> que se cuelga esperando
+            al servidor no mueve la pantalla ni avisa, y esta es justo la
+            pantalla del que esta tratando de entrar. */}
+        <a
           href={crear ? "/entrar" : "/crear-cuenta"}
           className="text-rotary-azure font-semibold hover:underline"
         >
           {crear ? "Entrar" : "Crear una"}
-        </Link>
+        </a>
       </p>
 
-      <Link href="/" className="self-center text-sm text-rotary-azure hover:underline">
+      <a href="/" className="self-center text-sm text-rotary-azure hover:underline">
         ‹ Volver a la página principal
-      </Link>
+      </a>
     </div>
   );
 }

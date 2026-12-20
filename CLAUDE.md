@@ -1993,6 +1993,23 @@ Para dar de alta los números de una campaña nueva:
   cargo un chunk no es aceptable. Crear la cuenta sigue pidiendo
   javascript —`/api/cuenta` solo habla JSON—, y ahi el boton espera a
   `useHidratado()`.
+- **Un `<Link>` que se cuelga esperando al servidor no mueve la pantalla y
+  no avisa.** Es el mismo problema que el de arriba, un escalon antes: el
+  que aprieta "Entrar" no llega nunca al formulario. `<Link>` intercepta el
+  click y pide la pantalla nueva al servidor antes de navegar; con media
+  raya de señal ese pedido **no falla, se cuelga**, y mientras tanto no
+  pasa nada: ni barra de carga, ni error, ni la pantalla vieja avisando.
+  Desde el celular se describe como "aprieto el boton entrar y no me lleva
+  a ningun lado". (Si el pedido **falla** de verdad, Next recarga la pagina
+  y se entra igual: el caso que mata es el que tarda, no el que corta.) Por
+  eso **los links que llevan a la cuenta son `<a>` pelados**: el flotante de
+  `MenuDeCuenta`, el del pie, los de las dos pantallas de ingreso y el de la
+  clave del panel. Un `<a>` lo navega el navegador, con su barra de carga, y
+  si de verdad no hay señal contesta el service worker con la pantalla de
+  "sin conexion". Se paga recargar la pagina entera, y para el link que te
+  deja entrar es barato. `salir()` usa `location.assign` por lo mismo. En el
+  resto del sitio `<Link>` sigue siendo lo correcto: lo que no se puede
+  aceptar es quedarse afuera de la propia cuenta sin un cartel.
 - **Lo que se manda se lee del formulario, no del estado de React.** El que
   escribe antes de que la pantalla hidrate —o el gestor de contraseñas del
   celular, que rellena sin avisarle a React— deja el texto en el campo y el

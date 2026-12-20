@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { COOKIE_APARIENCIA } from "@/lib/tema";
@@ -16,6 +15,9 @@ import { COOKIE_APARIENCIA } from "@/lib/tema";
  * dentro, hasta que el navegador lee la cookie. Es un link en el pie, no
  * el boton de comprar: se paga ese parpadeo y no que el sitio entero
  * deje de poder cachearse.
+ *
+ * Son <a> pelados y no <Link>, por lo mismo que los de MenuDeCuenta: un
+ * link que se cuelga sin avisar deja a la persona afuera de su cuenta.
  */
 export function EnlaceDeCuenta() {
   const pathname = usePathname();
@@ -40,21 +42,21 @@ export function EnlaceDeCuenta() {
 
   if (nombre) {
     return (
-      <Link
+      <a
         href="/mi-cuenta"
         className="text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
       >
         Mi cuenta · {nombre}
-      </Link>
+      </a>
     );
   }
 
   return (
-    <Link
+    <a
       href="/entrar"
       className="text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
     >
       Entrar o crear mi cuenta
-    </Link>
+    </a>
   );
 }

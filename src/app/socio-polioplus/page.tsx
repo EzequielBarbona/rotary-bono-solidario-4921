@@ -122,12 +122,13 @@ export default async function SocioPolioPlusPage() {
               del año y dónde te va a quedar el distintivo. No hace falta ser
               rotario para tenerla.
             </p>
-            <Link
+            {/* <a> y no <Link>, por lo mismo que el boton de MenuDeCuenta. */}
+            <a
               href="/entrar?volverA=/socio-polioplus"
               className="rounded-full bg-rotary-azure text-white px-6 py-2.5 font-extrabold hover:bg-rotary-azure-dark"
             >
               Entrar o crear mi cuenta
-            </Link>
+            </a>
           </section>
         )}
 
