@@ -22,7 +22,7 @@ import type { Permiso } from "@/lib/permisos";
 export const SECCIONES = [
   {
     id: "rifas",
-    nombre: "Rifas y bonos",
+    nombre: "Bonos",
     detalle: "Las campañas, la compra y la grilla de números.",
     /*
      * Quien tiene este permiso entra aunque la seccion este reservada.

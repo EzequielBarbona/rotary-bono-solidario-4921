@@ -262,7 +262,7 @@ export function slugDeCampania(nombre: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 50);
-  return base || "rifa";
+  return base || "bono";
 }
 
 /** Un slug libre, agregando -2, -3... si el armado ya esta tomado. */

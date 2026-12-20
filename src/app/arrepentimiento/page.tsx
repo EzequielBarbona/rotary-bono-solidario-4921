@@ -51,7 +51,7 @@ export default async function ArrepentimientoPage() {
         <FormularioArrepentimiento emailDeLaCuenta={persona?.email ?? null} />
 
         <aside className="rounded-3xl border border-rotary-ink/10 bg-rotary-ink/[0.02] p-5 text-sm flex flex-col gap-2">
-          <h2 className="font-extrabold">Si lo que compraste fue un bono o una rifa</h2>
+          <h2 className="font-extrabold">Si lo que compraste fue un bono</h2>
           <p className="text-foreground/80 text-pretty">
             Esto no es para eso. Un bono solidario es una donación con derecho a participar de
             un sorteo: escribinos por los teléfonos que figuran en la página de la campaña y

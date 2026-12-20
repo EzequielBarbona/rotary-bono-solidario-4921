@@ -38,9 +38,9 @@ export async function piezasParaDifundir(): Promise<PiezaDifusion[]> {
       tipo: "bono",
       nombre: c.nombreCorto,
       detalle: c.cierreAt
-        ? `Rifa · cierra el ${formatArtDiaLargo(new Date(c.cierreAt), ahora.getUTCFullYear())}`
-        : "Rifa",
-      presenta: `por la rifa ${c.nombreCorto}`,
+        ? `Bono · cierra el ${formatArtDiaLargo(new Date(c.cierreAt), ahora.getUTCFullYear())}`
+        : "Bono",
+      presenta: `por el bono ${c.nombreCorto}`,
       // El cuerpo de los bonos lo arma el mensaje segun como venga
       // vendiendo el club: este texto es el respaldo.
       cuerpo: `Te pasamos el material de ${c.nombreCorto}.`,

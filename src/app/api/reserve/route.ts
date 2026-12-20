@@ -144,7 +144,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Esta rifa no está aceptando Mercado Pago en este momento. Podés pagar por transferencia.",
+            "Este bono no está aceptando Mercado Pago en este momento. Podés pagar por transferencia.",
         },
         { status: 409 }
       );

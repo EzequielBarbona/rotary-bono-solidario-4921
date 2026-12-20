@@ -102,14 +102,14 @@ export const PERMISOS = {
    * distrito, que puede con todas.
    */
   "campanias.editar": {
-    etiqueta: "Dar de alta y editar rifas",
+    etiqueta: "Dar de alta y editar bonos",
     detalle:
       "Crear una campaña de bonos nueva, con su premio, su precio, su numeración y la cuenta donde se transfiere.",
     alcance: "club",
     delicado: true,
   },
   "campanias.publicar": {
-    etiqueta: "Poner una rifa a la venta",
+    etiqueta: "Poner un bono a la venta",
     detalle:
       "Abrir la venta de una campaña cargada, o cerrarla. Mientras no esté publicada no la ve nadie.",
     alcance: "club",
@@ -212,7 +212,7 @@ export const PERMISOS = {
   "secciones.configurar": {
     etiqueta: "Decidir qué sección ve quién",
     detalle:
-      "Abrir o reservar las secciones del sitio (rifas, tienda, subastas, Informativo, calendario) a Rotary, Rotaract, Interact o solo socios.",
+      "Abrir o reservar las secciones del sitio (bonos, tienda, subastas, Informativo, calendario) a Rotary, Rotaract, Interact o solo socios.",
     alcance: null,
     delicado: true,
   },
@@ -236,14 +236,14 @@ export const PERMISOS = {
 
   // ---------------------------------------------------------- pagos
   "pagos.ver": {
-    etiqueta: "Ver cómo cobra la rifa",
+    etiqueta: "Ver cómo cobra el bono",
     detalle: "Si acepta Mercado Pago, con qué cuenta y cuánto recarga.",
     alcance: "campania",
   },
   "pagos.conectar": {
     etiqueta: "Conectar la cuenta de Mercado Pago",
     detalle:
-      "Autorizar la cuenta donde cae la plata de la rifa, cambiar el recargo y desconectarla.",
+      "Autorizar la cuenta donde cae la plata del bono, cambiar el recargo y desconectarla.",
     alcance: "campania",
     delicado: true,
   },
@@ -400,7 +400,7 @@ export const alcanceDe = (permiso: Permiso): TipoAlcance | null =>
 export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = [
   {
     id: "ventas",
-    titulo: "Ventas de una rifa",
+    titulo: "Ventas de un bono",
     permisos: [
       "ventas.ver",
       "ventas.comprobante",
@@ -469,7 +469,7 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   },
   {
     id: "pagos",
-    titulo: "Cómo cobra la rifa",
+    titulo: "Cómo cobra el bono",
     permisos: ["pagos.ver", "pagos.conectar"],
   },
   {
@@ -508,7 +508,7 @@ export const PLANTILLAS: {
 }[] = [
   {
     id: "organiza-rifa",
-    nombre: "Organiza una rifa",
+    nombre: "Organiza un bono",
     detalle:
       "Todo lo de su campaña: ve las compras, confirma los pagos, avisa y publica el ganador del sorteo. No ve las otras campañas ni el padrón del distrito.",
     pideAlcance: "campania",

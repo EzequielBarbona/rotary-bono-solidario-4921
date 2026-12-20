@@ -60,7 +60,7 @@ export function faltaParaSortear(config: ConfigDeSorteo, digitos: number): strin
     // podria ganar el 347. Es el error que no se ve hasta el dia del
     // sorteo, cuando ya se vendio todo.
     falta.push(
-      `sortear por ${digitos} cifras y no por ${config.cifras}: la rifa tiene números de ${digitos} cifras`
+      `sortear por ${digitos} cifras y no por ${config.cifras}: el bono tiene números de ${digitos} cifras`
     );
   }
 

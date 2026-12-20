@@ -25,7 +25,7 @@ export default async function SorteosPanel() {
     return (
       <SinPermiso
         seccion="los sorteos"
-        detalle="Acá se dice por qué lotería se sortea cada rifa y se publica el número ganador."
+        detalle="Acá se dice por qué lotería se sortea cada bono y se publica el número ganador."
       />
     );
   }

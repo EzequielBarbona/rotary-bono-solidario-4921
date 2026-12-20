@@ -52,7 +52,7 @@ export default async function DifusionPage() {
       </div>
 
       <p className="text-sm text-rotary-ink/70">
-        Elegí arriba qué mandar —la rifa, el Rotashop, un evento o el
+        Elegí arriba qué mandar —el bono, el Rotashop, un evento o el
         Informativo— y abajo a quién: cada club con sus autoridades, su link y
         su volante imprimible. Quien compre un bono entrando por el link de un
         club le suma a ese club en la copa, aunque no sea rotario. Las ventas

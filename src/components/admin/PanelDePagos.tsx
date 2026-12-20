@@ -74,7 +74,7 @@ export function PanelDePagos({
   async function desconectar(slug: string, nombre: string) {
     if (
       !confirm(
-        `¿Desconectar Mercado Pago de ${nombre}?\n\nDesde ahora esa rifa va a cobrar solo por transferencia. Las compras que ya están en curso no se tocan.`
+        `¿Desconectar Mercado Pago de ${nombre}?\n\nDesde ahora ese bono va a cobrar solo por transferencia. Las compras que ya están en curso no se tocan.`
       )
     ) {
       return;
@@ -99,7 +99,7 @@ export function PanelDePagos({
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">Cómo se cobra</h1>
         <p className="text-sm text-rotary-ink/70 text-pretty">
-          Toda rifa cobra por transferencia al alias, que no paga comisión y la confirma
+          Todo bono cobra por transferencia al alias, que no paga comisión y la confirma
           una persona mirando el comprobante. Además puede aceptar Mercado Pago, que se
           confirma solo: la plata cae en la cuenta del club, nunca en una del distrito.
         </p>
@@ -122,7 +122,7 @@ export function PanelDePagos({
         <p className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
           Todavía no se puede conectar ninguna cuenta: falta configurar la aplicación de
           Mercado Pago en Vercel (<code>MP_CLIENT_ID</code>, <code>MP_CLIENT_SECRET</code>{" "}
-          y <code>PAGOS_CLAVE</code>). Mientras tanto las rifas cobran por transferencia,
+          y <code>PAGOS_CLAVE</code>). Mientras tanto los bonos cobran por transferencia,
           como siempre.
         </p>
       )}
@@ -215,10 +215,10 @@ function Rifa({
                 <>
                   Por Mercado Pago el número sale{" "}
                   <strong>{pesos(conRecargo(rifa.precio, numero))}</strong>. En 0 sale lo
-                  mismo que por transferencia y la rifa absorbe la comisión.
+                  mismo que por transferencia y el bono absorbe la comisión.
                 </>
               ) : (
-                <>En 0 el número sale lo mismo por los dos medios y la rifa absorbe la comisión.</>
+                <>En 0 el número sale lo mismo por los dos medios y el bono absorbe la comisión.</>
               )}{" "}
               El valor por omisión cubre el costo de pagar con saldo en cuenta. A quien
               pague con tarjeta de crédito, la diferencia la absorbe el club.
@@ -249,7 +249,7 @@ function Rifa({
       ) : (
         <div className="flex flex-col gap-3 border-t border-rotary-ink/10 pt-4">
           <p className="text-sm text-rotary-ink/70">
-            Esta rifa todavía no acepta Mercado Pago.
+            Este bono todavía no acepta Mercado Pago.
           </p>
           {rifa.puedeConectar ? (
             <button
@@ -262,7 +262,7 @@ function Rifa({
             </button>
           ) : (
             <p className="text-xs text-rotary-ink/55">
-              No tenés permiso para conectar la cuenta de esta rifa.
+              No tenés permiso para conectar la cuenta de este bono.
             </p>
           )}
         </div>

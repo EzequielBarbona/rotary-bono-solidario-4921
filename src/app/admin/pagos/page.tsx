@@ -19,7 +19,7 @@ export default async function PagosPanel() {
     return (
       <SinPermiso
         seccion="cómo se cobra"
-        detalle="Acá se elige si una rifa acepta Mercado Pago y en qué cuenta cae la plata."
+        detalle="Acá se elige si un bono acepta Mercado Pago y en qué cuenta cae la plata."
       />
     );
   }

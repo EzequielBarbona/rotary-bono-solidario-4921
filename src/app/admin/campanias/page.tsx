@@ -30,7 +30,7 @@ export default async function CampaniasPanel() {
     return (
       <SinPermiso
         seccion="las campañas de bonos"
-        detalle="Acá se dan de alta las rifas: el premio, el precio, la numeración y la cuenta donde se transfiere."
+        detalle="Acá se dan de alta los bonos: el premio, el precio, la numeración y la cuenta donde se transfiere."
       />
     );
   }

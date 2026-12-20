@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const slug = String(cuerpo?.campania ?? "");
 
   const campania = await campaniaDe(slug);
-  if (!campania) return malo("Esa rifa no existe.");
+  if (!campania) return malo("Ese bono no existe.");
 
   const sesion = await sesionConPermiso(request, "pagos.conectar", campania.slug);
   if (!sesion) return malo("No autorizado.", 401);
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     const borradas = await prisma.cuentaMercadoPago.deleteMany({
       where: { titular },
     });
-    if (borradas.count === 0) return malo("Esa rifa no tenía cuenta conectada.", 404);
+    if (borradas.count === 0) return malo("Ese bono no tenía cuenta conectada.", 404);
 
     await registrar({
       actor: sesion.actor,
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       aviso:
-        "Desde ahora esta rifa cobra solo por transferencia. Las compras que ya estaban en curso no se tocaron.",
+        "Desde ahora este bono cobra solo por transferencia. Las compras que ya estaban en curso no se tocaron.",
     });
   }
 
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
       where: { titular },
       select: { recargoPorciento: true },
     });
-    if (!cuenta) return malo("Esa rifa no tiene cuenta conectada.", 404);
+    if (!cuenta) return malo("Ese bono no tiene cuenta conectada.", 404);
 
     await prisma.cuentaMercadoPago.update({
       where: { titular },

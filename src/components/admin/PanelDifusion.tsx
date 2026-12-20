@@ -358,7 +358,7 @@ function SelectorDePieza({
   if (piezas.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-rotary-ink/20 px-4 py-4 text-sm text-rotary-ink/70 text-pretty">
-        No hay nada publicado para mandar: ninguna rifa abierta, ningún
+        No hay nada publicado para mandar: ningún bono abierto, ningún
         producto en el Rotashop, ningún evento por venir y ningún Informativo
         publicado. Los botones de WhatsApp quedan apagados hasta que haya algo.
       </div>

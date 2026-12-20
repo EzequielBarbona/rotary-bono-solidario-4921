@@ -89,7 +89,7 @@ const Formulario = z.object({
   totalNumeros: z
     .number()
     .int()
-    .min(1, "Una rifa de cero números no se puede vender.")
+    .min(1, "Un bono de cero números no se puede vender.")
     .max(100_000, "Más de 100.000 números no entran en una pantalla ni en un sorteo."),
   primerNumero: z.number().int().min(0).max(1_000_000),
   digitos: z.number().int().min(1).max(7),

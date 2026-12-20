@@ -109,14 +109,14 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Sorteos</h1>
         <p className="text-rotary-ink/70">
-          Acá se dice por qué lotería y qué quiniela se sortea cada rifa. El
+          Acá se dice por qué lotería y qué quiniela se sortea cada bono. El
           día del sorteo, esta pantalla va a buscar el extracto y propone el
           número ganador.
         </p>
         <p className="text-sm text-rotary-ink/60">
           <strong>El número no se publica solo.</strong> El sitio lo trae, lo
           revisa una persona y lo publica apretando el botón. Hasta ahí, en la
-          página de la rifa no aparece nada.
+          página del bono no aparece nada.
         </p>
       </header>
 
@@ -139,7 +139,7 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
 
       {sorteos.length === 0 && (
         <p className="text-rotary-ink/60">
-          No hay ninguna rifa sobre la que puedas configurar el sorteo.
+          No hay ningún bono sobre el que puedas configurar el sorteo.
         </p>
       )}
 
@@ -171,13 +171,13 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
             onPublicar={(numero) =>
               mandar(
                 { op: "publicar", campania: s.slug, numero },
-                "Publicado. En la página de la rifa aparece dentro de medio minuto."
+                "Publicado. En la página del bono aparece dentro de medio minuto."
               )
             }
             onDespublicar={() =>
               mandar(
                 { op: "despublicar", campania: s.slug },
-                "Se sacó de la página de la rifa."
+                "Se sacó de la página del bono."
               )
             }
           />
@@ -358,7 +358,7 @@ function Tarjeta({
                   ))}
                 </select>
                 <span className="text-xs text-rotary-ink/55">
-                  De la cabeza del extracto. Esta rifa tiene números del{" "}
+                  De la cabeza del extracto. Este bono tiene números del{" "}
                   {conCeros(sorteo.primerNumero, sorteo.digitos)} al{" "}
                   {conCeros(ultimo, sorteo.digitos)}.
                 </span>
@@ -416,7 +416,7 @@ function Tarjeta({
                     </p>
                   ) : (
                     <p className="text-rotary-ink/80">
-                      <strong>Ese número no se vendió.</strong> Si la rifa tiene
+                      <strong>Ese número no se vendió.</strong> Si el bono tiene
                       otra regla —el inmediato superior, el siguiente vendido—
                       cambiá el número acá abajo antes de publicar.
                     </p>

@@ -64,14 +64,14 @@ export async function GET(request: Request) {
    */
   const leido = leerTitular(estado.titular);
   if (leido?.tipo !== "campania") {
-    return volver("Ese pedido no corresponde a una rifa.", false);
+    return volver("Ese pedido no corresponde a un bono.", false);
   }
   const campania = await campaniaDe(leido.valor);
-  if (!campania) return volver("Esa rifa no existe.", false);
+  if (!campania) return volver("Ese bono no existe.", false);
 
   const sesion = await sesionUsableDePedido(request);
   if (!sesion || !puede(sesion, "pagos.conectar", campania.slug)) {
-    return volver("No tenés permiso para conectar la cuenta de esta rifa.", false);
+    return volver("No tenés permiso para conectar la cuenta de este bono.", false);
   }
 
   /*

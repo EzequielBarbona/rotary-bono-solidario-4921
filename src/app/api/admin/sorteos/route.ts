@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   const ultimo = campania.primerNumero + campania.totalNumeros - 1;
   if (n < campania.primerNumero || n > ultimo) {
     return malo(
-      `El ${d.numero} no es un número de esta rifa, que va del ${campania.primerNumero} al ${ultimo}.`
+      `El ${d.numero} no es un número de este bono, que va del ${campania.primerNumero} al ${ultimo}.`
     );
   }
 

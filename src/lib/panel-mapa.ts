@@ -48,7 +48,7 @@ const MAPA: GrupoDeclarado[] = [
       },
       {
         href: "/admin/campanias",
-        texto: "Rifas",
+        texto: "Campañas",
         visible: (s) => puede(s, "campanias.editar"),
       },
       {

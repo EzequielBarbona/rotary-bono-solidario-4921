@@ -329,12 +329,12 @@ export function PanelDeCampanias({
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Campañas de bonos</h1>
         <p className="text-rotary-ink/70">
-          Acá se da de alta una rifa nueva: el premio, el precio, cuántos
+          Acá se da de alta un bono nuevo: el premio, el precio, cuántos
           números tiene y en qué cuenta se transfiere. Los números se crean
-          solos al darla de alta.
+          solos al darlo de alta.
         </p>
         <p className="text-sm text-rotary-ink/60">
-          Una rifa recién dada de alta <strong>no está a la venta</strong>: no la
+          Un bono recién dado de alta <strong>no está a la venta</strong>: no lo
           ve nadie hasta que se aprieta “Poner a la venta”. Hasta ahí se puede
           cargar a medias y seguir otro día.
         </p>
@@ -374,13 +374,13 @@ export function PanelDeCampanias({
               onClick={() => setForm({ ...VACIO, club: clubes.length === 1 ? clubes[0] : "" })}
               className="self-start bg-rotary-azure text-white font-bold px-6 py-3 rounded-full hover:bg-rotary-azure-dark transition-colors"
             >
-              Dar de alta una rifa
+              Dar de alta un bono
             </button>
           )}
 
           {campanias.length === 0 && (
             <p className="text-rotary-ink/60">
-              Todavía no hay ninguna rifa cargada desde el panel.
+              Todavía no hay ningún bono cargado desde el panel.
             </p>
           )}
 
@@ -581,7 +581,7 @@ function Formulario({
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-xl font-extrabold text-rotary-ink">
-        {esNueva ? "Una rifa nueva" : `Editar ${form.nombreCorto}`}
+        {esNueva ? "Un bono nuevo" : `Editar ${form.nombreCorto}`}
       </h2>
 
       <Bloque titulo="Qué se sortea">
@@ -659,7 +659,7 @@ function Formulario({
             className={CAJA}
             value={form.nombreCorto}
             onChange={(e) => cambiar("nombreCorto", e.target.value)}
-            placeholder="Rifa del Rotaract"
+            placeholder="Bono del Rotaract"
             maxLength={40}
           />
         </Campo>
@@ -668,7 +668,7 @@ function Formulario({
             className={CAJA}
             value={form.titulo}
             onChange={(e) => cambiar("titulo", e.target.value)}
-            placeholder="Una rifa, muchas causas, un mismo compromiso."
+            placeholder="Un bono, muchas causas, un mismo compromiso."
           />
         </Campo>
         <Campo etiqueta="La línea de abajo del título">
@@ -845,7 +845,7 @@ function Formulario({
         <p className="text-xs text-rotary-ink/55">
           Es la cuenta que el comprador copia de la pantalla, así que no es un
           secreto: va a estar a la vista. Mercado Pago se conecta aparte, en
-          “Cómo cobra la rifa”.
+          “Cómo cobra el bono”.
         </p>
         <Campo etiqueta="Titular de la cuenta">
           <input
@@ -961,7 +961,7 @@ function Formulario({
 
       <Bloque titulo="Los logos de arriba">
         <p className="text-xs text-rotary-ink/55">
-          El del club, y el de la institución con la que se hace la rifa si hay
+          El del club, y el de la institución con la que se hace el bono si hay
           dos. Sin ninguno va el del distrito.
         </p>
         {form.logos.map((l, i) => (
@@ -1011,7 +1011,7 @@ function Formulario({
         >
           <p className="text-xs uppercase tracking-wide opacity-80">Así se va a ver</p>
           <p className="text-xl font-extrabold leading-tight">
-            {form.premio || "El premio de la rifa"}
+            {form.premio || "El premio del bono"}
           </p>
           <span
             className="self-start font-bold px-5 py-2 rounded-full text-sm"
@@ -1078,7 +1078,7 @@ function Formulario({
           onClick={onGuardar}
           className="bg-rotary-azure text-white font-bold px-6 py-3 rounded-full hover:bg-rotary-azure-dark disabled:opacity-50"
         >
-          {guardando ? "Guardando..." : esNueva ? "Dar de alta la rifa" : "Guardar los cambios"}
+          {guardando ? "Guardando..." : esNueva ? "Dar de alta el bono" : "Guardar los cambios"}
         </button>
         <button
           type="button"

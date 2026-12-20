@@ -163,7 +163,7 @@ export function MisDatos({
         </label>
         <p className="text-xs text-rotary-ink/50 -mt-1">
           El teléfono y el DNI son para no tener que escribirlos cada vez que
-          comprás una rifa o hacés una oferta.
+          comprás un bono o hacés una oferta.
         </p>
       </div>
 

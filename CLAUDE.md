@@ -257,7 +257,7 @@ momento en que empieza a entrar plata.
   vendedor: los números y las órdenes ya cuelgan de la campaña.
 - **Al que la da de alta se le dan los permisos de ventas de esa
   campaña**, en el acto y acotados a ella: son los de la plantilla
-  "Organiza una rifa". Sin eso, el que organiza la rifa la carga y no ve
+  "Organiza un bono". Sin eso, el que organiza la rifa la carga y no ve
   una sola compra hasta que el distrito se acuerde, que es el trámite que
   esta pantalla vino a sacar del medio. Los permisos se leen al entrar,
   así que hay que volver a entrar: la pantalla lo dice.
@@ -324,7 +324,7 @@ el extracto y propone el ganador. **Publicarlo lo hace una persona.**
   cuelga del slug, igual que `Ticket` y `Setting`.
 - **Los permisos van acotados a una campaña y no a un club**, por lo mismo:
   las dos del código no tienen club. Son `sorteo.configurar` y
-  `sorteo.publicar`, y ya vienen en la plantilla "Organiza una rifa".
+  `sorteo.publicar`, y ya vienen en la plantilla "Organiza un bono".
 - **Cambiar la fecha o la quiniela borra lo que se había traído.** Lo
   guardado es el extracto de otro sorteo, y mostrarlo al lado de la
   configuración nueva es la forma de publicar el número equivocado.
@@ -1692,7 +1692,7 @@ La barra del panel son **cinco entradas con una segunda línea de
 solapas**, igual que Rotashop del lado público: Bonos, Rotashop, Socios,
 Contenido y Ajustes. Antes eran dieciocho links en una fila sola, que en
 una pantalla grande ocupaban tres renglones y no decían que "Sorteos" iba
-con "Rifas" ni que "Quiénes venden" era de la tienda.
+con "Campañas" ni que "Quiénes venden" era de la tienda.
 
 - **El mapa está en `lib/panel-mapa.ts` y en ningún otro lado.** El que
   agrega una pantalla la declara ahí con su permiso y listo. Antes la
@@ -1708,6 +1708,16 @@ con "Rifas" ni que "Quiénes venden" era de la tienda.
   prefijo a secas, estar en `/admin/tienda/pedidos` encendía también
   "Productos". `/admin` es la excepción: se compara entera, porque es
   prefijo de todo el panel.
+- **En la pantalla la palabra es siempre "bono", nunca "rifa".** Era un
+  sinónimo suelto —la campaña entera se llamaba rifa y el número, bono— y
+  en el panel se leían las dos sin que nada dijera que eran lo mismo. El
+  texto quedó con una sola: "un bono nuevo", "este bono no acepta Mercado
+  Pago", "Organiza un bono". **Los identificadores no se tocaron**: la
+  sección sigue siendo `"rifas"` en `Setting`, la plantilla
+  `organiza-rifa`, y `RifaEnPagos` se llama así. Renombrar el id de la
+  sección sería dejar sin efecto lo que ya está guardado en el panel. La
+  solapa de `/admin/campanias` se llama **"Campañas"** y no "Bonos",
+  porque el grupo que la contiene ya se llama Bonos.
 - **"Ventas por club" quedó en Bonos y no en Socios**: es el ranking de la
   copa, no información de los socios. Y **"Cómo se cobra" está en
   Ajustes**, porque la misma cuenta de Mercado Pago cobra rifas, tienda y
