@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import {
   esFecha,
   eventoDeSlug,
-  eventosPublicados,
   nombreDeModalidad,
   nombreDeRama,
   nombreDeTipo,
@@ -39,15 +38,6 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-export async function generateStaticParams() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("calendario");
-
-  const todos = await eventosPublicados();
-  return todos.map((e) => ({ evento: e.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/calendario/[evento]">) {
   const { evento } = await params;
   const e = await eventoDeSlug(evento);
@@ -64,6 +54,10 @@ export async function generateMetadata({ params }: PageProps<"/calendario/[event
 }
 
 export default async function EventoPage({ params }: PageProps<"/calendario/[evento]">) {
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("calendario");
+
   const { evento } = await params;
   const e = await eventoDeSlug(evento);
   // Un evento sin publicar da 404 y no una pagina vacia: desde afuera no

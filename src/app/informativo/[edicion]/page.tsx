@@ -35,15 +35,6 @@ import { exigirSeccion } from "@/lib/secciones";
  */
 export const dynamic = "force-dynamic";
 
-export async function generateStaticParams() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("informativo");
-
-  const todas = await edicionesPublicadas();
-  return todas.map((e) => ({ edicion: e.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/informativo/[edicion]">) {
   const { edicion } = await params;
   const e = await edicionPorSlug(edicion);
@@ -57,6 +48,10 @@ export async function generateMetadata({ params }: PageProps<"/informativo/[edic
 }
 
 export default async function EdicionPage({ params }: PageProps<"/informativo/[edicion]">) {
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("informativo");
+
   const { edicion } = await params;
   const e = await edicionPorSlug(edicion);
   if (!e) notFound();

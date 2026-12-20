@@ -2239,6 +2239,21 @@ Para dar de alta los números de una campaña nueva:
   `lib/config.ts`, que lee `NEXT_PUBLIC_SITE_URL`. Lo encontro una prueba
   que buscaba el link en el registro del servidor y lo encontro apuntando
   a localhost.
+- **`generateStaticParams` no puede leer cookies, y el porton no va
+  ahi.** `/calendario/[evento]` y `/informativo/[edicion]` tenian
+  `exigirSeccion()` adentro de `generateStaticParams`. Andaba: las dos
+  paginas son `force-dynamic`, asi que Next vuelve a correr esa funcion
+  en cada pedido y el porton cerraba. Pero **tambien corre en el build**,
+  donde no hay pedido ni cookies, y ahi Next corta con "used `cookies()`
+  inside `generateStaticParams`". No se veia porque la rama de
+  `veoLaSeccion()` que llega a `sesionActiva()` solo se recorre cuando la
+  seccion **no** esta publica: con las dos abiertas, `accesoDe()`
+  contesta antes y nunca se piden las cookies. El dia que una se reserve
+  —o que esa consulta conteste otra cosa— se cae el deploy entero, y el
+  error no nombra la seccion sino "Failed to collect page data". El
+  porton es una linea arriba de todo **en el componente de la pagina**,
+  que es lo que corre por pedido; `generateStaticParams` se fue, porque
+  en una pagina dinamica no prerenderiza nada.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.
