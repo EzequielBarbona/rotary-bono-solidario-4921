@@ -1908,6 +1908,18 @@ Para dar de alta los números de una campaña nueva:
   reales. Y en un `<Image>` dentro de un flex, el atributo `width` es la
   base del flex: si se calcula con el alto de escritorio, en un celular
   dos logos se apilan. Por eso existe `LogoInstitucion`.
+- **El aviso de Next sobre el ancho del logo está mirado y se deja
+  así.** En el celular, Next avisa que el logo tiene "width or height
+  modified, but not the other". Son dos redondeos que se suman: el alto
+  en rem da 38,39 px y el atributo dice 38, y el bitmap que sirve el
+  optimizador para un logo de 790×256 es de 128×41, cuya proporción
+  (3,122) no es la declarada (3,086). Con `w-auto`, el ancho dibujado
+  sale del bitmap: 120 px contra los 117 del atributo. Next avisa cuando
+  **uno solo** de los dos cambió, así que en escritorio, donde cambian
+  los dos, no aparece. **Ese bloque corre solo en desarrollo**
+  (`NODE_ENV !== "production"`): no cuesta nada en el sitio. Callarlo
+  pide fijar también el ancho por CSS, y el ancho es justo lo que no hay
+  que tocar acá, por lo del flex de arriba.
 - **WhatsApp cachea la vista previa por URL en el teléfono del que
   comparte.** Después de cambiar la tarjeta o un dato que aparece en ella,
   el link se reparte con algo pegado atrás (`?2`) o sigue mostrando lo de
