@@ -1,10 +1,10 @@
-import { esMaestra, sesionActiva } from "@/lib/admin-auth";
+import { puedeSinAcotar, sesionActiva } from "@/lib/admin-auth";
 import { formatArs } from "@/lib/format";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 import { esGrupoAgrupado, rankingPorClub } from "@/lib/ranking";
 import { getFlag, RANKING_PUBLICO } from "@/lib/settings";
 import { AdminLogin } from "@/components/admin/AdminLogin";
-import { SoloDistrito } from "@/components/admin/SoloDistrito";
+import { SinPermiso } from "@/components/admin/SinPermiso";
 import { PublicarRankingToggle } from "@/components/admin/PublicarRankingToggle";
 
 // Es un ranking en vivo: nunca cacheado.
@@ -15,9 +15,15 @@ export default async function VentasPorClubPage() {
   if (!sesion) {
     return <AdminLogin />;
   }
-  // Es del distrito y de ninguna campaña: con una clave de campaña, no.
-  if (!esMaestra(sesion)) {
-    return <SoloDistrito />;
+  // El ranking es de los 119 clubes del distrito, no de una campaña, y la
+  // tabla no se puede recortar a un club: hace falta el permiso sin acotar.
+  if (!puedeSinAcotar(sesion, "socios.ver")) {
+    return (
+      <SinPermiso
+        seccion="las ventas por club"
+        detalle="Esta sección muestra el ranking de los 119 clubes del distrito, y tu cuenta no tiene el permiso para ver socios y autoridades."
+      />
+    );
   }
 
   const [filas, publicado] = await Promise.all([

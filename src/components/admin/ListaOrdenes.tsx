@@ -270,7 +270,9 @@ export function ListaOrdenes({
             </option>
           ))}
         </select>
-        <div className="flex items-center gap-2">
+        {/* Envuelve, porque el texto, el desplegable y el boton juntos no
+            entran en 375 px y empujaban la pantalla al costado. */}
+        <div className="flex flex-wrap items-center gap-2">
           <label className="text-sm text-rotary-ink/70" htmlFor="orden-criterio">
             Ordenar por
           </label>
@@ -278,7 +280,7 @@ export function ListaOrdenes({
             id="orden-criterio"
             value={criterio}
             onChange={(e) => setCriterio(e.target.value as Criterio)}
-            className={campo}
+            className={`${campo} min-w-0 flex-1`}
           >
             {Object.entries(ORDENES).map(([valor, texto]) => (
               <option key={valor} value={valor}>

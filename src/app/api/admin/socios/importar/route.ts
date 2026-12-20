@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
+import { igualesEnTiempoConstante } from "@/lib/sesion-usuario";
 
 /**
  * Recibe el padrón de socios de un club tal como lo devuelve My Rotary.
@@ -64,7 +65,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Cuerpo inválido." }, { status: 400 });
   }
 
-  if (!process.env.ADMIN_SECRET || cuerpo.secreto !== process.env.ADMIN_SECRET) {
+  /*
+   * Esta ruta es la unica que sigue autenticando con la clave maestra en
+   * el cuerpo del pedido, y no con una cuenta: la llama una pestaña de My
+   * Rotary, o sea otro dominio, y una cabecera propia dispararia un
+   * preflight de CORS que el navegador corta. Es la razon principal por la
+   * que ADMIN_SECRET no se puede borrar todavia.
+   *
+   * La comparacion es de tiempo constante. Con !== se puede ir sacando la
+   * clave de a un caracter midiendo cuanto tarda en contestar, y esta es
+   * justo la ruta que acepta la clave de cualquiera sin cookie de por
+   * medio.
+   */
+  if (
+    !process.env.ADMIN_SECRET ||
+    typeof cuerpo.secreto !== "string" ||
+    !igualesEnTiempoConstante(cuerpo.secreto, process.env.ADMIN_SECRET)
+  ) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 
@@ -83,6 +100,7 @@ export async function POST(request: Request) {
   const visto = new Date();
 
   let cargados = 0;
+  let altas = 0;
   for (const s of cuerpo.socios ?? []) {
     const nombre = limpio(s.nombre);
     const rotaryId = limpio(s.rotaryId);
@@ -90,6 +108,15 @@ export async function POST(request: Request) {
 
     const email = limpio(s.email);
     const telefono = limpio(s.telefono);
+
+    // Si no estaba, esta carga lo da de alta. Se mira antes del upsert
+    // porque despues ya no hay forma de saber cual de los dos caminos
+    // tomo, y es el unico momento en que se puede contar.
+    const yaEstaba = await prisma.clubSocio.findUnique({
+      where: { rotaryId },
+      select: { id: true },
+    });
+    if (!yaEstaba) altas++;
 
     await prisma.clubSocio.upsert({
       where: { rotaryId },
@@ -119,6 +146,40 @@ export async function POST(request: Request) {
     cargados++;
   }
 
-  console.log(`[socios] ${club}: ${cargados} socios`);
-  return NextResponse.json({ ok: true, club, cargados });
+  /*
+   * La foto de esta carga, que es lo unico que despues permite decir
+   * cuantos entraron y cuantos se fueron: ClubSocio guarda una sola
+   * fecha por persona, asi que la carga anterior no deja rastro.
+   *
+   * Las bajas son las filas del club que quedaron con la marca vieja:
+   * la importacion agrega y actualiza, nunca borra, asi que el que ya
+   * no figura es exactamente el que no se volvio a ver.
+   *
+   * Un club que se carga dos veces el mismo dia deja dos filas, y esta
+   * bien: la segunda va a decir 0 altas y 0 bajas, que es la verdad.
+   */
+  const anterior = await prisma.padronCarga.findFirst({
+    where: { club },
+    orderBy: { cargadoAt: "desc" },
+    select: { cargadoAt: true },
+  });
+  /*
+   * Las bajas son los que estaban en la carga anterior y ahora no: las
+   * filas que quedaron con la marca de esa carga. Se compara contra esa
+   * fecha y no contra "cualquiera anterior a hoy", porque el que se fue
+   * en marzo seguiria contandose como baja en abril, en mayo y en todas
+   * las cargas siguientes.
+   *
+   * Sin carga anterior no hay con que comparar y son 0, aunque alguien
+   * se haya ido: la pantalla lo dice en vez de inventar un numero.
+   */
+  const bajas = anterior
+    ? await prisma.clubSocio.count({ where: { club, vistoAt: anterior.cargadoAt } })
+    : 0;
+  await prisma.padronCarga.create({
+    data: { club, socios: cargados, altas, bajas, cargadoAt: visto },
+  });
+
+  console.log(`[socios] ${club}: ${cargados} socios (${altas} altas, ${bajas} bajas)`);
+  return NextResponse.json({ ok: true, club, cargados, altas, bajas });
 }

@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { sesionConPermisoSinAcotar } from "@/lib/admin-auth";
 import { clubesParaDifusion } from "@/lib/difusion";
 import { toWhatsAppNumber } from "@/lib/phone";
 
@@ -34,7 +34,7 @@ function fechaArt(d: Date) {
 
 export async function GET(request: Request) {
   // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
+  if (!(await sesionConPermisoSinAcotar(request, "difusion.ver"))) {
     return new Response("No autorizado.", { status: 401 });
   }
 

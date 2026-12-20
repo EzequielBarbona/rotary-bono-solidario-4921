@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PurchaseProvider } from "@/lib/purchase-context";
 import { cierreDe, estadoDeVenta, GRACIA_MS } from "@/lib/cierre";
-import { campaniaDeSlug } from "@/lib/campanias";
+import { campaniaDe } from "@/lib/campanias-base";
 import { formatArtDayTime } from "@/lib/dates";
+import { exigirSeccion } from "@/lib/secciones";
 
 /*
  * Los tres pasos de la compra se cierran acá, en un solo lugar, y no paso
@@ -33,8 +34,12 @@ export const dynamic = "force-dynamic";
  * Solidario PolioPlus" mientras cargaba sus datos y transferia.
  */
 export async function generateMetadata({ params }: LayoutProps<"/comprar/[campania]">) {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   return { title: campania ? `Comprar · ${campania.nombreCorto}` : "Comprar" };
 }
 
@@ -43,7 +48,7 @@ export default async function ComprarLayout({
   params,
 }: LayoutProps<"/comprar/[campania]">) {
   const { campania: slug } = await params;
-  const campania = campaniaDeSlug(slug);
+  const campania = await campaniaDe(slug);
   if (!campania) notFound();
 
   const estado = estadoDeVenta(campania);

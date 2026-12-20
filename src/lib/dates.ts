@@ -59,3 +59,73 @@ export function formatArtDate(date: Date): string {
   const mes = String(shifted.getUTCMonth() + 1).padStart(2, "0");
   return `${dia}/${mes}/${shifted.getUTCFullYear()}`;
 }
+
+/**
+ * El instante UTC de una fecha y hora escritas en horario argentino.
+ *
+ * Lo que manda un `<input type="date">` es "2027-05-14" y lo que manda un
+ * `<input type="time">` es "18:30", sin huso. Pasarlos a `new Date()` los
+ * interpreta en el huso del servidor, que en Vercel es UTC: un evento a
+ * las 18:30 de Neuquen quedaria guardado a las 18:30 UTC, o sea tres
+ * horas antes de lo que escribio la persona. Por eso se arma el ISO con
+ * el offset pegado a mano.
+ */
+export function desdeArt(fecha: string, hora?: string | null): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
+  const reloj = hora && /^\d{2}:\d{2}$/.test(hora) ? hora : "00:00";
+  const fechaHora = new Date(`${fecha}T${reloj}:00.000-03:00`);
+  return Number.isNaN(fechaHora.getTime()) ? null : fechaHora;
+}
+
+/** La fecha como la espera un `<input type="date">`, en horario argentino. */
+export function paraInputFecha(date: Date): string {
+  const shifted = new Date(date.getTime() + ART_OFFSET_MS);
+  const mes = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const dia = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${shifted.getUTCFullYear()}-${mes}-${dia}`;
+}
+
+/** La hora como la espera un `<input type="time">`, en horario argentino. */
+export function paraInputHora(date: Date): string {
+  const shifted = new Date(date.getTime() + ART_OFFSET_MS);
+  return `${String(shifted.getUTCHours()).padStart(2, "0")}:${String(
+    shifted.getUTCMinutes()
+  ).padStart(2, "0")}`;
+}
+
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
+/** "sábado 14 de mayo", y con el año si no es el que corre. */
+export function formatArtDiaLargo(date: Date, anioActual?: number): string {
+  const shifted = new Date(date.getTime() + ART_OFFSET_MS);
+  const anio = shifted.getUTCFullYear();
+  const base = `${DIAS[shifted.getUTCDay()]} ${shifted.getUTCDate()} de ${
+    MESES[shifted.getUTCMonth()]
+  }`;
+  return anioActual !== undefined && anio !== anioActual ? `${base} de ${anio}` : base;
+}
+
+/** "mayo de 2027", para los titulos que agrupan por mes. */
+export function formatArtMes(date: Date): string {
+  const shifted = new Date(date.getTime() + ART_OFFSET_MS);
+  return `${MESES[shifted.getUTCMonth()]} de ${shifted.getUTCFullYear()}`;
+}
+
+/** La clave "2027-05" del mes de una fecha, para agrupar sin repetir el formateo. */
+export function claveDeMesArt(date: Date): string {
+  const shifted = new Date(date.getTime() + ART_OFFSET_MS);
+  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}`;
+}

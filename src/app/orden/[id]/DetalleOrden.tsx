@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { formatArs } from "@/lib/format";
 import { rutaDeClub } from "@/lib/clubs";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
@@ -23,6 +24,8 @@ export function DetalleOrden({
   rutaDifusion,
   textoDifusion,
   mensajeParaCompartir,
+  rutaCampania,
+  nombreCampania,
 }: {
   id: string;
   /** Con cuantos ceros se escribe un numero de esta campaña: "0001" o "000". */
@@ -37,6 +40,10 @@ export function DetalleOrden({
    * no ve.
    */
   mensajeParaCompartir: string;
+  /** La home de la campaña de esta orden, para el pie de la pantalla. */
+  rutaCampania: string;
+  /** Como se la nombra en ese link: "la Camiseta Solidaria". */
+  nombreCampania: string;
 }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -178,6 +185,27 @@ export function DetalleOrden({
           />
         </div>
       )}
+
+      {/*
+        * Las dos salidas del comprobante, que hasta acá no tenía ninguna.
+        * El que cierra la pestaña se quedaba sin forma de volver a sus
+        * números: ahora /mi-cuenta los lista, así que de acá tiene que
+        * salir un camino hasta ahí.
+        *
+        * Se dibujan siempre, también cuando la orden venció o se canceló:
+        * es justo cuando la persona necesita volver a comprar.
+        */}
+      <div className="border-t border-rotary-ink/10 pt-6 flex flex-col sm:flex-row items-center justify-center gap-x-5 gap-y-2 text-sm">
+        <Link href="/mi-cuenta" className="font-bold text-rotary-azure hover:underline">
+          Ver todas mis compras
+        </Link>
+        <span aria-hidden className="hidden sm:inline text-rotary-ink/20">
+          ·
+        </span>
+        <Link href={rutaCampania} className="text-rotary-azure hover:underline">
+          Volver a {nombreCampania}
+        </Link>
+      </div>
     </main>
   );
 }

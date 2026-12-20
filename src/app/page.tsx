@@ -1,38 +1,50 @@
 import Link from "next/link";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
-import { ventasDe, type Vendido } from "@/lib/ventas-campania";
-import { formatArs } from "@/lib/format";
-import { formatArtDayTime } from "@/lib/dates";
+import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
+import { ventasDe } from "@/lib/ventas-campania";
+import { estadoDe } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 import {
-  CAMPANIAS,
-  ETIQUETA_ESTADO,
-  estadoDe,
-  rangoDe,
-  type Campania,
-  type EstadoCampania,
-} from "@/lib/campanias";
+  FONDO,
+  FONDOS,
+  anioRotario,
+  fechaLarga,
+  rutaDeEdicion,
+  totalesDe,
+  usd,
+} from "@/lib/informativo";
+import { ultimaEdicion } from "@/lib/informativo-datos";
+import { eventosPublicados, yaPaso } from "@/lib/calendario";
+import { estaAbierta, modalidad, reglasDe, subastasPublicas } from "@/lib/subastas";
+import { formatArtDayTime, formatArtDiaLargo, paraInputHora } from "@/lib/dates";
+import { seccionesQueVeo } from "@/lib/secciones";
+import { marcaQueVeo } from "@/lib/marca";
 
 /*
- * La portada: todas las campañas de bonos del sitio, abiertas y cerradas.
+ * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
+ * 4921.
  *
- * Hasta la campaña del PolioPlus la raiz era la campaña misma. Ahora es
- * el lugar donde alguien que llega con un link viejo, o que escucho
- * hablar de "los bonos de Rotary", encuentra cual es cual.
+ * Hasta noviembre de 2026 la portada eran las campañas de bonos, y eso
+ * dejaba el sitio muerto cada vez que una campaña cerraba: un resultado
+ * viejo y nada mas. Lo permanente es el comite; las campañas y el
+ * Informativo son lo que el comite hace. De ahi el orden de esta
+ * pagina:
+ *
+ *   1. que es el comite y para que esta,
+ *   2. el ultimo Informativo, que es lo que cambia todos los meses,
+ *   3. las campañas abiertas, que es lo que se puede hacer hoy,
+ *   4. las subastas abiertas, que son lo mismo pero con fecha propia,
+ *   5. lo que viene en el calendario, que es donde hay que estar,
+ *   6. los fondos, para el que llego sin saber que es la Fundacion.
+ *
+ * Las campañas que cerraron no desaparecen: viven en /bonos.
  */
 
-// Los contadores salen de la base en cada visita, igual que en la home de
-// cada campaña: una portada que anuncia numeros viejos es peor que una
-// sin numeros.
 export const dynamic = "force-dynamic";
 
-/*
- * El titulo y la bajada tambien van en openGraph: sin eso, la tarjeta que
- * arma WhatsApp hereda los del layout raiz, que son los del PolioPlus, y
- * el link del sitio sale anunciando una campaña que ya cerro.
- */
-const TITULO = "Bonos solidarios de Rotary";
+const TITULO = "Comité de La Fundación Rotaria · Distrito 4921";
 const BAJADA =
-  "Las campañas de bonos solidarios de Rotary: cuál está abierta, cuál ya cerró y a dónde va lo que se recauda.";
+  "Lo que los clubes del distrito aportan a La Fundación Rotaria, en qué se convierte y cómo sumarse.";
 
 export const metadata = {
   title: TITULO,
@@ -41,208 +53,311 @@ export const metadata = {
     type: "website" as const,
     locale: "es_AR",
     url: "/",
-    siteName: TITULO,
+    siteName: "Comité de La Fundación Rotaria · Distrito 4921",
     title: TITULO,
     description: BAJADA,
   },
   twitter: { card: "summary_large_image" as const, title: TITULO, description: BAJADA },
 };
 
-async function ventasPorCampania() {
-  const pares = await Promise.all(
-    CAMPANIAS.map(async (c) => [c.slug, await ventasDe(c.slug)] as const)
-  );
-  return new Map(pares);
-}
-
-const ESTILO_ETIQUETA: Record<EstadoCampania, string> = {
-  abierta: "bg-emerald-500 text-white",
-  proxima: "bg-white/25 text-white",
-  cerrada: "bg-white/20 text-white/90",
-};
-
-function Etiqueta({ estado }: { estado: EstadoCampania }) {
+function Titulo({ chico, grande }: { chico: string; grande: string }) {
   return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs sm:text-sm font-bold uppercase tracking-wide ${ESTILO_ETIQUETA[estado]}`}
-    >
-      {/* El punto late solo en la que se puede comprar ahora. */}
-      <span
-        aria-hidden
-        className={`w-2 h-2 rounded-full ${
-          estado === "abierta" ? "bg-white animate-pulse" : "bg-white/70"
-        }`}
-      />
-      {ETIQUETA_ESTADO[estado]}
-    </span>
-  );
-}
-
-function TarjetaCampania({
-  campania,
-  vendido,
-}: {
-  campania: Campania;
-  vendido: Vendido | undefined;
-}) {
-  const estado = estadoDe(campania);
-  const abierta = estado === "abierta";
-  const proxima = estado === "proxima";
-  const porcentaje = vendido
-    ? Math.min(100, Math.round((vendido.bonos / campania.totalNumeros) * 100))
-    : 0;
-
-  const contenido = (
-    <article
-      style={{ background: campania.paleta.fondo, color: campania.paleta.texto }}
-      className={`relative overflow-hidden rounded-3xl h-full p-6 sm:p-8 flex flex-col gap-5 shadow-lg transition ${
-        proxima ? "" : "group-hover:shadow-2xl group-hover:-translate-y-1"
-      }`}
-    >
-      {/* Las mismas ruedas que la home de la campaña, de marca de agua. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-20 w-64 h-64 rounded-full border-[20px] border-white/10"
-      />
-
-      <div className="relative flex items-start justify-between gap-3">
-        <Etiqueta estado={estado} />
-        {!proxima && (
-          <span className="text-xs sm:text-sm font-semibold opacity-80 whitespace-nowrap">
-            {abierta ? "Comprar ›" : "Ver la campaña ›"}
-          </span>
-        )}
-      </div>
-
-      <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 bg-white rounded-2xl px-4 py-3">
-        {campania.instituciones.map((inst) => (
-          <LogoInstitucion key={inst.logo} institucion={inst} alto={2} altoSm={2.75} />
-        ))}
-      </div>
-
-      <div className="relative flex flex-col gap-2">
-        <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance">
-          {campania.titulo}
-        </h2>
-        <p className="text-sm sm:text-base opacity-90 text-pretty">{campania.bajada}</p>
-      </div>
-
-      <dl className="relative grid grid-cols-2 gap-3 text-sm">
-        <div className="bg-white/15 rounded-xl px-3 py-2">
-          <dt className="opacity-80 text-xs uppercase tracking-wide">Premio</dt>
-          <dd className="font-semibold leading-snug">
-            {campania.premio}
-            {campania.premioDetalle && (
-              <span className="block font-normal opacity-80">{campania.premioDetalle}</span>
-            )}
-          </dd>
-        </div>
-        <div className="bg-white/15 rounded-xl px-3 py-2">
-          <dt className="opacity-80 text-xs uppercase tracking-wide">Números</dt>
-          <dd className="font-semibold leading-snug">
-            {campania.totalNumeros.toLocaleString("es-AR")}, del {rangoDe(campania)}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="relative mt-auto flex flex-col gap-3">
-        {/* Lo vendido solo donde hubo venta: una barra en cero no informa. */}
-        {vendido && vendido.bonos > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="font-semibold">
-                {vendido.bonos.toLocaleString("es-AR")} de{" "}
-                {campania.totalNumeros.toLocaleString("es-AR")} bonos
-              </span>
-              <span className="opacity-90">{formatArs(vendido.monto)}</span>
-            </div>
-            <div className="h-2 rounded-full bg-white/25 overflow-hidden">
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${porcentaje}%`, background: campania.paleta.acento }}
-              />
-            </div>
-          </div>
-        )}
-
-        <p className="text-sm opacity-90">
-          {campania.sorteo ??
-            (campania.cierreAt
-              ? `La venta cierra el ${formatArtDayTime(new Date(campania.cierreAt))}`
-              : "Fecha de sorteo a confirmar")}
-        </p>
-
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span
-            style={{ background: campania.paleta.acento, color: campania.paleta.acentoTexto }}
-            className="rounded-full px-4 py-2 font-extrabold text-lg"
-          >
-            {formatArs(campania.precioArs)}
-            <span className="font-semibold text-sm"> por número</span>
-          </span>
-          {proxima && (
-            <span className="text-sm font-semibold opacity-90">
-              Abre la venta en los próximos días
-            </span>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-
-  // Una campaña sin publicar se anuncia pero no se puede abrir: no hay
-  // pagina que mostrar todavia.
-  if (proxima) return <div className="h-full">{contenido}</div>;
-
-  return (
-    <Link href={campania.ruta} className="group block h-full">
-      {contenido}
-    </Link>
+    <div className="flex flex-col gap-1">
+      <span className="text-sm uppercase tracking-widest font-semibold text-rotary-azure">
+        {chico}
+      </span>
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-rotary-azure-dark text-balance">
+        {grande}
+      </h2>
+    </div>
   );
 }
 
 export default async function Portada() {
-  const ventas = await ventasPorCampania();
-  const campanias = [...CAMPANIAS].sort((a, b) => {
-    // Primero lo que se puede comprar, despues lo que viene, al final lo
-    // que ya cerro.
-    const orden: Record<EstadoCampania, number> = { abierta: 0, proxima: 1, cerrada: 2 };
-    return orden[estadoDe(a)] - orden[estadoDe(b)];
-  });
+  // La portada no puede ofrecer lo que la persona no va a poder abrir:
+  // un link a una seccion reservada la lleva a un 404 y parece el
+  // sitio roto. Las secciones que no ve no se calculan ni se dibujan.
+  /*
+   * La cara de la rama: el encabezado de la portada lo escribe cada
+   * rama en /admin/apariencia. Lo que no se configuro cae en lo del
+   * distrito, que es lo que decia esta pagina antes de que la cara
+   * fuera configurable: una rama que todavia no escribio su portada
+   * tiene que ver la del distrito y no una pantalla en blanco.
+   */
+  const marca = await marcaQueVeo();
+
+  const veo = await seccionesQueVeo();
+  const veoRifas = veo.has("rifas");
+
+  const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
+  // Las dos del codigo y las que se dieron de alta en el panel, juntas.
+  const todas = veoRifas ? await campanias() : [];
+  const abiertas = todas
+    .filter((c) => estadoDe(c) !== "cerrada")
+    .sort((a, b) => ORDEN_ESTADO[estadoDe(a)] - ORDEN_ESTADO[estadoDe(b)]);
+  const ventas = new Map(
+    await Promise.all(abiertas.map(async (c) => [c.slug, await ventasDe(c.slug)] as const))
+  );
+  const hayCerradas = todas.length > abiertas.length;
+
+  // Los tres que vienen, no todos: la portada avisa que hay calendario,
+  // el calendario es el que lo cuenta entero.
+  const ahora = new Date();
+  const anioActual = ahora.getUTCFullYear();
+  const proximos = veo.has("calendario")
+    ? (await eventosPublicados()).filter((e) => !yaPaso(e, ahora)).slice(0, 3)
+    : [];
+
+  // Las que cierran primero: una subasta que cierra el viernes le gana en
+  // urgencia a una que cierra el mes que viene.
+  const subastas = veo.has("subastas")
+    ? (await subastasPublicas()).filter((s) => estaAbierta(reglasDe(s), ahora)).slice(0, 3)
+    : [];
 
   return (
     <main className="flex-1 flex flex-col">
       <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
-        <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
+        <div className="max-w-5xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
+          {/*
+            * El logo de la rama, sobre una tarjeta blanca: igual que en
+            * la pagina de una rifa, porque casi ningun logo tiene
+            * version en blanco y sobre el azul se pierde. Si la rama no
+            * cargo el suyo no va ninguno: la portada ya se presenta con
+            * el titulo, y un logo del distrito arriba del titulo de
+            * Rotaract se lee como un error.
+            */}
+          {marca.logo && (
+            <div className="bg-white rounded-2xl px-4 sm:px-5 py-3">
+              <LogoInstitucion
+                institucion={{
+                  nombre: marca.logoAlt,
+                  logo: marca.logo,
+                  ancho: marca.logoAncho,
+                  alto: marca.logoAlto,
+                }}
+                alto={2.5}
+                altoSm={3.5}
+                priority
+              />
+            </div>
+          )}
           <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
-            Rotary · Bonos solidarios
+            {marca.volanta}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
-            Cada número ayuda a alguien
+            {marca.titulo}
           </h1>
           <p className="max-w-2xl text-base sm:text-lg opacity-90 text-pretty">
-            Estas son las campañas de bonos de Rotary y de las instituciones que
-            trabajan con nosotros. Elegí la que quieras acompañar.
+            {marca.bajada}
           </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            {edicion && (
+              <Link
+                href={rutaDeEdicion(edicion)}
+                className="rounded-full bg-rotary-gold text-rotary-ink px-6 py-3 font-extrabold hover:bg-rotary-gold-dark transition"
+              >
+                Leer el último Informativo ›
+              </Link>
+            )}
+            {abiertas.length > 0 && (
+              <a
+                href="#campanias"
+                className="rounded-full bg-white/15 hover:bg-white/25 px-6 py-3 font-bold transition"
+              >
+                Comprar un bono
+              </a>
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="max-w-5xl w-full mx-auto px-4 py-8 sm:py-12">
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-2 items-stretch">
-          {campanias.map((campania) => (
-            <TarjetaCampania
-              key={campania.slug}
-              campania={campania}
-              vendido={ventas.get(campania.slug)}
-            />
-          ))}
-        </div>
+      <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-12 sm:gap-16">
+        {edicion && (
+          <section className="flex flex-col gap-4">
+            <Titulo chico="Todos los meses" grande="El Informativo del distrito" />
+            <p className="text-foreground/75 text-pretty max-w-3xl">
+              Cómo viene cada club con sus aportes a La Fundación Rotaria, qué cambió
+              contra el mes pasado y qué se está haciendo con esa plata. Se publica
+              acá y se puede descargar para compartir.
+            </p>
+            <Link
+              href={rutaDeEdicion(edicion)}
+              className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
+            >
+              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
+                N.º {edicion.numero} · {edicion.periodo}
+                {edicion.esMuestra && (
+                  <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
+                    muestra
+                  </span>
+                )}
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance text-rotary-azure-dark">
+                {edicion.titulo}
+              </h3>
+              <dl className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                    Aportado en {anioRotario(edicion.informe.anioRotario)}
+                  </dt>
+                  <dd className="text-2xl font-extrabold tabular-nums">
+                    {usd(totalesDe(edicion.informe).total)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                    Datos al
+                  </dt>
+                  <dd className="text-2xl font-extrabold">
+                    {fechaLarga(edicion.informe.corte)}
+                  </dd>
+                </div>
+                <div className="sm:text-right sm:self-end">
+                  <span className="inline-block rounded-full bg-rotary-azure text-white px-5 py-2.5 font-bold group-hover:bg-rotary-azure-dark transition">
+                    Leer la edición ›
+                  </span>
+                </div>
+              </dl>
+            </Link>
+            <p className="text-sm">
+              <Link href="/informativo" className="font-semibold text-rotary-azure hover:underline">
+                Ver todas las ediciones ›
+              </Link>
+            </p>
+          </section>
+        )}
 
-        <p className="mt-8 text-center text-sm text-foreground/70 text-pretty">
-          ¿Compraste un bono y querés ver tu orden? Usá el link que te quedó al
-          terminar la compra o escribile al club que te lo vendió.
-        </p>
-      </section>
+        {abiertas.length > 0 && (
+          <section id="campanias" className="scroll-mt-4 flex flex-col gap-4">
+            <Titulo chico="Para sumarse hoy" grande="Campañas de bonos" />
+            <p className="text-foreground/75 text-pretty max-w-3xl">
+              Los clubes del distrito venden bonos solidarios para financiar sus
+              proyectos y los de la Fundación. Cada número ayuda a alguien.
+            </p>
+            <div className="grid gap-5 sm:gap-6 md:grid-cols-2 items-stretch">
+              {abiertas.map((campania) => (
+                <TarjetaCampania
+                  key={campania.slug}
+                  campania={campania}
+                  vendido={ventas.get(campania.slug)}
+                />
+              ))}
+            </div>
+            {hayCerradas && (
+              <p className="text-sm">
+                <Link href="/bonos" className="font-semibold text-rotary-azure hover:underline">
+                  Ver también las campañas que ya cerraron ›
+                </Link>
+              </p>
+            )}
+          </section>
+        )}
+
+        {veoRifas && abiertas.length === 0 && (
+          <section id="campanias" className="scroll-mt-4 flex flex-col gap-4">
+            <Titulo chico="Campañas" grande="No hay ninguna campaña abierta" />
+            <p className="text-foreground/75 text-pretty max-w-3xl">
+              En este momento el distrito no tiene bonos a la venta. Las campañas que
+              ya terminaron, con sus resultados, siguen publicadas.
+            </p>
+            <p className="text-sm">
+              <Link href="/bonos" className="font-semibold text-rotary-azure hover:underline">
+                Ver las campañas anteriores ›
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {subastas.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <Titulo chico="A beneficio" grande="Subastas abiertas" />
+            <p className="text-foreground/75 text-pretty max-w-3xl">
+              Los clubes del distrito ponen cosas en subasta para juntar fondos. Se
+              oferta desde el sitio y el club se contacta con el ganador: acá no se
+              paga nada.
+            </p>
+            <ul className="flex flex-col gap-3">
+              {subastas.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    href={`/subastas/${s.slug}`}
+                    className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
+                  >
+                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
+                      Cierra el {formatArtDayTime(s.cierraAt)}
+                    </span>
+                    <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
+                      {s.titulo}
+                    </span>
+                    <span className="text-sm text-foreground/70">
+                      {modalidad(s.modalidad).nombre}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">
+              <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+                Ver todas las subastas ›
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {proximos.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <Titulo chico="Agendate" grande="Lo que viene en el distrito" />
+            <ul className="flex flex-col gap-3">
+              {proximos.map((evento) => (
+                <li key={evento.id}>
+                  <Link
+                    href={`/calendario/${evento.slug}`}
+                    className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
+                  >
+                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55 first-letter:uppercase">
+                      {formatArtDiaLargo(evento.inicioAt, anioActual)}
+                      {!evento.todoElDia && ` · ${paraInputHora(evento.inicioAt)}`}
+                    </span>
+                    <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
+                      {evento.titulo}
+                    </span>
+                    {(evento.lugar || evento.localidad) && (
+                      <span className="text-sm text-foreground/70">
+                        {[evento.lugar, evento.localidad].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">
+              <Link href="/calendario" className="font-semibold text-rotary-azure hover:underline">
+                Ver el calendario completo ›
+              </Link>
+            </p>
+          </section>
+        )}
+
+        <section className="flex flex-col gap-4">
+          <Titulo chico="Para el que llegó sin saber" grande="A dónde va lo que se dona" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {FONDOS.map((k) => (
+              <article
+                key={k}
+                className="rounded-2xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-2"
+              >
+                <span
+                  aria-hidden
+                  className="h-1.5 w-12 rounded-full"
+                  style={{ background: FONDO[k].color }}
+                />
+                <h3 className="font-bold text-rotary-azure-dark">{FONDO[k].nombre}</h3>
+                <p className="text-sm text-foreground/70 text-pretty">{FONDO[k].detalle}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import { dibujarTarjetaDeCampania } from "@/lib/tarjeta-campania";
-import { CAMPANIAS, POLIOPLUS, estadoDe } from "@/lib/campanias";
+import { POLIOPLUS, estadoDe } from "@/lib/campanias";
+import { campanias } from "@/lib/campanias-base";
 
 /*
  * Tarjeta que muestran WhatsApp, Facebook e Instagram cuando alguien pega
@@ -22,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function Image() {
-  const abierta = CAMPANIAS.find((c) => estadoDe(c) === "abierta");
+  const abierta = (await campanias()).find((c) => estadoDe(c) === "abierta");
   return dibujarTarjetaDeCampania(abierta ?? POLIOPLUS, {
     ancho: size.width,
     alto: size.height,

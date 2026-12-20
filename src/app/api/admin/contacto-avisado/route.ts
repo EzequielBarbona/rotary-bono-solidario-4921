@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesionMaestraDePedido } from "@/lib/admin-auth";
+import { sesionConPermiso } from "@/lib/admin-auth";
+import { ACCION, ipDePedido, registrar } from "@/lib/auditoria";
 
 /**
  * Marca (o desmarca) que ya se le mando el material de difusion a una
@@ -12,8 +13,8 @@ import { sesionMaestraDePedido } from "@/lib/admin-auth";
  * presidente ni se saltee a nadie.
  */
 export async function POST(request: Request) {
-  // Es del distrito, no de una campaña: solo con la clave maestra.
-  if (!(await sesionMaestraDePedido(request))) {
+  const sesion = await sesionConPermiso(request, "difusion.avisar");
+  if (!sesion) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 
@@ -37,6 +38,15 @@ export async function POST(request: Request) {
     where: { id: contacto.id },
     data: { avisadoAt: contacto.avisadoAt ? null : new Date() },
     select: { avisadoAt: true },
+  });
+
+  await registrar({
+    actor: sesion.actor,
+    accion: ACCION.clubAvisado,
+    objeto: "contacto",
+    objetoId: contacto.id,
+    detalle: { avisado: actualizado.avisadoAt !== null },
+    ip: ipDePedido(request),
   });
 
   return NextResponse.json({

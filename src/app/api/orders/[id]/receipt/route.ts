@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { puedeVer, sesionDePedido } from "@/lib/admin-auth";
+import { puede, sesionUsableDePedido } from "@/lib/admin-auth";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const sesion = await sesionDePedido(request);
+  const sesion = await sesionUsableDePedido(request);
   if (!sesion) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
@@ -31,8 +31,20 @@ export async function GET(
    * Responde "no encontrada" y no "no autorizado": asi tampoco se puede
    * averiguar cuantas ordenes tiene la otra campaña.
    */
-  if (!order || !puedeVer(sesion, order.campania)) {
+  if (!order || !puede(sesion, "ventas.comprobante", order.campania)) {
     return NextResponse.json({ error: "Orden no encontrada." }, { status: 404 });
+  }
+
+  /*
+   * Una orden pagada por Mercado Pago no tiene comprobante que mostrar:
+   * el comprobante es el pago que MP confirmo. No es un error del panel,
+   * asi que tampoco tiene que verse como uno.
+   */
+  if (!order.receiptImage || !order.receiptMimeType) {
+    return NextResponse.json(
+      { error: "Esta orden se pago por Mercado Pago: no tiene comprobante subido." },
+      { status: 404 }
+    );
   }
 
   return new NextResponse(new Uint8Array(order.receiptImage), {

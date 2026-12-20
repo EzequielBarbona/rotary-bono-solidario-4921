@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { raffleConfig } from "@/lib/config";
 import { childrenProtected, pictogramScale } from "@/lib/impact";
 import { formatArs } from "@/lib/format";
@@ -8,12 +9,14 @@ import { RankingClubes } from "@/components/RankingClubes";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { CompartirInstagram } from "@/components/CompartirInstagram";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
+import { GanadorDelSorteo } from "@/components/GanadorDelSorteo";
 import { BotonComprar } from "@/components/BotonComprar";
 import { rankingPorClub } from "@/lib/ranking";
 import { getFlag, RANKING_PUBLICO } from "@/lib/settings";
 import { conLimite } from "@/lib/con-limite";
 import { ventaCerrada } from "@/lib/cierre";
 import { POLIOPLUS } from "@/lib/campanias";
+import { ganadorPublicado } from "@/lib/sorteos";
 import { formatArtDayTime } from "@/lib/dates";
 import { cookies } from "next/headers";
 import { CLUB_COOKIE, clubDeSlug, RUTA_DISTRITO, slugDeClub } from "@/lib/clubs";
@@ -26,12 +29,22 @@ import {
   RECORDATORIO,
   SORTEO,
 } from "@/lib/copy";
+import { exigirSeccion } from "@/lib/secciones";
 
 // El contador de vacunas tiene que reflejar las ordenes en tiempo real,
 // no un valor congelado en el build.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
+  // Lo que se publico del sorteo, si ya se publico. Con memoria corta
+  // adentro: la pagina es force-dynamic y esto es una consulta mas por
+  // visita.
+  const ganador = await ganadorPublicado(POLIOPLUS.slug);
+
   // Cuenta reservas (PENDIENTE) y pagos confirmados (PAGADO): las figuras
   // se colorean apenas alguien reserva, no recien cuando se confirma el
   // pago. Las reservas ya no vencen solas, asi que si alguien reserva y
@@ -183,6 +196,17 @@ export default async function Home() {
           <BotonComprar campania={POLIOPLUS} tono="sobreAzul" className="mt-4" />
         </div>
       </section>
+
+      {/* El ganador va arriba de todo lo demas en cuanto se publica: el
+          que entra despues del sorteo viene a eso y no a comprar. */}
+      {ganador && (
+        <GanadorDelSorteo
+          ganador={ganador}
+          fondo={POLIOPLUS.paleta.fondo}
+          texto={POLIOPLUS.paleta.texto}
+          acento={POLIOPLUS.paleta.acento}
+        />
+      )}
 
       <section className="bg-white px-4 py-16">
         <div className="max-w-2xl w-full mx-auto flex flex-col items-center gap-5 text-center">
@@ -373,6 +397,17 @@ export default async function Home() {
                   : "Una hoja A4 con el código QR del distrito. Si sos de un club, entrá por el link de tu club y descargá el de ustedes."}
               </p>
             </div>
+
+            {/* La camiseta y las rifas del panel ya tenían esta salida y el
+                PolioPlus no: es la campaña cerrada, así que el que llega
+                por un link viejo de WhatsApp necesita justamente que le
+                digan dónde están las que sí se pueden comprar. */}
+            <Link
+              href="/bonos"
+              className="mt-4 text-rotary-azure font-semibold hover:underline"
+            >
+              ‹ Ver todas las campañas
+            </Link>
           </div>
         </div>
       </section>

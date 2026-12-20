@@ -4,11 +4,14 @@ import { LogoInstitucion } from "@/components/LogoInstitucion";
 import { notFound } from "next/navigation";
 import { ContadorBonos } from "@/components/ContadorBonos";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
+import { GanadorDelSorteo } from "@/components/GanadorDelSorteo";
 import { campaniaDeSlug, estadoDe, rangoDe, rutaDeCompra } from "@/lib/campanias";
 import { ventasDe } from "@/lib/ventas-campania";
 import { cierreDe } from "@/lib/cierre";
 import { formatArtDayTime } from "@/lib/dates";
 import { formatArs } from "@/lib/format";
+import { exigirSeccion } from "@/lib/secciones";
+import { ganadorPublicado } from "@/lib/sorteos";
 
 /*
  * La campaña de la camiseta: Rotary Club de Neuquen con la Asociacion
@@ -61,6 +64,10 @@ const CIERRE_TEXTO =
   "Porque cuando las instituciones trabajan juntas y la comunidad se involucra, las buenas acciones se multiplican.";
 
 export default async function CamisetaSolidaria() {
+  // El porton: si esta seccion esta reservada y esta persona no
+  // entra, contesta 404. Ver lib/secciones.ts.
+  await exigirSeccion("rifas");
+
   const campania = campaniaDeSlug(SLUG);
   if (!campania) notFound();
 
@@ -74,6 +81,11 @@ export default async function CamisetaSolidaria() {
    * salir del servidor: si cada uno los armara por su lado, el primer
    * dibujo no coincidiría y React reharía la página entera.
    */
+  // Lo que se publico del sorteo, si ya se publico. Con memoria corta
+  // adentro: la pagina es force-dynamic y esto es una consulta mas por
+  // visita.
+  const ganador = await ganadorPublicado(campania.slug);
+
   const cierre = cierreDe(campania);
   const cuenta = cierre
     ? {
@@ -210,6 +222,23 @@ export default async function CamisetaSolidaria() {
         </div>
       </section>
 
+      {/* El ganador va arriba de todo lo demas en cuanto se publica: el
+          que entra despues del sorteo viene a eso y no a comprar.
+
+          No se dibuja si la campaña ya trae el ganador escrito: la
+          camiseta se sorteo y se publico desde `lib/campanias.ts` cuando
+          /admin/sorteos todavia no estaba en la web, y el hero de arriba
+          lo anuncia. Las dos cosas juntas serian el mismo numero cantado
+          dos veces en la misma pantalla. */}
+      {ganador && !campania.ganador && (
+        <GanadorDelSorteo
+          ganador={ganador}
+          fondo={campania.paleta.fondo}
+          texto={campania.paleta.texto}
+          acento={campania.paleta.acento}
+        />
+      )}
+
       {/* El premio, apenas se termina el hero: un bono se vende mostrando
           lo que se sortea, y la camiseta firmada se explica sola. */}
       {campania.fotos && campania.fotos.length > 0 && (
@@ -278,7 +307,10 @@ export default async function CamisetaSolidaria() {
           comprobante aparecen al final de la compra.
         </p>
 
-        <Link href="/" className="text-rotary-azure font-semibold hover:underline">
+        {/* A /bonos y no a la portada: las campañas se mudaron ahí cuando
+            la portada pasó a ser la del comité, y este link se quedó
+            apuntando a una pantalla que ya no es la lista. */}
+        <Link href="/bonos" className="text-rotary-azure font-semibold hover:underline">
           ‹ Ver todas las campañas
         </Link>
       </section>

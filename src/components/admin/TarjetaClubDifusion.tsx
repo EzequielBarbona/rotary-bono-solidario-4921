@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toWhatsAppNumber } from "@/lib/phone";
 import { FormularioContacto } from "@/components/admin/FormularioContacto";
 import type { ClubParaDifusion, ContactoClub } from "@/lib/difusion";
+import { mensajeDeDifusion, type PiezaDifusion } from "@/lib/piezas-difusion";
 
 /** Fecha y hora corta, para dejar constancia de cuándo se avisó. */
 function fechaCorta(iso: string) {
@@ -24,12 +25,15 @@ function Contacto({
   enlace,
   volante,
   bonos,
+  pieza,
 }: {
   contacto: ContactoClub;
   club: string;
   enlace: string;
   volante: string;
   bonos: number;
+  /** Que se le manda. Null mientras no haya nada publicado para mandar. */
+  pieza: PiezaDifusion | null;
 }) {
   const router = useRouter();
   const [avisadoAt, setAvisadoAt] = useState(contacto.avisadoAt);
@@ -88,24 +92,21 @@ function Contacto({
   }
 
   function escribir() {
-    // El mensaje cambia segun como venga vendiendo el club: felicitar a
-    // quien vende y arrancar de cero con quien no es lo mismo.
-    const saludo = contacto.nombre.split(" ")[0];
-    const mensaje = [
-      `Hola ${saludo}, te escribimos del Subcomité PolioPlus del Distrito 4921 por el Bono Solidario.`,
-      "",
-      bonos > 0
-        ? `El club ${club} ya lleva ${bonos} bono${bonos === 1 ? "" : "s"} vendido${bonos === 1 ? "" : "s"}. ¡Gracias! Te pasamos el material para que puedan sumar más.`
-        : `Te pasamos el material para que ${club} pueda sumarse a la venta.`,
-      "",
-      "Este es el link del club: quien compre un bono entrando por acá le suma a ustedes en la copa entre clubes, aunque no sea rotario.",
-      `${window.location.origin}${enlace}`,
-      "",
-      "Y este es un volante para imprimir y pegar donde quieran. Trae el código QR del link del club, así el que lo escanea compra y les suma:",
-      `${window.location.origin}${volante}`,
-      "",
-      "Cualquier cosa que necesiten, escribinos. ¡Gracias por darle una mano a la campaña!",
-    ].join("\n");
+    if (!pieza) return;
+    const mensaje = mensajeDeDifusion({
+      pieza,
+      // El nombre de pila: "Hola Maria Elena Gonzalez" no lo escribe
+      // nadie.
+      saludo: contacto.nombre.split(" ")[0],
+      club,
+      bonos,
+      enlaceDelClub: enlace,
+      volanteDelClub: volante,
+      // El origen sale del navegador y no de la configuracion: asi el
+      // link que se manda desde una vista previa de Vercel apunta a esa
+      // vista previa y no a produccion.
+      origen: window.location.origin,
+    });
 
     window.open(
       `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`,
@@ -168,8 +169,14 @@ function Contacto({
             <button
               type="button"
               onClick={escribir}
-              disabled={!numero}
-              title={numero ? `Escribirle a ${contacto.nombre}` : "No tiene teléfono cargado"}
+              disabled={!numero || !pieza}
+              title={
+                !numero
+                  ? "No tiene teléfono cargado"
+                  : !pieza
+                    ? "Elegí arriba qué mandar"
+                    : `Escribirle a ${contacto.nombre}`
+              }
               className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#25d366] rounded-full px-3 py-1 hover:bg-[#1eb455] transition-colors disabled:opacity-40 disabled:hover:bg-[#25d366]"
             >
               <WhatsAppIcon size={13} />
@@ -424,11 +431,14 @@ export type OrdenGlobal = { abiertas: boolean; version: number };
 export function TarjetaClubDifusion({
   datos,
   siteUrl,
+  pieza,
   abiertaForzada = false,
   ordenGlobal,
 }: {
   datos: ClubParaDifusion;
   siteUrl: string;
+  /** La pieza elegida arriba de la pantalla: lo que se manda hoy. */
+  pieza: PiezaDifusion | null;
   /** Mientras hay una búsqueda escrita, las tarjetas se muestran abiertas. */
   abiertaForzada?: boolean;
   /** "Abrir todas" / "Cerrar todas" del panel. */
@@ -533,6 +543,7 @@ export function TarjetaClubDifusion({
                     enlace={datos.ruta}
                     volante={datos.volante}
                     bonos={bonos}
+                    pieza={pieza}
                   />
                 ))}
               </ul>
