@@ -1926,6 +1926,16 @@ Para dar de alta los números de una campaña nueva:
   envío sin que salga ningún pedido. El síntoma es desconcertante: el click
   no hace nada y el servidor no registra nada. Conviene escribir y
   verificar con `inputValue()` que el texto quedó.
+- **Un script que escribe en el `<html>` antes de hidratar es una
+  diferencia para React.** El de `SCRIPT_APARIENCIA` le pone `data-rama`
+  leyendo la cookie, y React avisaba de un atributo que su dibujado no
+  tiene. Lleva `suppressHydrationWarning` en el `<html>`, que es
+  exactamente para esto y tapa solo los atributos de ese elemento. **Lo
+  que no hay que hacer es escribir `data-rama` desde el servidor para que
+  coincida**: el día que el layout vuelva a cachearse, el HTML guardado
+  le pinta a todos la rama del primero que entró. Solo pasaba con sesión
+  iniciada, que es cuando existe la cookie, así que no se veía probando
+  sin entrar.
 - **`revalidatePath` no vacía `memoria-corta`.** Son dos cachés
   distintos: uno es de Next y el otro es un `Map` del proceso. Una página
   que se revalida al publicar no puede llevar memoria corta encima, porque

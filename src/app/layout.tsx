@@ -111,8 +111,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
    */
   const marca = await marcaQueVeo();
 
+  /*
+   * El `suppressHydrationWarning` del <html> es por el script de mas
+   * abajo, que le escribe `data-rama` antes de que React hidrate: React
+   * encuentra un atributo que su propio dibujado no tiene y avisa de una
+   * diferencia. Es a proposito que el servidor no lo escriba, para que
+   * esto siga andando el dia que el layout vuelva a cachearse: un
+   * `data-rama` en el HTML guardado le pinta a todos la rama del primero
+   * que entro.
+   *
+   * Solo tapa los atributos de ese elemento; lo que pase adentro del
+   * <body> se sigue avisando igual.
+   */
   return (
-    <html lang="es" className={`${openSans.variable} h-full antialiased`}>
+    <html
+      lang="es"
+      className={`${openSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <head>
         {/*
           * Los colores de la rama, antes del primer dibujado. Va inline y
