@@ -32,10 +32,57 @@ import { COOKIE_APARIENCIA, OPCIONES_APARIENCIA } from "@/lib/tema";
 // Las mismas que usa el ingreso con Google: viven en sesion-usuario.
 const opcionesCookie = OPCIONES_COOKIE;
 
+/*
+ * Esta ruta la llaman de dos maneras, y las dos tienen que andar.
+ *
+ * Con javascript, el formulario manda JSON por fetch y lee el error de la
+ * respuesta sin recargar. **Sin javascript, el navegador manda el
+ * formulario crudo** (`application/x-www-form-urlencoded`), y entonces lo
+ * que espera es una redireccion, no un JSON: un JSON lo dibujaria como
+ * texto pelado en la pantalla.
+ *
+ * El camino sin javascript no es un lujo. Desde el celular, hasta que no
+ * llega React el `onSubmit` no existe, y con una raya de señal eso puede
+ * no llegar nunca: el que apretaba Ingresar veia la pantalla parpadear y
+ * volver vacia, sin un solo mensaje, y en el servidor no quedaba ni el
+ * intento. Si el ingreso depende de que haya javascript, el dia que no
+ * cargue nadie puede entrar al panel.
+ */
+function esFormularioCrudo(request: Request): boolean {
+  return (request.headers.get("content-type") ?? "").includes(
+    "application/x-www-form-urlencoded"
+  );
+}
+
+/*
+ * 303 y no 307: despues de un POST, el 303 hace que el navegador pida el
+ * destino con GET. Con un 307 repetiria el POST contra la pantalla.
+ */
+function irA(request: Request, destino: string, error?: string) {
+  const url = new URL(destino, new URL(request.url).origin);
+  if (error) url.searchParams.set("error", error);
+  return NextResponse.redirect(url, 303);
+}
+
 export async function POST(request: Request) {
-  const cuerpo = await request.json().catch(() => null);
+  const crudo = esFormularioCrudo(request);
+  const cuerpo = crudo
+    ? Object.fromEntries(await request.formData())
+    : await request.json().catch(() => null);
   const clave = typeof cuerpo?.password === "string" ? cuerpo.password : "";
   const identificador = typeof cuerpo?.usuario === "string" ? cuerpo.usuario.trim() : "";
+  /*
+   * A donde vuelve el navegador cuando no hay javascript. Sale de un campo
+   * escondido del formulario y no de `Referer`, que los navegadores
+   * recortan: `desde` es la pantalla del formulario, para poder mostrar el
+   * error ahi mismo, y `volverA` es a donde va si entro.
+   */
+  const desde = typeof cuerpo?.desde === "string" && cuerpo.desde.startsWith("/")
+    ? cuerpo.desde
+    : "/admin";
+  const volverA = typeof cuerpo?.volverA === "string" && cuerpo.volverA.startsWith("/")
+    ? cuerpo.volverA
+    : desde;
   const ip = ipDePedido(request);
 
   /*
@@ -47,10 +94,9 @@ export async function POST(request: Request) {
    * cambiar lo unico que no estaba mal.
    */
   if (cuerpo && "usuario" in cuerpo && !identificador) {
-    return NextResponse.json(
-      { error: "Escribí tu usuario o tu correo." },
-      { status: 400 }
-    );
+    const mensaje = "Escribí tu usuario o tu correo.";
+    if (crudo) return irA(request, desde, mensaje);
+    return NextResponse.json({ error: mensaje }, { status: 400 });
   }
 
   // ---------------------------------------------- con cuenta
@@ -74,6 +120,7 @@ export async function POST(request: Request) {
           ip,
         });
       }
+      if (crudo) return irA(request, desde, resultado.motivo);
       return NextResponse.json({ error: resultado.motivo }, { status: 401 });
     }
 
@@ -85,12 +132,16 @@ export async function POST(request: Request) {
       ip,
     });
 
-    const respuesta = NextResponse.json({
-      ok: true,
-      // La pantalla manda a cambiar la clave antes de dejar hacer nada
-      // mas. Hasta que no se cambie, sesionConPermiso() niega todo.
-      debeCambiarClave: resultado.debeCambiarClave,
-    });
+    // Con la clave provisoria el panel no deja hacer nada hasta cambiarla,
+    // asi que sin javascript se va directo ahi y no a lo que pidio.
+    const respuesta = crudo
+      ? irA(request, resultado.debeCambiarClave ? "/admin" : volverA)
+      : NextResponse.json({
+          ok: true,
+          // La pantalla manda a cambiar la clave antes de dejar hacer nada
+          // mas. Hasta que no se cambie, sesionConPermiso() niega todo.
+          debeCambiarClave: resultado.debeCambiarClave,
+        });
     respuesta.cookies.set(COOKIE_SESION, token, opcionesCookie);
     // Por si quedo la cookie del sistema viejo: una sola sesion a la vez.
     respuesta.cookies.set(ADMIN_COOKIE_NAME, "", { path: "/", maxAge: 0 });
@@ -109,6 +160,7 @@ export async function POST(request: Request) {
       detalle: { conClaveSuelta: true },
       ip,
     });
+    if (crudo) return irA(request, desde, "Contraseña incorrecta.");
     return NextResponse.json({ error: "Contraseña incorrecta." }, { status: 401 });
   }
 
@@ -120,11 +172,13 @@ export async function POST(request: Request) {
     ip,
   });
 
-  const respuesta = NextResponse.json({
-    ok: true,
-    campania: sesion.campania,
-    debeCambiarClave: false,
-  });
+  const respuesta = crudo
+    ? irA(request, volverA)
+    : NextResponse.json({
+        ok: true,
+        campania: sesion.campania,
+        debeCambiarClave: false,
+      });
   // La clave en la cookie: es lo que despues vuelve a resolverse a una
   // sesion. Se conserva tal cual para no romper las sesiones abiertas
   // durante la transicion, y se va cuando se borren las claves viejas.

@@ -16,7 +16,18 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const sesion = await sesionActiva();
 
   if (!sesion) {
-    return <AdminLogin />;
+    /*
+     * El error y "entrar con la clave del panel" llegan por la URL para
+     * que el formulario ande sin javascript: la ruta redirige aca con
+     * ?error=... y el cambio de modo es un link y no un boton.
+     */
+    const { error, clave } = await searchParams;
+    return (
+      <AdminLogin
+        conClaveSuelta={clave === "1"}
+        errorInicial={typeof error === "string" ? error : undefined}
+      />
+    );
   }
 
   /*

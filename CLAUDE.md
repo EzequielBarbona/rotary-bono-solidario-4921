@@ -1985,8 +1985,14 @@ Para dar de alta los números de una campaña nueva:
   propia URL: el boton recarga la pagina, borra lo escrito y no manda nada,
   asi que **en el servidor no queda ni el intento fallido**. Desde el
   celular se describe como "aprieto entrar y abre algo y se cierra". Con
-  una raya de señal pasa en cada intento. Por eso los dos formularios de
-  ingreso esperan a `useHidratado()` y lo dicen mientras tanto.
+  una raya de señal pasa en cada intento. Por eso **el ingreso anda sin
+  javascript**: el formulario lleva `action="/api/entrar"` y `method`, la
+  ruta reconoce el `content-type` del formulario crudo y contesta con un
+  303 en vez de un JSON, y el cambio a la clave del panel es un link
+  (`/admin?clave=1`) y no un boton. Quedarse afuera del panel porque no
+  cargo un chunk no es aceptable. Crear la cuenta sigue pidiendo
+  javascript —`/api/cuenta` solo habla JSON—, y ahi el boton espera a
+  `useHidratado()`.
 - **Lo que se manda se lee del formulario, no del estado de React.** El que
   escribe antes de que la pantalla hidrate —o el gestor de contraseñas del
   celular, que rellena sin avisarle a React— deja el texto en el campo y el

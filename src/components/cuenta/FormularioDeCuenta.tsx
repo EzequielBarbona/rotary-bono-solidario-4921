@@ -32,7 +32,13 @@ export function FormularioDeCuenta({
   const crear = modo === "crear";
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(errorInicial ?? null);
-  // El boton espera a que la pantalla este viva: ver useHidratado.
+  /*
+   * Entrar anda sin javascript: el formulario tiene `action` y la ruta
+   * contesta con una redireccion, porque quedarse afuera del sitio
+   * porque no cargo un chunk no es aceptable. Crear la cuenta no: la ruta
+   * /api/cuenta solo habla JSON, asi que ahi el boton espera a que la
+   * pantalla este viva en vez de mandar un GET que borra lo escrito.
+   */
   const listo = useHidratado();
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
@@ -48,7 +54,7 @@ export function FormularioDeCuenta({
     const campos = new FormData(e.currentTarget);
     const nombre = String(campos.get("nombre") ?? "").trim();
     const usuario = String(campos.get("usuario") ?? "").trim();
-    const clave = String(campos.get("clave") ?? "");
+    const clave = String(campos.get(crear ? "clave" : "password") ?? "");
 
     setEnviando(true);
     setError(null);
@@ -128,7 +134,19 @@ export function FormularioDeCuenta({
         </>
       )}
 
-      <form onSubmit={enviar} className="flex flex-col gap-4">
+      <form
+        method="post"
+        action={crear ? undefined : "/api/entrar"}
+        onSubmit={enviar}
+        className="flex flex-col gap-4"
+      >
+        {!crear && (
+          <>
+            {/* A donde vuelve el navegador sin javascript. */}
+            <input type="hidden" name="desde" value="/entrar" />
+            <input type="hidden" name="volverA" value={volverA} />
+          </>
+        )}
         {crear && (
           <label className="flex flex-col gap-1 text-sm">
             <span className="font-semibold text-rotary-ink/80">Nombre y apellido</span>
@@ -165,7 +183,7 @@ export function FormularioDeCuenta({
             required
             type="password"
             autoComplete={crear ? "new-password" : "current-password"}
-            name="clave"
+            name={crear ? "clave" : "password"}
             className={CAMPO}
           />
           {crear && (
@@ -178,13 +196,13 @@ export function FormularioDeCuenta({
 
         <button
           type="submit"
-          disabled={enviando || !listo}
+          disabled={enviando || (crear && !listo)}
           className="bg-rotary-azure text-white font-bold rounded-full py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
         >
           {enviando ? "Un momento..." : crear ? "Crear mi cuenta" : "Entrar"}
         </button>
 
-        {!listo && (
+        {crear && !listo && (
           <p className="text-xs text-center text-rotary-ink/60">
             Esperá unos segundos: la pantalla se está terminando de cargar.
           </p>

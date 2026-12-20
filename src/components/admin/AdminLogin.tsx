@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useHidratado } from "@/components/useHidratado";
 import Link from "next/link";
 
 /*
@@ -17,19 +16,31 @@ import Link from "next/link";
  *
  * El campo de usuario acepta el nombre de usuario o el correo: el que
  * entra una vez por mes se acuerda del correo y no del usuario.
+ *
+ * **Anda sin javascript.** El formulario tiene `action` y `method`, asi
+ * que si React todavia no hidrato —o no hidrata nunca, que desde un
+ * celular con una raya de señal pasa— el navegador lo manda igual y la
+ * ruta contesta con una redireccion. Antes el boton recargaba la pagina,
+ * borraba lo escrito y no mandaba nada: desde el telefono se veia como
+ * que algo abria y se cerraba, y en el servidor no quedaba ni el intento.
+ * Por eso tambien el cambio a la clave del panel es un link y no un
+ * boton: un boton que necesita javascript deja afuera justo a quien se
+ * quedo sin el.
  */
-export function AdminLogin() {
+export function AdminLogin({
+  conClaveSuelta = false,
+  errorInicial,
+}: {
+  conClaveSuelta?: boolean;
+  errorInicial?: string;
+}) {
   const router = useRouter();
-  const [conClaveSuelta, setConClaveSuelta] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // El boton espera a que la pantalla este viva: ver useHidratado.
-  const listo = useHidratado();
+  const [error, setError] = useState<string | null>(errorInicial ?? null);
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
     /*
-     * Lo que se manda se lee del formulario, no del estado de React. El
+     * Lo que se manda se lee del formulario, no de un estado de React. El
      * que escribe antes de que la pantalla termine de hidratar —o el
      * gestor de contraseñas del celular, que rellena sin avisarle a
      * React— deja el texto en el campo y el estado vacio: con el estado,
@@ -40,6 +51,7 @@ export function AdminLogin() {
     const campos = new FormData(e.currentTarget);
     const usuario = String(campos.get("usuario") ?? "").trim();
     const password = String(campos.get("password") ?? "");
+    e.preventDefault();
 
     setEnviando(true);
     setError(null);
@@ -69,9 +81,16 @@ export function AdminLogin() {
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-16">
       <form
+        method="post"
+        action="/api/entrar"
         onSubmit={enviar}
         className="w-full max-w-sm flex flex-col gap-4 border border-rotary-ink/10 rounded-xl p-6 shadow-sm"
       >
+        {/* A donde vuelve el navegador cuando manda el formulario crudo.
+            `desde` es esta pantalla, para dibujar el error aca mismo. */}
+        <input type="hidden" name="desde" value={conClaveSuelta ? "/admin?clave=1" : "/admin"} />
+        <input type="hidden" name="volverA" value="/admin" />
+
         <h1 className="text-xl font-extrabold text-rotary-ink">
           Panel de administración
         </h1>
@@ -114,30 +133,20 @@ export function AdminLogin() {
 
         <button
           type="submit"
-          disabled={enviando || !listo}
+          disabled={enviando}
           className="bg-rotary-azure text-white font-bold rounded-full py-2.5 hover:bg-rotary-azure-dark disabled:opacity-50 transition-colors"
         >
           {enviando ? "Ingresando..." : "Ingresar"}
         </button>
 
-        {!listo && (
-          <p className="text-xs text-center text-rotary-ink/60">
-            Esperá unos segundos: la pantalla se está terminando de cargar.
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={() => {
-            setConClaveSuelta(!conClaveSuelta);
-            setError(null);
-          }}
+        <Link
+          href={conClaveSuelta ? "/admin" : "/admin?clave=1"}
           className="self-center text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
         >
           {conClaveSuelta
             ? "Entrar con mi usuario y contraseña"
             : "Entrar con la clave del panel"}
-        </button>
+        </Link>
 
         <Link
           href="/"
