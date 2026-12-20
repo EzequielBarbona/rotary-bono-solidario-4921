@@ -322,7 +322,9 @@ function Buscador({ valor }: { valor: string }) {
         name="buscar"
         defaultValue={valor}
         placeholder="Buscar por nombre, correo o teléfono"
-        className="flex-1 rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none"
+        // min-w-0 porque un input es un elemento de flex que no baja de su
+        // ancho propio: sin eso, en 375 px el boton "Buscar" quedaba afuera.
+        className="min-w-0 flex-1 rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none"
       />
       <button
         type="submit"

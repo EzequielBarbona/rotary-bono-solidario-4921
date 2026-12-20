@@ -261,7 +261,7 @@ export function PanelUsuarios({
               }`}
             >
               <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="flex flex-col gap-0.5">
+                <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-extrabold text-rotary-ink flex items-center gap-2 flex-wrap">
                     {u.nombre}
                     {u.id === usuarioPropio && (
@@ -285,7 +285,9 @@ export function PanelUsuarios({
                       </span>
                     )}
                   </span>
-                  <span className="text-sm text-rotary-ink/60">
+                  {/* break-all porque un correo es una palabra sola: el de
+                      un club es largo y empujaba la ficha al costado. */}
+                  <span className="break-all text-sm text-rotary-ink/60">
                     {[u.usuario, u.email].filter(Boolean).join(" · ")}
                   </span>
                 </div>

@@ -9,6 +9,7 @@ import {
 } from "@/lib/inscripciones";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
+import { VolverA } from "@/components/VolverA";
 import {
   PanelDeInscripciones,
   type InscriptoEnPanel,
@@ -67,12 +68,18 @@ export default async function InscripcionesPanel({
   }));
 
   return (
-    <PanelDeInscripciones
-      eventoSlug={evento.slug}
-      eventoTitulo={evento.titulo}
-      inscriptos={paraElPanel}
-      cupo={evento.cupo}
-      puedeTocar={puedeSinAcotar(sesion, "calendario.inscripciones")}
-    />
+    <>
+      {/* La solapa "Calendario" queda encendida y por eso nadie la aprieta
+          para volver: lo unico que esta pantalla ofrecia era el link al
+          evento publico, que saca del panel. */}
+      <VolverA href="/admin/calendario" texto="Todos los eventos" />
+      <PanelDeInscripciones
+        eventoSlug={evento.slug}
+        eventoTitulo={evento.titulo}
+        inscriptos={paraElPanel}
+        cupo={evento.cupo}
+        puedeTocar={puedeSinAcotar(sesion, "calendario.inscripciones")}
+      />
+    </>
   );
 }

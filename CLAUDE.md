@@ -1713,6 +1713,22 @@ con "Rifas" ni que "Quiénes venden" era de la tienda.
   Ajustes**, porque la misma cuenta de Mercado Pago cobra rifas, tienda y
   entradas.
 
+**Lo que cuelga de una solapa lleva la misma línea de volver que el lado
+público** (`components/VolverA.tsx`): los anotados a un evento suben al
+calendario del panel y la vista previa de una edición sube a su editor.
+Son las dos únicas pantallas del panel que no son una solapa.
+
+- **La solapa encendida no es una salida.** Estando en los anotados se
+  ilumina "Calendario", pero nadie aprieta la solapa en la que ya está:
+  se lee como "acá estás", no como "volvé por acá".
+- **Un link al lado público no reemplaza al de volver.** Los anotados
+  ofrecían "Ver el evento ›", que lleva a la página pública: eso saca del
+  panel al que estaba trabajando adentro.
+- **La salida va afuera del cartel de estado, no adentro.** El "Volver a
+  editarlo" de la vista previa vivía dentro del cartel ámbar de borrador,
+  así que una edición ya publicada se miraba y no se volvía. Un cartel
+  que aparece a veces no puede ser el único camino de vuelta.
+
 ### El panel de socios
 
 Lo que era "Difusión" ahora es **Socios**, y la difusión es una solapa
@@ -1880,6 +1896,14 @@ Para dar de alta los números de una campaña nueva:
 - **El optimizador de imágenes de Next cachea por URL.** Si reemplazás un
   archivo en `public/` dejando el mismo nombre, sigue sirviendo los bytes
   viejos. Renombralo.
+- **`flex-1` no alcanza para que algo se achique: falta `min-w-0`.** Un
+  elemento de flex no baja de su ancho propio, y el de un `<input>` es el
+  de su atributo `size`. El buscador de socios era `flex-1` y en 375 px
+  empujaba el botón "Buscar" fuera de la pantalla. Lo mismo una columna
+  con un correo adentro, que es una palabra sola y no corta: va `min-w-0`
+  en la columna y `break-all` en el texto. Se encuentra midiendo
+  `document.documentElement.scrollWidth` contra `window.innerWidth`, no
+  mirando la pantalla, porque unos pocos píxeles de más no se ven.
 - **La raíz está en `font-size: 120%`**, así que `1rem` son 19,2 px
   reales. Y en un `<Image>` dentro de un flex, el atributo `width` es la
   base del flex: si se calcula con el alto de escritorio, en un celular

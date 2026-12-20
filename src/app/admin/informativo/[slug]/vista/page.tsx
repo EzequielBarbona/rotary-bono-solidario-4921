@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { puede, sesionActiva } from "@/lib/admin-auth";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { SinPermiso } from "@/components/admin/SinPermiso";
+import { VolverA } from "@/components/VolverA";
 import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
 import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
 
@@ -42,12 +42,13 @@ export default async function VistaPrevia({
 
   return (
     <>
+      {/* La salida va afuera del cartel de borrador y no adentro. Estaba
+          adentro, asi que una edicion ya publicada se miraba y no se
+          volvia: se entra desde "Ver como queda" y no habia vuelta. */}
+      <VolverA href={`/admin/informativo/${e.slug}`} texto="Volver a editarlo" />
       {e.estado !== "publicada" && (
         <p className="bg-amber-500 text-rotary-ink px-4 py-2.5 text-center text-sm font-semibold">
-          Es un borrador: así va a quedar cuando lo publiques. Todavía no lo ve nadie más.{" "}
-          <Link href={`/admin/informativo/${e.slug}`} className="underline">
-            Volver a editarlo
-          </Link>
+          Es un borrador: así va a quedar cuando lo publiques. Todavía no lo ve nadie más.
         </p>
       )}
       <main className="flex-1 flex flex-col">
