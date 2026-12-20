@@ -1849,14 +1849,52 @@ hizo, la confirmación no pasa.
 
 - `ADMIN_SECRET` pasó a ser la **llave de emergencia**. Abre todo, pero lo
   que hace se anota como "llave de emergencia" y no con nombre de persona.
-  Hace falta para entrar cuando no hay ninguna cuenta todavía, y la usa la
-  importación del padrón de My Rotary, que llega desde otro dominio y no
-  puede mandar cookie.
+  Lo único para lo que todavía hace falta es **entrar cuando no hay ninguna
+  cuenta**: `crear-usuario.ts --primero` solo corre con la tabla vacía, así
+  que mientras haya una sola cuenta de panel esa llave es la red por si se
+  pierde el acceso. La importación del padrón ya no la necesita: ver abajo.
 - `ADMIN_SECRET_<SLUG>` da los permisos de ventas de esa campaña
   (`camiseta-solidaria` → `ADMIN_SECRET_CAMISETA_SOLIDARIA`).
 
 Cuando todos los que las usan tengan cuenta, se borran esas variables de
 Vercel y dejan de funcionar solas, sin tocar código.
+
+### El token que habilita una carga del padrón
+
+El padrón de My Rotary se carga desde una pestaña abierta en su sitio, así
+que el pedido llega **desde otro dominio**: no puede mandar la cookie de la
+sesión, y un encabezado propio haría que el navegador pida permiso antes y
+lo corte. Por eso la credencial va adentro del cuerpo. Lo que cambió es
+cuál: antes era `ADMIN_SECRET`, que no vence, no es de nadie y abre todo el
+panel; ahora es un token que se pide en **`/admin/socios/importar`**
+(`socios.importar`, sin acotar: el que carga el padrón carga los 119).
+
+- **Vale 6 horas y hay uno solo a la vez.** Una carga del padrón se hace de
+  una sentada; un token que dura para siempre es `ADMIN_SECRET` otra vez,
+  pegado en el historial de la consola de My Rotary. Emitir otro apaga el
+  anterior en el acto, y la pantalla lo avisa antes.
+- **Se muestra una sola vez y guardado queda solo su hash.** Por eso no hay
+  botón de "ver el token": el que lo pierde emite otro, que es más barato
+  que dejar una credencial legible en la base.
+- **Va en `Setting`, una fila** (`padron.token`), como las secciones y la
+  apariencia: son unas pocas filas de configuración y no justifican una
+  migración sobre una base con una venta en curso.
+- **Se hashea con sha256 y no con scrypt**, que es lo contrario de lo que
+  se hace con las contraseñas y acá es correcto: no es una contraseña que
+  alguien elija, es un valor al azar de ~140 bits, así que no hay
+  diccionario que probar. Y la importación pega 119 veces, una por club: a
+  200 ms de scrypt cada una serían 24 segundos de CPU para no agregar nada.
+- **La carga queda firmada con la persona que pidió el token**, y eso es lo
+  que vino a arreglar: hasta acá la importación no dejaba una sola línea en
+  la auditoría, solo un `console.log`. Ahora deja una por club, con cuántos
+  entraron, cuántos se fueron y si se usó el token o la llave vieja.
+- **Una fila rota no voltea la importación.** Leerla devuelve `null` en vez
+  de tirar: un JSON mal guardado contestaría 500 a los 119 pedidos y el que
+  está cargando no entendería por qué.
+- **`ADMIN_SECRET` se sigue aceptando mientras dure la transición.** El
+  snippet que se pega en la consola de My Rotary no está en el repo, así que
+  no se puede cambiar de un deploy: el día que nadie la use, se borra la
+  variable de Vercel y esta ruta no se toca.
 
 Las claves viven en Vercel y en `.env.local`. **Nunca en el repo ni en un
 commit.** Si hay que cambiar una, se cambia en Vercel (`vercel env rm` +

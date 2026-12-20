@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DISTRICT_CLUBS } from "@/lib/clubs";
 import { igualesEnTiempoConstante } from "@/lib/sesion-usuario";
+import { actorDelToken } from "@/lib/padron-token";
+import { ACCION, ipDePedido, registrar, type Actor } from "@/lib/auditoria";
 
 /**
  * Recibe el padrón de socios de un club tal como lo devuelve My Rotary.
@@ -10,10 +12,17 @@ import { igualesEnTiempoConstante } from "@/lib/sesion-usuario";
  * por club, apenas trae cada padrón: así los datos van directo a la base
  * sin pasar a mano por ningún archivo intermedio.
  *
- * El pedido llega como texto plano y con la clave adentro del cuerpo, y
- * no como JSON con encabezado de admin, porque viene desde otro dominio:
- * un encabezado propio haría que el navegador pida permiso antes y lo
- * corte. La clave es la misma del panel.
+ * El pedido llega como texto plano y con la credencial adentro del
+ * cuerpo, y no como JSON con encabezado de admin, porque viene desde otro
+ * dominio: un encabezado propio haría que el navegador pida permiso antes
+ * y lo corte.
+ *
+ * Esa credencial es **el token que se emite en `/admin/socios/importar`**,
+ * no la clave del panel. Ver `lib/padron-token.ts`: lo pide una persona,
+ * vence solo y deja la carga firmada con su nombre. `ADMIN_SECRET` sigue
+ * aceptándose mientras dure la transición, y es lo único que todavía la
+ * ata a esta ruta: el día que nadie la use, se borra de Vercel y esta
+ * ruta no se toca.
  */
 
 type SocioEntrante = {
@@ -66,24 +75,30 @@ export async function POST(request: Request) {
   }
 
   /*
-   * Esta ruta es la unica que sigue autenticando con la clave maestra en
-   * el cuerpo del pedido, y no con una cuenta: la llama una pestaña de My
-   * Rotary, o sea otro dominio, y una cabecera propia dispararia un
-   * preflight de CORS que el navegador corta. Es la razon principal por la
-   * que ADMIN_SECRET no se puede borrar todavia.
+   * Dos credenciales se aceptan, y el orden importa: primero el token,
+   * porque es el camino que queda, y recien despues la llave vieja.
    *
-   * La comparacion es de tiempo constante. Con !== se puede ir sacando la
-   * clave de a un caracter midiendo cuanto tarda en contestar, y esta es
-   * justo la ruta que acepta la clave de cualquiera sin cookie de por
-   * medio.
+   * La comparacion de la llave es de tiempo constante. Con !== se puede ir
+   * sacandola de a un caracter midiendo cuanto tarda en contestar, y esta
+   * es justo la ruta que la acepta sin cookie de por medio.
    */
-  if (
-    !process.env.ADMIN_SECRET ||
-    typeof cuerpo.secreto !== "string" ||
-    !igualesEnTiempoConstante(cuerpo.secreto, process.env.ADMIN_SECRET)
-  ) {
+  const credencial = typeof cuerpo.secreto === "string" ? cuerpo.secreto : "";
+  const porToken = await actorDelToken(credencial);
+  const porLlave =
+    !porToken &&
+    !!process.env.ADMIN_SECRET &&
+    !!credencial &&
+    igualesEnTiempoConstante(credencial, process.env.ADMIN_SECRET);
+
+  if (!porToken && !porLlave) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
+
+  /*
+   * Quien carga el padron. Con token es una persona; con la llave vieja no
+   * hay a quien atribuirselo, y se anota como lo que es.
+   */
+  const actor: Actor = porToken ?? { usuarioId: null, nombre: "llave de emergencia" };
 
   const club = clubDelSitio(cuerpo.clubMyRotary ?? "", cuerpo.tipo ?? "");
   if (!club) {
@@ -178,6 +193,21 @@ export async function POST(request: Request) {
     : 0;
   await prisma.padronCarga.create({
     data: { club, socios: cargados, altas, bajas, cargadoAt: visto },
+  });
+
+  /*
+   * Queda anotado quien lo cargo, que es la otra mitad de para que existe
+   * el token: hasta ahora una importacion no dejaba rastro de nadie, solo
+   * una linea en el log del servidor. Una fila por club, que es como se
+   * carga.
+   */
+  await registrar({
+    actor,
+    accion: ACCION.padronImportado,
+    objeto: "club",
+    objetoId: club,
+    detalle: { socios: cargados, altas, bajas, con: porToken ? "token" : "llave" },
+    ip: ipDePedido(request),
   });
 
   console.log(`[socios] ${club}: ${cargados} socios (${altas} altas, ${bajas} bajas)`);

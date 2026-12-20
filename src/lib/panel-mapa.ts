@@ -105,6 +105,15 @@ const MAPA: GrupoDeclarado[] = [
         texto: "Por confirmar",
         visible: (s) => puede(s, "socios.verificar"),
       },
+      /*
+       * Sin acotar: el que carga el padron carga los 119 clubes, y
+       * `socios.importar` no admite alcance.
+       */
+      {
+        href: "/admin/socios/importar",
+        texto: "Cargar padrón",
+        visible: (s) => puedeSinAcotar(s, "socios.importar"),
+      },
       {
         href: "/admin/polioplus",
         texto: "PolioPlus",

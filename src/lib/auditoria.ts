@@ -92,6 +92,8 @@ export const ACCION = {
   seccionConfigurada: "seccion.configurar",
 
   padronImportado: "padron.importar",
+  /** Quien habilito una carga del padron desde My Rotary. */
+  padronTokenEmitido: "padron.token",
   padronCruzado: "padron.cruzar",
   contactoEditado: "contacto.editar",
   clubAvisado: "club.avisar",
