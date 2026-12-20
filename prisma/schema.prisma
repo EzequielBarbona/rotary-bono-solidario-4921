@@ -301,7 +301,7 @@ model Usuario {
   /// freno a la fuerza bruta: el panel es publico en internet.
   bloqueadoHasta   DateTime?
 
-  /*
+  /**
    * Quien es en la familia rotaria. Son tres datos y no uno solo porque
    * son independientes: se puede ser aspirante de Rotaract, socio de
    * Rotary, o nada de eso y solo haber comprado un bono.
@@ -310,49 +310,49 @@ model Usuario {
   /// Rotary, Rotaract o Interact. Vacio es el que no pertenece a la
   /// institucion, que tambien tiene cuenta: compra, oferta y ve sus
   /// compras.
-  rama           Rama?
+  rama          Rama?
   /// Socio o aspirante. Vacio cuando no declaro rama.
-  vinculo        Vinculo?
+  vinculo       Vinculo?
   /// El club, tal cual se escribe en ClubDatos. Texto y no relacion: los
   /// clubes de Rotaract e Interact no estan en esa tabla, que viene del
   /// padron de Rotary, y una clave foranea los dejaria afuera.
-  club           String?
+  club          String?
   /// En que quedo lo que la persona declaro. Ver EstadoVinculo.
-  vinculoEstado  EstadoVinculo @default(SIN_DECLARAR)
+  vinculoEstado EstadoVinculo @default(SIN_DECLARAR)
   /// La fila del padron con la que se la reconocio, cuando hubo una. Es
   /// lo que permite despues decir "este usuario es este socio" sin
   /// comparar nombres a mano.
-  socioId        Int?
-  verificadoAt   DateTime?
+  socioId       Int?
+  verificadoAt  DateTime?
   /// Quien aprobo, por nombre en el momento, o "padron" cuando lo
   /// reconocio el cruce automatico.
-  verificadoPor  String?
+  verificadoPor String?
 
   /// El numero de socio en My Rotary, que la persona copia de su ficha.
   ///
   /// Es lo que confirma la pertenencia sola y sin que nadie la mire: el
   /// correo cambia y se comparte, el id no. Se guarda tal cual se
   /// escribe, en ClubSocio.rotaryId tiene el mismo formato.
-  rotaryId       String?
+  rotaryId     String?
   /// Fecha de nacimiento, completa. Sirve para saludar y para lo que
   /// alguna vez se decida por edad (Interact y Rotaract tienen limite).
-  nacimientoAt   DateTime?
+  nacimientoAt DateTime?
   /// El cargo que la persona dice tener en su club este año rotario.
   ///
   /// Declarado, no el de My Rotary: ese vive en ClubSocio.rol y lo pone
   /// el padron. Que una persona se anote "presidente" no le da ningun
   /// permiso; los permisos son los de UsuarioPermiso y los da el panel.
-  cargo          String?
+  cargo        String?
   /// La foto de perfil, en Vercel Blob. Ver lib/subir-foto.ts.
-  foto           String?
+  foto         String?
 
   /// Para completarle los formularios de compra y de oferta, que es la
   /// mitad de la gracia de tener cuenta en un celular.
-  telefono       String?
-  documento      String?
-  domicilio      String?
-  localidad      String?
-  provincia      String?
+  telefono  String?
+  documento String?
+  domicilio String?
+  localidad String?
+  provincia String?
 
   permisos    UsuarioPermiso[]
   sesiones    SesionUsuario[]
@@ -364,7 +364,7 @@ model Usuario {
   @@index([activo])
   @@index([rama, vinculoEstado])
   @@index([club])
-  /*
+  /**
    * No es @unique y es a proposito: dos cuentas con el mismo id de My
    * Rotary es una persona que se creo la cuenta dos veces, y eso se
    * arregla juntando las dos cuentas, no rechazando el alta de la
@@ -409,21 +409,21 @@ enum EstadoVinculo {
 /// llevar a la misma cuenta. Y manana puede haber Apple o Microsoft, que
 /// con columnas serian tres pares de columnas casi vacias.
 model CuentaExterna {
-  id        Int     @id @default(autoincrement())
-  usuarioId Int
-  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id              Int       @id @default(autoincrement())
+  usuarioId       Int
+  usuario         Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   /// "google" por ahora. En minuscula.
-  proveedor String
+  proveedor       String
   /// El identificador que da el proveedor y **no cambia nunca**: el "sub"
   /// de Google. Atar la cuenta al correo seria perderla el dia que la
   /// persona cambia de correo en Google, y peor: si Google libera ese
   /// correo, se la quedaria otro.
-  sujeto    String
+  sujeto          String
   /// Lo que dijo el proveedor en el ultimo ingreso, para mostrarlo. No se
   /// usa para reconocer a nadie.
-  email     String?
-  nombre    String?
-  foto      String?
+  email           String?
+  nombre          String?
+  foto            String?
   creadaAt        DateTime  @default(now())
   ultimoIngresoAt DateTime?
 
@@ -441,18 +441,18 @@ model CuentaExterna {
 /// No se guarda nada de lo que se avisa: el aviso se arma en el momento y
 /// se manda. Lo unico que vive aca es a donde mandarlo.
 model SuscripcionPush {
-  id        Int     @id @default(autoincrement())
-  usuarioId Int
-  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  id          Int       @id @default(autoincrement())
+  usuarioId   Int
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   /// La URL del servicio de push del navegador (Google, Mozilla, Apple).
   /// Unica: si el mismo telefono vuelve a suscribirse, se actualiza la
   /// fila en vez de dejar dos y mandar el aviso dos veces.
-  endpoint  String  @unique
+  endpoint    String    @unique
   /// Las dos claves con las que se cifra el aviso para ese telefono. Sin
   /// ellas el servicio de push no entrega nada, y con ellas solo se puede
   /// escribirle a ese telefono: no abren nada de la cuenta.
-  p256dh    String
-  auth      String
+  p256dh      String
+  auth        String
   /// Para que la persona reconozca cual apagar ("Android · Chrome").
   aparato     String?
   creadaAt    DateTime  @default(now())
@@ -588,7 +588,7 @@ model InformativoEdicion {
   /// Que paginas lleva esta edicion y en que orden: un renglon por
   /// seccion, con guion adelante la que se saco. Vacio es la revista
   /// entera. Lo lee lib/informativo-secciones.ts.
-  secciones     String?
+  secciones String?
 
   /// "borrador" o "publicada". Un borrador solo se ve desde el panel y
   /// con el link de vista previa; no sale en el indice ni en la portada.
@@ -917,14 +917,14 @@ model EventoDistrito {
   /// panel es otra pantalla, y lo que se pregunta siempre es una cosa.
   preguntaExtra      String?
 
-  publicado      Boolean    @default(false)
-  creadoPor      String
-  creadoAt       DateTime   @default(now())
-  editadoPor     String?
-  editadoAt      DateTime?
+  publicado  Boolean   @default(false)
+  creadoPor  String
+  creadoAt   DateTime  @default(now())
+  editadoPor String?
+  editadoAt  DateTime?
 
-  cronograma   EventoCronograma[]
-  inscriptos   InscripcionEvento[]
+  cronograma EventoCronograma[]
+  inscriptos InscripcionEvento[]
   retiros    ProductoEvento[]
   pedidos    PedidoTienda[]
 
@@ -997,8 +997,8 @@ model InscripcionEvento {
 
   /// El codigo que se muestra en la puerta. Corto y legible en voz alta:
   /// la lista de la entrada se controla con un telefono en la mano.
-  codigo       String    @unique
-  acreditadaAt DateTime?
+  codigo        String    @unique
+  acreditadaAt  DateTime?
   acreditadaPor String?
 
   /// La captura de la transferencia, en la base y no en Blob: es el
@@ -1273,17 +1273,17 @@ model PedidoTienda {
   /// para entender un costo viejo cuando la tarifa ya cambio.
   envioMetodo       String?
 
-  subtotalArs Int
-  envioArs    Int @default(0)
+  subtotalArs     Int
+  envioArs        Int     @default(0)
   /// El recargo por pagar con Mercado Pago, con la misma regla que el bono.
-  recargoArs  Int @default(0)
+  recargoArs      Int     @default(0)
   /// Lo que se le descuento por un distintivo, ya en pesos. Se guarda el
   /// monto y no el porcentaje: el porcentaje del distintivo cambia, y un
   /// pedido de hace un año tiene que seguir diciendo cuanto se cobro.
-  descuentoArs     Int     @default(0)
+  descuentoArs    Int     @default(0)
   /// Que distintivo lo justifico, por slug y por nombre del momento.
-  descuentoMotivo  String?
-  totalArs    Int
+  descuentoMotivo String?
+  totalArs        Int
 
   estado    EstadoPedido @default(PENDIENTE)
   medioPago MedioPago    @default(TRANSFERENCIA)
@@ -1612,9 +1612,9 @@ model CampaniaBono {
 
   /// Una campaña sin publicar aparece en la portada como "proximamente" y
   /// no lleva a ningun lado.
-  publicada Boolean   @default(false)
-  creadoPor String
-  creadoAt  DateTime  @default(now())
+  publicada  Boolean   @default(false)
+  creadoPor  String
+  creadoAt   DateTime  @default(now())
   editadoPor String?
   editadoAt  DateTime?
 
@@ -1675,13 +1675,11 @@ model SorteoCampania {
   @@index([publicadoAt])
 }
 
-/*
+/**
  * Los distintivos: las chapitas que lleva una cuenta.
- *
  * Es una tabla y no una lista en el codigo porque el distrito va a
  * querer agregar otros —Paul Harris, Benefactor, el que done al Fondo
  * Anual— y cada uno seria un deploy. El primero es "socio-polioplus".
- *
  * El beneficio en la tienda vive aca y no en el codigo de la tienda por
  * lo mismo: el 10% de hoy puede ser 15% en marzo, y es un numero que
  * cambia una persona desde el panel.
@@ -1725,10 +1723,10 @@ model DistintivoUsuario {
   usuarioId    Int
   usuario      Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
-  desdeAt DateTime  @default(now())
+  desdeAt   DateTime  @default(now())
   /// Cuando deja de valer. Vacio: no vence. El socio PolioPlus que deja
   /// de aportar se vence, no se borra.
-  hastaAt DateTime?
+  hastaAt   DateTime?
   /// Quien se lo puso, por nombre en el momento, o "polioplus" cuando lo
   /// otorgo el alta de un socio.
   puestoPor String?
@@ -1750,9 +1748,8 @@ enum EstadoSocioPolio {
   BAJA
 }
 
-/*
+/**
  * Un socio PolioPlus del distrito.
- *
  * El compromiso es de 100 dolares por año rotario hasta que la polio
  * este erradicada, y casi nadie los transfiere de una vez: manda algo
  * todos los meses. Alguien junta esos comprobantes y, cuando llegan a
@@ -1780,7 +1777,7 @@ model SocioPolioPlus {
   /// acepto. Guardarlo entero y no un "acepto: si" es lo unico que
   /// permite decir despues a que se comprometio, porque el texto del
   /// panel se va a corregir.
-  cartaTexto     String
+  cartaTexto      String
   cartaAceptadaAt DateTime?
 
   estado EstadoSocioPolio @default(PENDIENTE)
@@ -1790,7 +1787,7 @@ model SocioPolioPlus {
   /// por mas, y porque el monto de Rotary no es nuestro.
   compromisoUsd Int @default(100)
 
-  creadoAt   DateTime  @default(now())
+  creadoAt    DateTime  @default(now())
   /// Quien la aprobo o rechazo, por nombre en el momento.
   decididoPor String?
   decididoAt  DateTime?
@@ -1854,12 +1851,53 @@ model EnvioPolioPlus {
   anioRotario String
   montoUsd    Int
 
-  enviadoAt    DateTime  @default(now())
-  enviadoPor   String?
+  enviadoAt   DateTime  @default(now())
+  enviadoPor  String?
   /// Cuando volvio el pin y el certificado. Vacio: todavia se espera.
-  recibidoAt   DateTime?
-  entregadoAt  DateTime?
-  nota         String?
+  recibidoAt  DateTime?
+  entregadoAt DateTime?
+  nota        String?
 
   @@unique([socioId, anioRotario])
+}
+
+/// Una publicidad de la portada: una imagen, un titulo y a donde lleva.
+///
+/// Es una tabla y no filas de `Setting` como las secciones o la
+/// apariencia, porque son varias, se ordenan entre si y cada una lleva
+/// una imagen: eso en una sola fila de texto es un JSON que hay que
+/// mantener a mano.
+///
+/// No tiene fecha de desde ni de hasta a proposito. Una publicidad que
+/// dejo de servir se despublica con un boton, que es una pantalla menos
+/// que explicar y el camino que ya usan el Informativo, el calendario y
+/// los bonos. El dia que haga falta programarlas, son dos columnas.
+model Banner {
+  id     Int     @id @default(autoincrement())
+  titulo String
+  /// La linea de abajo del titulo. Vacia: va solo el titulo.
+  bajada String?
+
+  /// La imagen, en Vercel Blob. Sin imagen no se publica: una
+  /// publicidad sin imagen es un parrafo mas en la portada.
+  imagen    String?
+  /// Lo que lee un lector de pantalla. Vacio: se usa el titulo.
+  imagenAlt String?
+
+  /// A donde lleva. Una ruta del sitio ("/rotashop") o una direccion
+  /// completa (https://...). Ver lib/banners-tipos.ts: no se acepta
+  /// cualquier cosa porque esto termina adentro de un href.
+  destino String?
+  /// Lo que dice el boton. Vacio: "Ver más".
+  boton   String?
+
+  /// Sin publicar no la ve nadie, igual que una edicion o un evento.
+  publicado Boolean @default(false)
+  /// Mas chico va primero. Se empata por id, asi el orden no baila.
+  orden     Int     @default(0)
+
+  creadoAt  DateTime @default(now())
+  creadoPor String?
+
+  @@index([publicado, orden])
 }

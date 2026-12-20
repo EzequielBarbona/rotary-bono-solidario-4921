@@ -145,6 +145,16 @@ const MAPA: GrupoDeclarado[] = [
         texto: "Calendario",
         visible: (s) => puedeSinAcotar(s, "calendario.ver"),
       },
+      /*
+       * Las publicidades de la portada van en Contenido y no en Ajustes:
+       * se cargan y se cambian como se carga una edicion o un evento, no
+       * se configuran una vez.
+       */
+      {
+        href: "/admin/banners",
+        texto: "Publicidades",
+        visible: (s) => puedeSinAcotar(s, "banners.editar"),
+      },
     ],
   },
   {

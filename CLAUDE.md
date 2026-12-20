@@ -151,6 +151,12 @@ Otros lugares que conviene conocer antes de tocar:
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
 | `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Intercambios y becas). |
 | `components/BarraDeRotashop.tsx` | La segunda línea de la barra: "Tienda y subastas" y "Bonos". |
+| `lib/banners-tipos.ts` | **Las publicidades de la portada** en funciones puras y sin Prisma: qué destino es válido y qué le falta a una para publicarse. |
+| `lib/banners.ts` | Esas publicidades contra la base: las que se dibujan y las que ve el panel. |
+| `components/Publicidades.tsx` | Cómo se dibuja una publicidad, y el carrusel cuando hay más de una. |
+| `components/Carrusel.tsx` | **La fila que se corre al costado**, con sus flechas. La usan la portada y las publicidades. |
+| `lib/rotashop.ts` | Las cuentas de una subasta para dibujarla como tarjeta. Las comparten el catálogo y la portada. |
+| `components/tienda/TarjetasDeRotashop.tsx` | **La tarjeta de un producto y la de una subasta**, las mismas en el catálogo y en la portada. |
 | `lib/panel-mapa.ts` | **Qué pantallas tiene el panel y cómo se agrupan.** Una pantalla nueva se declara ahí y en ningún otro lado. |
 | `lib/panel-mapa-tipos.ts` | La forma de esa barra y qué ruta ilumina qué solapa, **sin Prisma**: lo lee `NavAdmin`, que es de cliente. |
 | `lib/socios-panel.ts` | **El padrón visto de cerca**: el tablero de clubes y la ficha de cada socio, cruzada con su cuenta, sus chapitas y lo que compró. |
@@ -197,11 +203,83 @@ PolioPlus, `/informativo/<corte>/revista.pdf` es esa edición en A4,
 explica cómo dejar el ícono en el celular y
 `/.well-known/assetlinks.json` es lo que enlaza la app de Play con el
 sitio,
-`/rotary/comite` e `/intercambios-y-becas` son
-páginas índice, y `/rotary`, `/rotaract`, `/interact`, `/intercambios` y
-`/becas` son las secciones del distrito que todavía no tienen
-contenido. **`/tienda` y `/subastas` a secas siguen existiendo y
+`/rotary` e `/intercambios-y-becas` son
+páginas índice, **`/rotary/comite` es La Fundación Rotaria** —la revista,
+a dónde va lo que se dona y el equipo del comité—, y `/rotaract`,
+`/interact`, `/intercambios` y `/becas` son las secciones del distrito que
+todavía no tienen contenido. **`/tienda` y `/subastas` a secas siguen existiendo y
 redirigen a `/rotashop`**: son links que ya se repartieron.
+
+## La portada es la vidriera del distrito
+
+`/` **no presenta al Comité de La Fundación Rotaria: presenta al
+distrito.** Arriba la marca y dos botones —comprar un bono y ver el
+Rotashop—, después las publicidades, abajo una fila de productos y
+subastas que se corre al costado, los bonos abiertos, los tres próximos
+eventos y una banda con el último Informativo.
+
+Lo que era de la Fundación **se mudó entero a `/rotary/comite`**: la
+tarjeta grande del Informativo con los dólares aportados y la grilla de a
+dónde va lo que se dona. Son las mismas piezas, movidas tal cual.
+
+- **El que entra por un link de WhatsApp entra acá**, y casi siempre
+  entra a comprar algo. La portada abría con los números de la
+  Coordinación de la Fundación Rotaria del año anterior: es lo que el
+  comité necesita mostrar, pero no es lo que vino a ver el vecino al que
+  un socio le pasó el link.
+- **La Fundación no se escondió: tiene su propia página.** Un bloque de
+  la portada se mira de paso; una página se reparte por WhatsApp y
+  aparece en el menú, abajo de Rotary. El comité pasó de ser un párrafo
+  de la portada a ser una sección.
+- **Por eso el encabezado por omisión pasó a ser el del distrito**
+  (`MARCA_DISTRITO` en `lib/marca-tipos.ts`). Presentarse como el comité
+  arriba de una fila de remeras es presentar otra cosa de la que se
+  muestra. `/admin/apariencia` lo pisa igual, campo por campo.
+- **`/rotary` y `/rotary/comite` tienen el mismo portón.** La página de
+  la Fundación cuelga de Rotary pero muestra el Informativo y el
+  calendario: con `exigirSeccion("rotary")` sola, un distrito que
+  reservara Rotary y dejara abierta la revista escondería la revista.
+- **Cada tramo de la portada se dibuja solo si hay algo adentro.** Sin
+  bonos abiertos, sin productos o sin eventos no queda un título con nada
+  abajo, que es la misma regla que una sección vacía de la revista.
+
+### Las publicidades, que se cargan desde el panel
+
+En **`/admin/banners`** (`banners.editar`, sin acotar: la portada es una
+sola para los 119 clubes). Cada una es una imagen, un título, una bajada
+y a dónde lleva.
+
+- **Es una tabla (`Banner`) y no filas de `Setting`.** Las secciones y la
+  apariencia son unas pocas filas y por eso viven ahí; las publicidades
+  son varias, se ordenan entre sí y cada una tiene su imagen.
+- **No tienen desde/hasta.** Una publicidad con fecha de fin es una
+  publicidad que se apaga sola el día que nadie está mirando; se
+  despublica con un botón, que es lo que alguien va a hacer igual.
+- **Nace sin publicar y no se publica incompleta**, como el bono y la
+  ficha de un vendedor: `faltaParaPublicar()` lista qué falta, la
+  pantalla lo muestra y **la ruta lo vuelve a chequear**. Y una publicada
+  que se edita hasta quedar incompleta se despublica en el mismo
+  guardado, por lo mismo que un producto que deja de poder entregarse.
+- **El destino es una ruta nuestra o un `https://`**, nada más: se
+  escribe tal cual adentro de un `href`, así que un `javascript:` ahí es
+  un script en la portada. No se valida con una URL a secas porque
+  `/rotashop` no es una URL y es el destino más común.
+- **Lo de afuera abre en otra pestaña** y con `rel="noopener"`. Lo de
+  adentro navega con `<Link>`.
+- **La imagen se sube al Blob nuestro**, igual que el logo y la foto de
+  perfil, y por el mismo motivo: aceptar cualquier URL sería hacer que
+  todo el que entra a la portada le pegue a un servidor de afuera.
+- **El texto va sobre un degradado y no sobre la imagen pelada.** Una
+  foto clara deja el título ilegible, y el que carga la publicidad no se
+  entera hasta que alguien se lo dice.
+- **La portada no lleva memoria corta.** Es dinámica y lo que se publica
+  en el panel tiene que verse al recargar: media hora de espera se lee
+  como que no guardó.
+
+```bash
+node ./scripts/respaldo.mjs           # siempre primero
+node ./scripts/migrar-banners.mjs     # solo crea la tabla Banner
+```
 
 ## Las campañas
 

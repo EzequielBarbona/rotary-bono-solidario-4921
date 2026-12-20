@@ -40,9 +40,17 @@ export const metadata = {
 export default async function RotaryPage() {
   const veo = await seccionesQueVeo();
   const veoRotary = await veoLaSeccion("rotary");
-  const hayComite = veo.has("informativo") || veo.has("calendario");
+  /*
+   * La misma condicion que el porton de /rotary/comite, escrita igual en
+   * los dos lados a proposito: la pantalla del comite ya no es solo la
+   * revista y el calendario, tambien cuenta que es la Fundacion y a
+   * donde va lo que se dona. Si acá se pidiera menos, el link llevaria a
+   * un 404; si se pidiera mas, la pantalla existiria sin que nada la
+   * ofrezca.
+   */
+  const hayComite = veoRotary || veo.has("informativo") || veo.has("calendario");
 
-  if (!veoRotary && !hayComite) notFound();
+  if (!hayComite) notFound();
 
   const tarjetas: TarjetaDeIndice[] = hayComite
     ? [
@@ -50,7 +58,7 @@ export default async function RotaryPage() {
           href: "/rotary/comite",
           titulo: "Comité de La Fundación Rotaria",
           detalle:
-            "El comité del distrito: su revista mensual con los números club por club, y qué hace con lo que se dona.",
+            "Qué es La Fundación Rotaria, a dónde va lo que se dona y la revista mensual del comité con los números club por club.",
         },
       ]
     : [];

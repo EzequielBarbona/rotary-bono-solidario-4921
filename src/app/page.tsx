@@ -1,50 +1,52 @@
 import Link from "next/link";
 import { LogoInstitucion } from "@/components/LogoInstitucion";
+import { Carrusel } from "@/components/Carrusel";
+import { Publicidades } from "@/components/Publicidades";
 import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
+import {
+  TarjetaProducto,
+  TarjetaSubasta,
+} from "@/components/tienda/TarjetasDeRotashop";
 import { ventasDe } from "@/lib/ventas-campania";
 import { estadoDe } from "@/lib/campanias";
 import { campanias } from "@/lib/campanias-base";
-import {
-  FONDO,
-  FONDOS,
-  anioRotario,
-  fechaLarga,
-  rutaDeEdicion,
-  totalesDe,
-  usd,
-} from "@/lib/informativo";
+import { bannersPublicados } from "@/lib/banners";
+import { rutaDeEdicion } from "@/lib/informativo";
 import { ultimaEdicion } from "@/lib/informativo-datos";
 import { eventosPublicados, yaPaso } from "@/lib/calendario";
-import { estaAbierta, modalidad, reglasDe, subastasPublicas } from "@/lib/subastas";
-import { formatArtDayTime, formatArtDiaLargo, paraInputHora } from "@/lib/dates";
+import { subastasParaTarjetas } from "@/lib/rotashop";
+import { liberarPedidosVencidos, productosPublicados } from "@/lib/tienda-publica";
+import { formatArtDiaLargo, paraInputHora } from "@/lib/dates";
 import { seccionesQueVeo } from "@/lib/secciones";
 import { marcaQueVeo } from "@/lib/marca";
 
 /*
- * La portada del sitio del Comite de La Fundacion Rotaria del Distrito
- * 4921.
+ * La portada del sitio del Distrito 4921.
  *
- * Hasta noviembre de 2026 la portada eran las campañas de bonos, y eso
- * dejaba el sitio muerto cada vez que una campaña cerraba: un resultado
- * viejo y nada mas. Lo permanente es el comite; las campañas y el
- * Informativo son lo que el comite hace. De ahi el orden de esta
- * pagina:
+ * **Es una vidriera, no la presentacion del comite.** Hasta diciembre de
+ * 2026 la portada era el Comite de La Fundacion Rotaria: quien es, el
+ * ultimo Informativo con sus numeros y a donde va lo que se dona. Todo
+ * eso sigue existiendo y ahora vive en `/rotary/comite`, que es donde lo
+ * busca el que quiere leerlo, adentro de Rotary.
  *
- *   1. que es el comite y para que esta,
- *   2. el ultimo Informativo, que es lo que cambia todos los meses,
- *   3. las campañas abiertas, que es lo que se puede hacer hoy,
- *   4. las subastas abiertas, que son lo mismo pero con fecha propia,
- *   5. lo que viene en el calendario, que es donde hay que estar,
- *   6. los fondos, para el que llego sin saber que es la Fundacion.
+ * Lo que queda acá es lo que se puede hacer hoy, en el orden en que
+ * conviene ofrecerlo al que entra desde un link de WhatsApp:
  *
- * Las campañas que cerraron no desaparecen: viven en /bonos.
+ *   1. las publicidades que el distrito eligio destacar,
+ *   2. el Rotashop, en una fila que se arrastra al costado,
+ *   3. los bonos abiertos, que es la venta grande,
+ *   4. lo que viene en el calendario,
+ *   5. una banda chica del Informativo, que lleva a la revista.
+ *
+ * Lo que no se puede hacer hoy no esta: una campaña cerrada vive en
+ * `/bonos` y un evento que paso, en `/calendario`.
  */
 
 export const dynamic = "force-dynamic";
 
-const TITULO = "Comité de La Fundación Rotaria · Distrito 4921";
+const TITULO = "Distrito Rotary 4921";
 const BAJADA =
-  "Lo que los clubes del distrito aportan a La Fundación Rotaria, en qué se convierte y cómo sumarse.";
+  "Los clubes rotarios de Neuquén, Río Negro, La Pampa y el sur de Buenos Aires: lo que venden, lo que subastan, los bonos solidarios y lo que viene.";
 
 export const metadata = {
   title: TITULO,
@@ -53,7 +55,7 @@ export const metadata = {
     type: "website" as const,
     locale: "es_AR",
     url: "/",
-    siteName: "Comité de La Fundación Rotaria · Distrito 4921",
+    siteName: TITULO,
     title: TITULO,
     description: BAJADA,
   },
@@ -88,8 +90,11 @@ export default async function Portada() {
 
   const veo = await seccionesQueVeo();
   const veoRifas = veo.has("rifas");
+  const veoTienda = veo.has("tienda");
+  const veoSubastas = veo.has("subastas");
 
-  const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
+  const banners = await bannersPublicados();
+
   // Las dos del codigo y las que se dieron de alta en el panel, juntas.
   const todas = veoRifas ? await campanias() : [];
   const abiertas = todas
@@ -100,6 +105,26 @@ export default async function Portada() {
   );
   const hayCerradas = todas.length > abiertas.length;
 
+  /*
+   * Antes de mostrar el stock, soltar el de los checkouts abandonados,
+   * igual que /rotashop: no hay cron en Vercel, la limpieza se cuelga de
+   * que alguien mire, y ahora la portada tambien muestra stock. Sin
+   * esto, la vidriera diria "no queda" por una pestaña que alguien cerro.
+   */
+  if (veoTienda) await liberarPedidosVencidos();
+
+  /*
+   * Doce productos y ocho subastas: es una vidriera, no el catalogo. El
+   * que quiere ver todo entra a Rotashop, que es a donde lleva el link
+   * del final. Las subastas cerradas no entran: lo que no se puede
+   * ofertar ocupa el lugar de algo que si.
+   */
+  const productos = veoTienda ? (await productosPublicados()).slice(0, 12) : [];
+  const subastas = veoSubastas
+    ? (await subastasParaTarjetas()).filter((t) => t.abierta).slice(0, 8)
+    : [];
+  const hayRotashop = productos.length > 0 || subastas.length > 0;
+
   // Los tres que vienen, no todos: la portada avisa que hay calendario,
   // el calendario es el que lo cuenta entero.
   const ahora = new Date();
@@ -108,11 +133,11 @@ export default async function Portada() {
     ? (await eventosPublicados()).filter((e) => !yaPaso(e, ahora)).slice(0, 3)
     : [];
 
-  // Las que cierran primero: una subasta que cierra el viernes le gana en
-  // urgencia a una que cierra el mes que viene.
-  const subastas = veo.has("subastas")
-    ? (await subastasPublicas()).filter((s) => estaAbierta(reglasDe(s), ahora)).slice(0, 3)
-    : [];
+  const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
+
+  // Ancho propio para poder arrastrarse al costado: en la grilla del
+  // catalogo la estira la grilla, acá no hay grilla que la estire.
+  const enCarrusel = "w-44 sm:w-56 shrink-0 snap-start";
 
   return (
     <main className="flex-1 flex flex-col">
@@ -151,77 +176,51 @@ export default async function Portada() {
             {marca.bajada}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {edicion && (
-              <Link
-                href={rutaDeEdicion(edicion)}
-                className="rounded-full bg-rotary-gold text-rotary-ink px-6 py-3 font-extrabold hover:bg-rotary-gold-dark transition"
-              >
-                Leer el último Informativo ›
-              </Link>
-            )}
             {abiertas.length > 0 && (
               <a
                 href="#campanias"
-                className="rounded-full bg-white/15 hover:bg-white/25 px-6 py-3 font-bold transition"
+                className="rounded-full bg-rotary-gold text-rotary-ink px-6 py-3 font-extrabold hover:bg-rotary-gold-dark transition"
               >
                 Comprar un bono
               </a>
+            )}
+            {hayRotashop && (
+              <Link
+                href="/rotashop"
+                className="rounded-full bg-white/15 hover:bg-white/25 px-6 py-3 font-bold transition"
+              >
+                Ver el Rotashop
+              </Link>
             )}
           </div>
         </div>
       </section>
 
       <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-12 sm:gap-16">
-        {edicion && (
+        <Publicidades banners={banners} />
+
+        {hayRotashop && (
           <section className="flex flex-col gap-4">
-            <Titulo chico="Todos los meses" grande="El Informativo del distrito" />
+            <Titulo chico="Rotashop" grande="Lo que venden los clubes" />
             <p className="text-foreground/75 text-pretty max-w-3xl">
-              Cómo viene cada club con sus aportes a La Fundación Rotaria, qué cambió
-              contra el mes pasado y qué se está haciendo con esa plata. Se publica
-              acá y se puede descargar para compartir.
+              Productos y subastas a beneficio. Lo que se recauda queda en el
+              club que lo vende: el distrito no cobra nada en el medio.
             </p>
-            <Link
-              href={rutaDeEdicion(edicion)}
-              className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
-            >
-              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
-                N.º {edicion.numero} · {edicion.periodo}
-                {edicion.esMuestra && (
-                  <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
-                    muestra
-                  </span>
-                )}
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance text-rotary-azure-dark">
-                {edicion.titulo}
-              </h3>
-              <dl className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
-                    Aportado en {anioRotario(edicion.informe.anioRotario)}
-                  </dt>
-                  <dd className="text-2xl font-extrabold tabular-nums">
-                    {usd(totalesDe(edicion.informe).total)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
-                    Datos al
-                  </dt>
-                  <dd className="text-2xl font-extrabold">
-                    {fechaLarga(edicion.informe.corte)}
-                  </dd>
-                </div>
-                <div className="sm:text-right sm:self-end">
-                  <span className="inline-block rounded-full bg-rotary-azure text-white px-5 py-2.5 font-bold group-hover:bg-rotary-azure-dark transition">
-                    Leer la edición ›
-                  </span>
-                </div>
-              </dl>
-            </Link>
+            <Carrusel etiqueta="productos del Rotashop">
+              {/*
+                Las subastas primero: tienen fecha de cierre y el producto
+                no, asi que lo que se puede perder va adelante.
+              */}
+              {subastas.map((t) => (
+                <TarjetaSubasta key={`s-${t.subasta.id}`} {...t} clase={enCarrusel} />
+              ))}
+              {productos.map((p) => (
+                <TarjetaProducto key={`p-${p.id}`} p={p} clase={enCarrusel} />
+              ))}
+            </Carrusel>
             <p className="text-sm">
-              <Link href="/informativo" className="font-semibold text-rotary-azure hover:underline">
-                Ver todas las ediciones ›
+              <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
+                Ver todo el Rotashop ›
               </Link>
             </p>
           </section>
@@ -268,42 +267,6 @@ export default async function Portada() {
           </section>
         )}
 
-        {subastas.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <Titulo chico="A beneficio" grande="Subastas abiertas" />
-            <p className="text-foreground/75 text-pretty max-w-3xl">
-              Los clubes del distrito ponen cosas en subasta para juntar fondos. Se
-              oferta desde el sitio y el club se contacta con el ganador: acá no se
-              paga nada.
-            </p>
-            <ul className="flex flex-col gap-3">
-              {subastas.map((s) => (
-                <li key={s.id}>
-                  <Link
-                    href={`/subastas/${s.slug}`}
-                    className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
-                  >
-                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
-                      Cierra el {formatArtDayTime(s.cierraAt)}
-                    </span>
-                    <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
-                      {s.titulo}
-                    </span>
-                    <span className="text-sm text-foreground/70">
-                      {modalidad(s.modalidad).nombre}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm">
-              <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
-                Ver todas las subastas ›
-              </Link>
-            </p>
-          </section>
-        )}
-
         {proximos.length > 0 && (
           <section className="flex flex-col gap-4">
             <Titulo chico="Agendate" grande="Lo que viene en el distrito" />
@@ -338,25 +301,34 @@ export default async function Portada() {
           </section>
         )}
 
-        <section className="flex flex-col gap-4">
-          <Titulo chico="Para el que llegó sin saber" grande="A dónde va lo que se dona" />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {FONDOS.map((k) => (
-              <article
-                key={k}
-                className="rounded-2xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-2"
-              >
-                <span
-                  aria-hidden
-                  className="h-1.5 w-12 rounded-full"
-                  style={{ background: FONDO[k].color }}
-                />
-                <h3 className="font-bold text-rotary-azure-dark">{FONDO[k].nombre}</h3>
-                <p className="text-sm text-foreground/70 text-pretty">{FONDO[k].detalle}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {/*
+          El Informativo queda en una banda y no en una seccion con sus
+          numeros: la revista y lo que el comite hace con lo donado son
+          de /rotary/comite, y repetir acá el total aportado es tener el
+          mismo dato en dos pantallas para que una envejezca.
+        */}
+        {edicion && (
+          <Link
+            href={rutaDeEdicion(edicion)}
+            className="group rounded-3xl bg-white border border-rotary-ink/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 hover:border-rotary-azure hover:shadow-lg transition"
+          >
+            <div className="flex-1 flex flex-col gap-1">
+              <span className="text-xs uppercase tracking-widest font-semibold text-rotary-azure">
+                El Informativo del comité · N.º {edicion.numero}
+              </span>
+              <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
+                {edicion.titulo}
+              </span>
+              <span className="text-sm text-foreground/70 text-pretty">
+                Cómo viene cada club con sus aportes a La Fundación Rotaria y qué
+                se está haciendo con esa plata.
+              </span>
+            </div>
+            <span className="self-start sm:self-auto shrink-0 rounded-full bg-rotary-azure text-white px-5 py-2.5 font-bold group-hover:bg-rotary-azure-dark transition">
+              Leer la edición ›
+            </span>
+          </Link>
+        )}
       </div>
     </main>
   );

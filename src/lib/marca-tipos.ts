@@ -89,10 +89,17 @@ export const MARCA_DISTRITO: Marca = {
   logoAncho: 640,
   logoAlto: 286,
   logoAlt: "Distrito Rotary 4921",
+  /*
+   * El encabezado es el del distrito y no el del comite: la portada dejo
+   * de presentar al Comite de La Fundacion Rotaria —eso se mudo a
+   * /rotary/comite— y paso a ser la vidriera del distrito entero.
+   * Presentarse como el comite arriba de una fila de remeras y una
+   * grilla de bonos es presentar otra cosa de la que se muestra.
+   */
   volanta: "Rotary International · Distrito 4921",
-  titulo: "Comité de La Fundación Rotaria",
+  titulo: "Distrito Rotary 4921",
   bajada:
-    "Lo que donan los clubes del distrito vuelve como agua potable, vacunas, becas y proyectos de sus propias comunidades. Acá se ve cuánto se lleva aportado, quién lo hizo y en qué se convirtió.",
+    "Los clubes rotarios de Neuquén, Río Negro, La Pampa y el sur de Buenos Aires. Acá están los bonos solidarios, lo que venden y subastan los clubes, los eventos del distrito y el Informativo del Comité de La Fundación Rotaria.",
 };
 
 /**

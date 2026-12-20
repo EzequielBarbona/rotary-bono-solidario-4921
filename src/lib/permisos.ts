@@ -142,6 +142,19 @@ export const PERMISOS = {
     alcance: null,
   },
 
+  /*
+   * Las publicidades de la portada van sin acotar por lo mismo: la
+   * portada es una sola y la ven los 119 clubes. Un club que pudiera
+   * publicar la suya estaria poniendo su aviso arriba de todo en la
+   * pagina del distrito.
+   */
+  "banners.editar": {
+    etiqueta: "Las publicidades de la portada",
+    detalle:
+      "Las franjas con imagen que se ven arriba de todo en el inicio: qué dicen, a dónde llevan y en qué orden.",
+    alcance: null,
+  },
+
   // ---------------------------------------------------------- socios
   "socios.ver": {
     etiqueta: "Ver socios y autoridades",
@@ -438,7 +451,12 @@ export const SECCIONES: { id: string; titulo: string; permisos: Permiso[] }[] = 
   {
     id: "secciones",
     titulo: "Secciones del sitio",
-    permisos: ["paginas.editar", "secciones.configurar", "apariencia.editar"],
+    permisos: [
+      "paginas.editar",
+      "secciones.configurar",
+      "apariencia.editar",
+      "banners.editar",
+    ],
   },
   {
     id: "difusion",

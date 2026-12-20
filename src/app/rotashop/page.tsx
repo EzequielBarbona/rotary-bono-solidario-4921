@@ -6,26 +6,16 @@ import { FiltroRotashop } from "@/components/tienda/FiltroRotashop";
 import { sesionActiva } from "@/lib/admin-auth";
 import { descuentoDeUsuario, descuentoPolioPlus } from "@/lib/distintivos";
 import { seccionesQueVeo } from "@/lib/secciones";
-import { pesos } from "@/lib/pesos";
-import { formatArtDayTime } from "@/lib/dates";
 import {
-  desdeArs,
-  hayStock,
+  TarjetaProducto,
+  TarjetaSubasta,
+} from "@/components/tienda/TarjetasDeRotashop";
+import { subastasParaTarjetas } from "@/lib/rotashop";
+import {
   liberarPedidosVencidos,
   productosPublicados,
-  tieneQueElegir,
   type ProductoPublico,
 } from "@/lib/tienda-publica";
-import {
-  estaAbierta,
-  modalidad,
-  montoMinimo,
-  ofertasSinDatos,
-  reglasDe,
-  seVenLasOfertas,
-  subastasPublicas,
-} from "@/lib/subastas";
-import { vendedoresDelPanel } from "@/lib/tienda";
 
 /*
  * Rotashop: lo que el distrito y sus clubes venden.
@@ -88,7 +78,7 @@ export default async function RotashopPage() {
   if (veoTienda) await liberarPedidosVencidos();
 
   const productos = veoTienda ? await productosPublicados() : [];
-  const tarjetasDeSubasta = veoSubastas ? await subastasDibujables() : [];
+  const tarjetasDeSubasta = veoSubastas ? await subastasParaTarjetas() : [];
 
   const sesion = await sesionActiva();
   const [polioPorciento, chapita] = await Promise.all([
@@ -192,154 +182,5 @@ export default async function RotashopPage() {
         </div>
       </div>
     </main>
-  );
-}
-
-// ----------------------------------------------------- las tarjetas
-
-function TarjetaProducto({ p }: { p: ProductoPublico }) {
-  const foto = p.fotos[0] ?? null;
-  const agotado = !hayStock(p);
-  const desde = desdeArs(p);
-
-  return (
-    /*
-     * `group` + `overflow-hidden`: la foto crece y el recuadro la recorta,
-     * asi la tarjeta no empuja a las de al lado. Es el unico aviso de que
-     * la tarjeta entera es un link; con el dedo no pasa nada, que esta
-     * bien, porque ahi se toca directamente.
-     */
-    <li className="group flex flex-col overflow-hidden rounded-3xl border border-rotary-ink/10 bg-white">
-      <Link href={`/tienda/${p.slug}`} className="flex flex-col h-full">
-        {foto ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={foto.url}
-            alt={foto.alt ?? p.nombre}
-            className={`w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105 ${agotado ? "opacity-50" : ""}`}
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full aspect-square bg-rotary-azure/5 grid place-items-center text-rotary-azure/40 text-sm">
-            sin foto
-          </div>
-        )}
-        <div className="flex-1 flex flex-col gap-1 p-4">
-          <p className="font-extrabold leading-tight text-pretty">{p.nombre}</p>
-          <p className="text-lg font-extrabold text-rotary-azure">
-            {tieneQueElegir(p) && <span className="text-sm font-semibold">desde </span>}
-            {pesos(desde)}
-          </p>
-          {agotado && (
-            <p className="text-sm font-semibold text-foreground/60">Por ahora no queda stock</p>
-          )}
-        </div>
-      </Link>
-    </li>
-  );
-}
-
-/**
- * Lo que hace falta saber de cada subasta para dibujarla.
- *
- * Se arma en el servidor porque `montoMinimo` y las reglas viven en
- * archivos que tocan la base.
- */
-async function subastasDibujables() {
-  const subastas = await subastasPublicas();
-  const vendedores = await vendedoresDelPanel();
-  const porTitular = new Map(vendedores.map((v) => [v.titular, v.nombre]));
-  const ahora = new Date();
-
-  const tarjetas = await Promise.all(
-    subastas.map(async (s) => {
-      const ofertas = await ofertasSinDatos(s.id);
-      const validas = ofertas.filter((o) => !o.anulada);
-      const reglas = reglasDe(s);
-      return {
-        subasta: s,
-        abierta: estaAbierta(reglas, ahora),
-        cuantas: validas.length,
-        minimo: montoMinimo(reglas, ofertas, ahora),
-        mejor: validas.length > 0 ? Math.max(...validas.map((o) => o.montoArs)) : null,
-        club: porTitular.get(s.titular) ?? "un club del distrito",
-      };
-    })
-  );
-
-  // Las abiertas primero: una subasta cerrada no se puede ofertar y
-  // arriba de todo ocupa el lugar de una que si.
-  return tarjetas.sort((a, b) => Number(b.abierta) - Number(a.abierta));
-}
-
-type TarjetaDeSubasta = Awaited<ReturnType<typeof subastasDibujables>>[number];
-
-function TarjetaSubasta({
-  subasta: s,
-  abierta,
-  cuantas,
-  minimo,
-  mejor,
-  club,
-}: TarjetaDeSubasta) {
-  const foto = s.fotos[0] ?? null;
-  return (
-    <li className="group flex flex-col overflow-hidden rounded-3xl border-2 border-rotary-gold bg-white">
-      <Link href={`/subastas/${s.slug}`} className="flex flex-col h-full">
-        {foto ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={foto.url}
-            alt={foto.alt ?? s.titulo}
-            className={`w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-105 ${abierta ? "" : "opacity-50"}`}
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full aspect-square bg-rotary-gold/10 grid place-items-center text-rotary-azure/40 text-sm">
-            sin foto
-          </div>
-        )}
-        <div className="flex-1 flex flex-col gap-1 p-4">
-          {/*
-            La etiqueta es lo que hace que la tarjeta se entienda en una
-            grilla mezclada con productos: sin ella, un precio que sube
-            se lee como el precio de algo que se puede comprar ya.
-          */}
-          <span className="self-start rounded-full bg-rotary-gold px-2 py-0.5 text-[0.7rem] font-extrabold uppercase tracking-wide text-rotary-ink">
-            Subasta
-          </span>
-          <p className="font-extrabold leading-tight text-pretty">{s.titulo}</p>
-          <p className="text-xs text-foreground/60">
-            {modalidad(s.modalidad).nombre} · {club}
-          </p>
-          <p className="text-lg font-extrabold text-rotary-azure">
-            {abierta ? (
-              seVenLasOfertas(s.modalidad) && mejor !== null ? (
-                <>
-                  {pesos(mejor)}
-                  <span className="text-sm font-semibold text-foreground/70">
-                    {" "}
-                    {cuantas === 1 ? "· 1 oferta" : `· ${cuantas} ofertas`}
-                  </span>
-                </>
-              ) : (
-                <>
-                  {pesos(minimo)}
-                  <span className="text-sm font-semibold text-foreground/70">
-                    {" "}
-                    {s.modalidad === "HOLANDESA" ? "· y baja" : "· para abrir"}
-                  </span>
-                </>
-              )
-            ) : (
-              <span className="text-base text-foreground/60">Ya cerró</span>
-            )}
-          </p>
-          <p className="text-sm text-foreground/70">
-            {abierta ? `Cierra el ${formatArtDayTime(s.cierraAt)}` : "Terminada"}
-          </p>
-        </div>
-      </Link>
-    </li>
   );
 }

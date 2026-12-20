@@ -137,6 +137,13 @@ export const ACCION = {
   aparienciaEditada: "apariencia.editar",
   aparienciaLogoSubido: "apariencia.logo",
 
+  bannerCreado: "banner.crear",
+  bannerEditado: "banner.editar",
+  bannerPublicado: "banner.publicar",
+  bannerDespublicado: "banner.despublicar",
+  bannerBorrado: "banner.borrar",
+  bannerFotoSubida: "banner.foto",
+
   productoCreado: "producto.crear",
   productoEditado: "producto.editar",
   productoPublicado: "producto.publicar",
