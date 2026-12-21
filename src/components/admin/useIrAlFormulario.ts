@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { irHasta } from "@/components/admin/ir-hasta";
+
 /**
  * Lleva la pantalla hasta el formulario de edicion cuando se abre.
  *
@@ -29,22 +31,7 @@ export function useIrAlFormulario<E extends HTMLElement>(clave: string | number 
     const destino = caja.current;
     if (!destino) return;
 
-    /*
-     * La barra del panel es `sticky`: medida sobre la pantalla, la posicion
-     * del formulario es correcta, pero el titulo queda tapado abajo de las
-     * solapas. Se le descuenta el alto de la barra, leido del DOM y no
-     * escrito a mano, porque en un celular angosto son dos renglones.
-     */
-    const barra = document.querySelector<HTMLElement>("[data-barra-panel]");
-    const tapa = barra ? barra.offsetHeight : 0;
-    const arriba = destino.getBoundingClientRect().top + window.scrollY - tapa - 12;
-
-    window.scrollTo({
-      top: Math.max(0, arriba),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
+    irHasta(destino);
   }, [clave]);
 
   return caja;

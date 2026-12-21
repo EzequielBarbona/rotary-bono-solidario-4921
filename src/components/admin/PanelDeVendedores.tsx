@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { cuitValido, formatearCuit, soloDigitos } from "@/lib/cuit";
 import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
@@ -104,6 +105,7 @@ export function PanelDeVendedores({
   const [envio, setEnvio] = useState(tarifaEnvio === null ? "" : String(tarifaEnvio));
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   const cambiar = <C extends keyof Formulario>(clave: C, valor: Formulario[C]) =>
     setForm((f) => (f ? { ...f, [clave]: valor } : f));
@@ -211,6 +213,7 @@ export function PanelDeVendedores({
 
       {aviso && (
         <p
+          ref={cajaDelAviso}
           className={`rounded-xl px-4 py-3 text-sm ${
             aviso.bien
               ? "bg-rotary-azure/10 text-rotary-azure-dark"

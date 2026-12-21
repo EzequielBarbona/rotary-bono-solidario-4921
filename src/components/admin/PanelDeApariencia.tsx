@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import {
   CARAS,
@@ -49,6 +50,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   const form = formularios[cual] ?? { ...MARCA_DISTRITO };
   const cambiar = <C extends keyof Marca>(campo: C, valor: Marca[C]) =>
@@ -120,6 +122,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
       )}
       {aviso && (
         <p
+          ref={cajaDelAviso}
           role="status"
           className="bg-rotary-teal/10 border border-rotary-teal/40 text-rotary-ink rounded-lg px-4 py-3 text-sm font-semibold"
         >

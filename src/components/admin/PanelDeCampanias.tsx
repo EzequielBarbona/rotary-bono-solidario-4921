@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { DOCUMENTOS, type TipoDocumento } from "@/lib/campanias";
 import { pesos } from "@/lib/pesos";
@@ -216,6 +217,7 @@ export function PanelDeCampanias({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   const cambiar = <C extends keyof Form>(clave: C, valor: Form[C]) =>
     setForm((f) => (f ? { ...f, [clave]: valor } : f));
@@ -346,7 +348,7 @@ export function PanelDeCampanias({
         </p>
       )}
       {aviso && (
-        <p role="status" className="bg-rotary-teal/10 border border-rotary-teal/40 text-rotary-ink rounded-lg px-4 py-3 text-sm font-semibold">
+        <p ref={cajaDelAviso} role="status" className="bg-rotary-teal/10 border border-rotary-teal/40 text-rotary-ink rounded-lg px-4 py-3 text-sm font-semibold">
           {aviso}
         </p>
       )}

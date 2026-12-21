@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { conRecargo } from "@/lib/recargo";
 
 export type RifaEnPagos = {
@@ -40,6 +41,7 @@ export function PanelDePagos({
     if (error) return { texto: error, bien: false };
     return null;
   });
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   async function pedir(slug: string, cuerpo: Record<string, unknown>) {
     setTrabajando(slug);
@@ -107,6 +109,7 @@ export function PanelDePagos({
 
       {aviso && (
         <p
+          ref={cajaDelAviso}
           role="status"
           className={`rounded-2xl border p-4 text-sm font-semibold ${
             aviso.bien

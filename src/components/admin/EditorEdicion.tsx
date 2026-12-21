@@ -2,6 +2,7 @@
 
 import { cloneElement, isValidElement, useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
 import type { Edicion } from "@/lib/informativo";
@@ -214,6 +215,7 @@ export function EditorEdicion({
   const [verRevista, setVerRevista] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
   const [trabajando, setTrabajando] = useState(false);
   /** Lo que el servidor entendio de la planilla, antes de confirmarla. */
   const [revision, setRevision] = useState<null | {
@@ -438,7 +440,7 @@ export function EditorEdicion({
         </p>
       )}
       {aviso && (
-        <p className="border-2 border-green-700 bg-green-50 text-green-900 rounded-lg px-4 py-3 text-sm font-semibold">
+        <p ref={cajaDelAviso} className="border-2 border-green-700 bg-green-50 text-green-900 rounded-lg px-4 py-3 text-sm font-semibold">
           {aviso}
         </p>
       )}

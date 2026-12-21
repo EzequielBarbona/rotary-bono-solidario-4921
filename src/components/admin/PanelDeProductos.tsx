@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
+import { AvisoAca, AvisoArriba, type Aviso } from "@/components/admin/AvisoAca";
 
 export type VarianteEnPanel = {
   id: number;
@@ -208,7 +209,7 @@ export function PanelDeProductos({
   const [form, setForm] = useState<Formulario | null>(null);
   const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.id ?? "nuevo") : null);
   const [trabajando, setTrabajando] = useState(false);
-  const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
+  const [aviso, setAviso] = useState<Aviso | null>(null);
 
   const cambiar = <C extends keyof Formulario>(clave: C, valor: Formulario[C]) =>
     setForm((f) => (f ? { ...f, [clave]: valor } : f));
@@ -284,7 +285,17 @@ export function PanelDeProductos({
       });
       const datos = await r.json().catch(() => null);
       if (!r.ok) {
-        setAviso({ texto: datos?.error ?? "No se pudo.", bien: false });
+        /*
+         * La ruta dice de que parte del formulario es el error y el
+         * cartel se dibuja ahi, no arriba de todo: con un formulario de
+         * dos pantallas de alto, un renglon arriba es un renglon que
+         * nadie ve.
+         */
+        setAviso({
+          texto: datos?.error ?? "No se pudo.",
+          bien: false,
+          parte: typeof datos?.parte === "string" ? datos.parte : undefined,
+        });
         return null;
       }
       return datos;
@@ -384,17 +395,12 @@ export function PanelDeProductos({
         </p>
       </header>
 
-      {aviso && (
-        <p
-          className={`rounded-xl px-4 py-3 text-sm ${
-            aviso.bien
-              ? "bg-rotary-azure/10 text-rotary-azure-dark"
-              : "bg-red-50 text-red-700"
-          }`}
-        >
-          {aviso.texto}
-        </p>
-      )}
+      {/*
+        * Arriba van los que no son de ningun campo: "guardado", "borrado",
+        * el servidor que no contesta. Los del formulario se dibujan
+        * adentro, al lado de lo que hay que corregir.
+        */}
+      <AvisoArriba aviso={aviso} />
 
       {!puedeCargar && (
         <p className="rounded-xl bg-rotary-gold/15 px-4 py-3 text-sm text-rotary-ink">
@@ -433,6 +439,8 @@ export function PanelDeProductos({
             {form.id ? `Corregir ${form.nombre}` : "Un producto nuevo"}
           </h2>
 
+          <AvisoAca aviso={aviso} parte="club" />
+
           {!form.id && vendedores.length > 1 && (
             <label className={etiqueta}>
               Qué club lo vende
@@ -462,6 +470,7 @@ export function PanelDeProductos({
               placeholder="Taza del Distrito 4921"
             />
           </label>
+          <AvisoAca aviso={aviso} parte="nombre" />
 
           <label className={etiqueta}>
             Descripción{" "}
@@ -474,6 +483,7 @@ export function PanelDeProductos({
               placeholder="De cerámica, 350 ml. Lo que se junta va al fondo de becas."
             />
           </label>
+          <AvisoAca aviso={aviso} parte="descripcion" />
 
           <label className={etiqueta}>
             Precio
@@ -489,10 +499,12 @@ export function PanelDeProductos({
               En pesos, sin centavos. El envío se suma aparte.
             </span>
           </label>
+          <AvisoAca aviso={aviso} parte="precio" />
 
           {/* ----------------------------------------------------- fotos */}
           <fieldset className={caja}>
             <legend className="px-2 text-sm font-bold text-rotary-ink">Fotos</legend>
+            <AvisoAca aviso={aviso} parte="fotos" />
             {form.fotos.length === 0 && (
               <p className="text-xs text-rotary-ink/60">
                 Todavía no hay ninguna. Se puede publicar sin foto, pero no se
@@ -546,6 +558,7 @@ export function PanelDeProductos({
             <legend className="px-2 text-sm font-bold text-rotary-ink">
               Cuántos hay
             </legend>
+            <AvisoAca aviso={aviso} parte="variantes" />
 
             {!form.conVariantes ? (
               <>
@@ -799,6 +812,7 @@ export function PanelDeProductos({
                 <legend className="px-2 text-sm font-bold text-rotary-ink">
                   Cómo se entrega
                 </legend>
+                <AvisoAca aviso={aviso} parte="entrega" />
 
                 <label className="flex items-start gap-2 text-sm text-rotary-ink">
                   <input
@@ -858,6 +872,7 @@ export function PanelDeProductos({
 
                 {form.aceptaRetiroEnEventos && (
                   <div className="flex flex-col gap-2 pl-6">
+                    <AvisoAca aviso={aviso} parte="eventos" />
                     {eventos.length === 0 ? (
                       <p className="text-sm text-rotary-ink/60">
                         No hay ningún evento marcado para retirar. Se marcan en

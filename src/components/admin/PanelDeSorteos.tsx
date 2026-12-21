@@ -7,6 +7,7 @@ import {
   MODALIDADES_QUINIELA,
   modalidadQuiniela,
 } from "@/lib/quiniela-tipos";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { conCeros, faltaParaSortear, LOTERIAS } from "@/lib/sorteos-tipos";
 
 /*
@@ -76,6 +77,7 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
   const [trabajando, setTrabajando] = useState<string | null>(null);
 
   async function mandar(cuerpo: Record<string, unknown>, ok: string) {
@@ -130,6 +132,7 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
       )}
       {aviso && (
         <p
+          ref={cajaDelAviso}
           role="status"
           className="bg-rotary-teal/10 border border-rotary-teal/40 text-rotary-ink rounded-lg px-4 py-3 text-sm font-semibold"
         >

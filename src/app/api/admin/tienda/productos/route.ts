@@ -9,9 +9,17 @@ import {
   slugLibreDeProducto,
   titularDeTienda,
 } from "@/lib/tienda";
+import { parteDelCampo, type ParteDeProducto } from "@/lib/tienda-formulario";
 
-const malo = (error: string, estado = 400) =>
-  NextResponse.json({ error }, { status: estado });
+/*
+ * Cada error dice **de que parte del formulario es**, y el panel lo
+ * dibuja ahi en vez de arriba de todo. Un formulario de dos pantallas
+ * de alto con un solo renglon de error arriba es un error que no se ve:
+ * se aprieta "Guardar" abajo, el boton parece no hacer nada y la
+ * persona cree que guardo.
+ */
+const malo = (error: string, estado = 400, parte?: ParteDeProducto) =>
+  NextResponse.json({ error, parte }, { status: estado });
 
 const entero = (max: number) => z.number().int().min(0).max(max);
 
@@ -74,10 +82,19 @@ export async function POST(request: Request) {
   // ------------------------------------------------------------ guardar
   if (op === "guardar") {
     const leido = Formulario.safeParse(cuerpo?.producto);
-    if (!leido.success) return malo(leido.error.issues[0]?.message ?? "Datos inválidos.");
+    if (!leido.success) {
+      const problema = leido.error.issues[0];
+      return malo(
+        problema?.message ?? "Datos inválidos.",
+        400,
+        parteDelCampo(problema?.path?.[0])
+      );
+    }
     const d = leido.data;
 
-    if (!titularDeTienda(d.titular)) return malo("Eso no es un club ni el distrito.");
+    if (!titularDeTienda(d.titular)) {
+      return malo("Eso no es un club ni el distrito.", 400, "club");
+    }
     /*
      * El permiso se chequea contra el titular del producto y no contra
      * "tiene el permiso en algun lado": sin esto, quien carga los
@@ -92,16 +109,20 @@ export async function POST(request: Request) {
       where: { titular: d.titular },
       select: { id: true },
     });
-    if (!vendedor) return malo("Ese club todavía no está cargado como vendedor.");
+    if (!vendedor) {
+      return malo("Ese club todavía no está cargado como vendedor.", 400, "club");
+    }
 
     // Dos variantes con el mismo nombre son un error de carga, no un
     // choque de base: se avisa con el nombre en vez de un error de Prisma.
     const nombres = d.variantes.map((v) => v.nombre.toLowerCase());
     const repetido = nombres.find((n, i) => nombres.indexOf(n) !== i);
-    if (repetido) return malo(`Hay dos variantes que se llaman igual: "${repetido}".`);
+    if (repetido) {
+      return malo(`Hay dos variantes que se llaman igual: "${repetido}".`, 400, "variantes");
+    }
 
     if (d.esFisico !== false && d.aceptaRetiroEnEventos && (d.eventos ?? []).length === 0) {
-      return malo("Marcaste retiro en eventos pero no elegiste ninguno.");
+      return malo("Marcaste retiro en eventos pero no elegiste ninguno.", 400, "eventos");
     }
 
     /*
@@ -115,7 +136,7 @@ export async function POST(request: Request) {
         where: { id: { in: eventos }, habilitaRetiro: true },
       });
       if (buenos !== eventos.length) {
-        return malo("Alguno de esos eventos ya no permite retirar pedidos.");
+        return malo("Alguno de esos eventos ya no permite retirar pedidos.", 400, "eventos");
       }
     }
 
@@ -179,7 +200,8 @@ export async function POST(request: Request) {
       if (conReserva) {
         return malo(
           `No se puede sacar "${conReserva.nombre}": hay alguien comprándola en este momento.`,
-          409
+          409,
+          "variantes"
         );
       }
       // Las que alguna vez se vendieron se desactivan, no se borran: el
@@ -198,7 +220,9 @@ export async function POST(request: Request) {
         const previa = v.id ? antes.variantes.find((x) => x.id === v.id) : null;
         if (previa && v.stock < previa.reservado) {
           return malo(
-            `"${v.nombre}" tiene ${previa.reservado} reservados: el stock no puede quedar en ${v.stock}.`
+            `"${v.nombre}" tiene ${previa.reservado} reservados: el stock no puede quedar en ${v.stock}.`,
+            400,
+            "variantes"
           );
         }
       }

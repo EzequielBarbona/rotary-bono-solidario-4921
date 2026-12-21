@@ -178,6 +178,9 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/inscripciones.ts` | Las inscripciones contra la base: el código libre, los lugares tomados, confirmar, cancelar y vencer. |
 | `components/calendario/FormularioDeInscripcion.tsx` | Anotarse: cuántos lugares, la pregunta extra y con qué se paga. |
 | `components/admin/PanelDeInscripciones.tsx` | La lista de anotados: confirmar el pago, marcar quién llegó, las notas. |
+| `components/admin/AvisoAca.tsx` | **El cartel de un error, dibujado en la parte del formulario que lo causó**, y `useIrAlAviso()` para los paneles que tienen el suyo. |
+| `components/admin/ir-hasta.ts` | Mover la pantalla hasta algo, descontando la barra del panel. Lo comparten el ir al formulario y el ir al aviso. |
+| `lib/tienda-formulario.ts` | De qué parte del formulario de un producto es cada campo, **sin Prisma**: lo usa la ruta para decir dónde va el error. |
 | `lib/tarjeta-campania.tsx` | La tarjeta de WhatsApp de cualquier campaña. |
 | `components/LogoInstitucion.tsx` | El único lugar donde se dibuja el logo de una institución. |
 | `components/SiteHeader.tsx` | La barra blanca con el logo. **El logo vuelve al inicio.** |
@@ -1854,6 +1857,43 @@ Subastas, Quiénes venden, Bonos, Calendario y Distintivos.
   barra son dos renglones, no uno, así que el número no se puede escribir
   a mano.
 - Respeta `prefers-reduced-motion`.
+
+**Y el error de guardar se dibuja en la parte del formulario que lo
+causó, no arriba de todo** (`components/admin/AvisoAca.tsx`). El
+formulario de un producto tiene dos pantallas de alto: se aprieta
+"Guardar" abajo de todo, el cartel salía arriba, y desde el celular se
+lee como que el botón no hizo nada. Pasó de verdad corrigiendo un
+producto del Rotashop.
+
+- **Son dos cosas y las dos hacen falta**: el aviso va al lado del campo
+  —para saber *qué* corregir— y la pantalla se mueve hasta ahí —para
+  enterarse de que hay algo que corregir—. Con solo lo segundo, la
+  persona llega a un lugar sin saber por qué.
+- **Qué parte es lo dice la ruta, no el navegador.** La respuesta de
+  `/api/admin/tienda/productos` trae `parte` además de `error`, y de un
+  error de Zod sale del campo que falló (`parteDelCampo()` en
+  `lib/tienda-formulario.ts`). Repetir las validaciones en el
+  formulario sería tener dos opiniones sobre lo mismo, que es la regla
+  de `porQueNoEntra()` en las subastas.
+- **Lo que no es de ningún campo va arriba igual**: publicar, pausar,
+  borrar y el servidor que no contesta. Esos botones están en la lista,
+  no en el formulario, así que no hay a qué campo colgarlos.
+- **La pantalla se mueve cuando cambia el objeto, no cuando cambia el
+  texto.** Apretar "Guardar" dos veces sin corregir nada tiene que
+  volver a mover la pantalla, que es justo el caso en el que la persona
+  ya se fue para abajo a buscar el botón otra vez. Funciona porque todos
+  los paneles apagan el cartel antes de pedirle algo al servidor: el
+  aviso pasa por `null` y vuelve.
+- **Los demás paneles conservan su propio cartel y comparten solo el
+  movimiento** (`useIrAlAviso()`). El dibujo de cada uno es distinto
+  —unos en verde, otros en azul—, y unificarlos sería repintar nueve
+  pantallas para arreglar otra cosa. Lo tienen Banners, Campañas,
+  Apariencia, Sorteos, el editor del Informativo, Calendario, Subastas,
+  Quiénes venden, Cómo se cobra e Inscripciones.
+- **El cartel queda 64 px abajo de la barra y no pegado a ella**, para
+  que entre el título de la parte ("Cuántos hay", "Cómo se entrega").
+  Con el aire justo, la barra del panel se come el título y el error
+  queda sin decir de qué sección es.
 
 **Lo que cuelga de una solapa lleva la misma línea de volver que el lado
 público** (`components/VolverA.tsx`): los anotados a un evento suben al

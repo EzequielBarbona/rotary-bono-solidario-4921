@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { SubirFoto } from "@/components/admin/SubirFoto";
 import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 import {
@@ -68,6 +69,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   const cambiar = <K extends keyof Formulario>(k: K, v: Formulario[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -153,7 +155,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
         </p>
       )}
       {aviso && (
-        <p className="rounded-2xl bg-rotary-gold/20 border border-rotary-gold px-4 py-3 font-semibold text-rotary-ink">
+        <p ref={cajaDelAviso} className="rounded-2xl bg-rotary-gold/20 border border-rotary-gold px-4 py-3 font-semibold text-rotary-ink">
           {aviso}
         </p>
       )}

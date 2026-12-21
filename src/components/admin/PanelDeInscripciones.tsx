@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { pesos } from "@/lib/pesos";
 import { ESTADOS_INSCRIPCION, conGuiones } from "@/lib/inscripciones-tipos";
 import type { EstadoInscripcion } from "@/lib/inscripciones-tipos";
@@ -53,6 +54,7 @@ export function PanelDeInscripciones({
   const router = useRouter();
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
   const [buscado, setBuscado] = useState("");
   const [soloEspera, setSoloEspera] = useState(false);
   const [abierta, setAbierta] = useState<number | null>(null);
@@ -121,6 +123,7 @@ export function PanelDeInscripciones({
 
       {aviso && (
         <p
+          ref={cajaDelAviso}
           className={`rounded-2xl border-2 px-4 py-3 text-sm font-semibold ${
             aviso.bien
               ? "border-rotary-azure bg-rotary-azure/10 text-rotary-azure-dark"

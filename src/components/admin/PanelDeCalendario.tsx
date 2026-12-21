@@ -10,6 +10,7 @@ import {
   type Rama,
   type TipoEvento,
 } from "@/lib/calendario-tipos";
+import { useIrAlAviso } from "@/components/admin/AvisoAca";
 import { MODOS_INSCRIPCION, type ModoInscripcion } from "@/lib/inscripciones-tipos";
 import { useIrAlFormulario } from "@/components/admin/useIrAlFormulario";
 
@@ -182,6 +183,7 @@ export function PanelDeCalendario({
   const alFormulario = useIrAlFormulario<HTMLFormElement>(form ? (form.id ?? "nuevo") : null);
   const [trabajando, setTrabajando] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; bien: boolean } | null>(null);
+  const cajaDelAviso = useIrAlAviso(aviso);
 
   const cambiar = <C extends keyof Formulario>(clave: C, valor: Formulario[C]) =>
     setForm((f) => (f ? { ...f, [clave]: valor } : f));
@@ -318,6 +320,7 @@ export function PanelDeCalendario({
 
       {aviso && (
         <p
+          ref={cajaDelAviso}
           role="status"
           className={`rounded-2xl border p-4 text-sm font-semibold ${
             aviso.bien
