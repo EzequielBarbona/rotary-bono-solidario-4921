@@ -1,7 +1,7 @@
 import { eventosPublicados } from "@/lib/calendario";
 import { armarIcs } from "@/lib/ics";
 import { raffleConfig } from "@/lib/config";
-import { exigirSeccion } from "@/lib/secciones";
+import { desvioDeSeccion } from "@/lib/secciones";
 
 /*
  * El calendario del distrito para suscribirse desde Google, Apple u
@@ -28,10 +28,16 @@ import { exigirSeccion } from "@/lib/secciones";
  */
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("calendario");
+export async function GET(pedido: Request) {
+  /*
+   * El porton: si la seccion esta reservada y esta persona no entra, en
+   * vez de 404 se la manda al cartel de la seccion. Un archivo no puede
+   * explicar nada —lo abre un visor o el calendario del telefono—, asi
+   * que el unico lugar donde se entera de por que no lo tiene es la
+   * pantalla. Ver lib/secciones.ts.
+   */
+  const fuera = await desvioDeSeccion("calendario", "/calendario", pedido);
+  if (fuera) return fuera;
 
   const eventos = await eventosPublicados();
   const ics = armarIcs(eventos, raffleConfig.siteUrl, "Distrito Rotary 4921");

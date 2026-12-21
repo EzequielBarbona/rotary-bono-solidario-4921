@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { sesionActiva } from "@/lib/admin-auth";
 import { perfilDe } from "@/lib/perfil";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { eventoDeSlug } from "@/lib/calendario";
 import { comoCobra } from "@/lib/mercadopago";
 import { comoTitular } from "@/lib/titular";
@@ -35,7 +35,11 @@ export const dynamic = "force-dynamic";
 export default async function InscribirmePage({
   params,
 }: PageProps<"/calendario/[evento]/inscribirme">) {
-  await exigirSeccion("calendario");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("calendario");
+  if (reservada) return reservada;
 
   const { evento: slug } = await params;
   const evento = await eventoDeSlug(slug);

@@ -3,7 +3,7 @@ import { ORDEN_ESTADO, TarjetaCampania } from "@/components/TarjetaCampania";
 import { ventasDe } from "@/lib/ventas-campania";
 import { estadoDe } from "@/lib/campanias";
 import { campanias as todasLasCampanias } from "@/lib/campanias-base";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 /*
  * Las campañas de bonos, todas: las abiertas, las que vienen y las que
@@ -36,9 +36,11 @@ export const metadata = {
 };
 
 export default async function BonosPage() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("rifas");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("rifas");
+  if (reservada) return reservada;
 
   const todas = await todasLasCampanias();
   const ventas = new Map(

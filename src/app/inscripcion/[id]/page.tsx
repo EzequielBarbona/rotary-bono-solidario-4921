@@ -12,7 +12,7 @@ import { SubirComprobanteDeEntrada } from "@/components/calendario/SubirComproba
  * La entrada: el codigo que se muestra en la puerta y, mientras falte
  * pagar, a donde transferir y donde subir la captura.
  *
- * **No pasa por `exigirSeccion("calendario")`.** Es la misma razon que
+ * **No pasa por el porton de la seccion "calendario".** Es la misma razon que
  * el comprobante de un pedido: el que ya se anotó tiene que poder ver su
  * entrada aunque mañana el calendario se reserve a socios.
  *

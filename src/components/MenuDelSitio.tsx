@@ -16,9 +16,15 @@ import { seccionesQueVeo, type SeccionId } from "@/lib/secciones";
  * vende y al final la agenda.
  *
  * `secciones` es que secciones tiene que poder ver alguien para que el
- * item valga la pena: con una sola alcanza, porque la pantalla de
- * adentro filtra sus tarjetas. Sin eso, "Rotashop" llevaria a un 404
- * para el que no puede ver ni bonos ni tienda ni subastas.
+ * item este abierto: con una sola alcanza, porque la pantalla de adentro
+ * filtra sus tarjetas.
+ *
+ * **Las cerradas se listan igual, con un candado.** Antes se
+ * escondian, y esconderlas era coherente con el 404: el que no entraba
+ * no se enteraba de que la seccion existia. Desde que la pantalla
+ * explica para quien es, esconder el link es peor que mostrarlo: el
+ * socio al que le falta que le confirmen el club no tiene como
+ * enterarse de que hay un Informativo que se le va a abrir solo.
  */
 const MENU: {
   secciones: SeccionId[];
@@ -72,12 +78,14 @@ const ROTASHOP: { secciones: SeccionId[]; href: string; texto: string; tambien?:
 
 export async function MenuDelSitio() {
   const veo = await seccionesQueVeo();
-  const enlaces = MENU.filter((m) => m.secciones.some((s) => veo.has(s))).map(
-    ({ href, texto, tambien }) => ({ href, texto, tambien })
-  );
-  const rotashop = ROTASHOP.filter((m) => m.secciones.some((s) => veo.has(s))).map(
-    ({ href, texto, tambien }) => ({ href, texto, tambien })
-  );
+  const conCandado = ({ secciones, href, texto, tambien }: (typeof MENU)[number]) => ({
+    href,
+    texto,
+    tambien,
+    cerrado: !secciones.some((s) => veo.has(s)),
+  });
+  const enlaces = MENU.map(conCandado);
+  const rotashop = ROTASHOP.map(conCandado);
   return (
     <>
       <BarraDelSitio enlaces={enlaces} />

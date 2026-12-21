@@ -7,9 +7,10 @@ import { usePathname } from "next/navigation";
 /*
  * La barra con las secciones del sitio.
  *
- * Que secciones van adentro lo decide el servidor (MenuDelSitio): acá
- * solo llegan las que esta persona puede abrir, porque un link que
- * lleva a un 404 hace parecer que el sitio esta roto.
+ * Que secciones van adentro lo decide el servidor (MenuDelSitio), que
+ * ademas marca cuales estan cerradas para esta persona: esas van con un
+ * candado y llevan igual a su pantalla, que es la que explica para quien
+ * es y como se abre.
  *
  * En el celular se despliega con un boton en vez de una fila que se
  * corre al costado: con nueve secciones, una fila con scroll esconde
@@ -20,7 +21,7 @@ const SIN_BARRA = ["/admin", "/flyer", "/entrar", "/crear-cuenta"];
 export function BarraDelSitio({
   enlaces,
 }: {
-  enlaces: { href: string; texto: string; tambien?: string[] }[];
+  enlaces: { href: string; texto: string; tambien?: string[]; cerrado?: boolean }[];
 }) {
   const pathname = usePathname();
   /*
@@ -98,6 +99,17 @@ export function BarraDelSitio({
                 }`}
               >
                 {e.texto}
+                {e.cerrado ? (
+                  /*
+                   * El candado va con title y con texto para el lector de
+                   * pantalla: un emoji solo se anuncia como "candado" y no
+                   * dice de que seccion es.
+                   */
+                  <span title="Reservada" className="ml-1.5 text-xs">
+                    <span aria-hidden>🔒</span>
+                    <span className="sr-only"> (reservada)</span>
+                  </span>
+                ) : null}
               </Link>
             </li>
           ))}

@@ -11,6 +11,7 @@ import {
   usd,
 } from "@/lib/informativo";
 import { ultimaEdicion } from "@/lib/informativo-datos";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { seccionesQueVeo, veoLaSeccion } from "@/lib/secciones";
 
 /*
@@ -60,9 +61,12 @@ export default async function ComitePage() {
   /*
    * Sin Rotary, sin revista y sin calendario no queda nada que mostrar.
    * Es la misma regla que tenia esta pantalla cuando era un indice: un
-   * titulo sobre nada se lee como que se rompio.
+   * titulo sobre nada se lee como que se rompio. Va el cartel de Rotary,
+   * porque si las tres estan cerradas, Rotary lo esta.
    */
-  if (!veoRotary && !veo.has("informativo") && !veo.has("calendario")) notFound();
+  if (!veoRotary && !veo.has("informativo") && !veo.has("calendario")) {
+    return (await porticoDeSeccion("rotary")) ?? notFound();
+  }
 
   const edicion = veo.has("informativo") ? await ultimaEdicion() : null;
 

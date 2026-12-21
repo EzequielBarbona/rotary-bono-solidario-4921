@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { IndiceDeSeccion, type TarjetaDeIndice } from "@/components/IndiceDeSeccion";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { seccionesQueVeo, veoLaSeccion } from "@/lib/secciones";
 
 /*
@@ -12,7 +13,7 @@ import { seccionesQueVeo, veoLaSeccion } from "@/lib/secciones";
  * Interact: esconder la revista detras de ese cartel seria esconder lo
  * unico que hay.
  *
- * No usa `exigirSeccion("rotary")` sola: si el distrito reservara la
+ * No usa el porton de "rotary" solo: si el distrito reservara la
  * seccion Rotary pero dejara abierta la revista, el link del comite
  * desapareceria del menu sin que nadie lo haya decidido.
  */
@@ -50,7 +51,13 @@ export default async function RotaryPage() {
    */
   const hayComite = veoRotary || veo.has("informativo") || veo.has("calendario");
 
-  if (!hayComite) notFound();
+  /*
+   * Con las tres cerradas no queda nada adentro, y el cartel que va en
+   * lugar de la pantalla es el de Rotary: si las tres estan cerradas,
+   * Rotary lo esta. El notFound es el imposible, y esta para que el
+   * tipo cierre.
+   */
+  if (!hayComite) return (await porticoDeSeccion("rotary")) ?? notFound();
 
   const tarjetas: TarjetaDeIndice[] = hayComite
     ? [

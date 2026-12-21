@@ -1,7 +1,7 @@
 import { eventoDeSlug } from "@/lib/calendario";
 import { armarIcs } from "@/lib/ics";
 import { raffleConfig } from "@/lib/config";
-import { exigirSeccion } from "@/lib/secciones";
+import { desvioDeSeccion } from "@/lib/secciones";
 
 /*
  * Un solo evento, para el boton "Agregar al calendario".
@@ -22,14 +22,21 @@ import { exigirSeccion } from "@/lib/secciones";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _pedido: Request,
+  pedido: Request,
   { params }: { params: Promise<{ evento: string }> }
 ) {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("calendario");
-
   const { evento } = await params;
+
+  /*
+   * El porton: si la seccion esta reservada y esta persona no entra, en
+   * vez de 404 se la manda al cartel de la seccion. Un archivo no puede
+   * explicar nada —lo abre un visor o el calendario del telefono—, asi
+   * que el unico lugar donde se entera de por que no lo tiene es la
+   * pantalla. Ver lib/secciones.ts.
+   */
+  const fuera = await desvioDeSeccion("calendario", `/calendario/${evento}`, pedido);
+  if (fuera) return fuera;
+
   const e = await eventoDeSlug(evento);
   // Igual que la pagina: sin publicar no existe para nadie de afuera.
   if (!e || !e.publicado) return new Response("No existe.", { status: 404 });

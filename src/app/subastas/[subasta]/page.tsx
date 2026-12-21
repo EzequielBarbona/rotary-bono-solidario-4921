@@ -14,7 +14,7 @@ import {
 import { vendedorDeTitular } from "@/lib/tienda";
 import { formatArtDayTime } from "@/lib/dates";
 import { FormularioDeOferta } from "@/components/subastas/FormularioDeOferta";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 /*
  * Una subasta, con su formulario.
@@ -27,10 +27,6 @@ import { exigirSeccion } from "@/lib/secciones";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/subastas/[subasta]">) {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("subastas");
-
   const { subasta } = await params;
   const s = await subastaDeSlug(subasta);
   if (!s) return {};
@@ -46,6 +42,15 @@ export async function generateMetadata({ params }: PageProps<"/subastas/[subasta
 }
 
 export default async function SubastaPage({ params }: PageProps<"/subastas/[subasta]">) {
+  /*
+   * El porton va aca y no en `generateMetadata`, que no puede devolver
+   * un cartel: lo unico que devuelve es el titulo de la pestaña y la
+   * vista previa de WhatsApp. Es la misma leccion que
+   * `generateStaticParams`, que tampoco era el lugar.
+   */
+  const reservada = await porticoDeSeccion("subastas");
+  if (reservada) return reservada;
+
   const { subasta } = await params;
   const s = await subastaDeSlug(subasta);
   // Una en borrador o cancelada da 404, igual que un evento sin publicar:

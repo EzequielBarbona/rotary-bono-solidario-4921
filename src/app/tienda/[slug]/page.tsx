@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EnlaceAlCarrito } from "@/components/tienda/EnlaceAlCarrito";
 import { notFound } from "next/navigation";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { formatArtDayTime } from "@/lib/dates";
 import { pesos } from "@/lib/pesos";
 import {
@@ -45,7 +45,11 @@ export async function generateMetadata({ params }: PageProps<"/tienda/[slug]">) 
 }
 
 export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]">) {
-  await exigirSeccion("tienda");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("tienda");
+  if (reservada) return reservada;
   await liberarPedidosVencidos();
 
   const { slug } = await params;

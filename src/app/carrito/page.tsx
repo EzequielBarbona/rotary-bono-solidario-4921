@@ -1,4 +1,4 @@
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { PantallaCarrito } from "@/components/tienda/PantallaCarrito";
 
 /*
@@ -16,7 +16,11 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CarritoPage() {
-  await exigirSeccion("tienda");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("tienda");
+  if (reservada) return reservada;
 
   return (
     <main className="flex-1 flex flex-col">

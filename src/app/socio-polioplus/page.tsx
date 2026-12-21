@@ -14,7 +14,7 @@ import { MisAportesPolioPlus } from "@/components/polioplus/MisAportesPolioPlus"
 /*
  * Hacerse socio PolioPlus.
  *
- * No pasa por `exigirSeccion`: el compromiso es con La Fundacion
+ * No pasa por el porton de ninguna seccion: el compromiso es con La Fundacion
  * Rotaria y no con una seccion del sitio, y el dia que el distrito
  * reserve la tienda a socios verificados el que quiere aportar para
  * erradicar la polio no tiene por que quedar afuera.

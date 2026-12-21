@@ -11,7 +11,7 @@ import {
 } from "@/lib/calendario";
 import { formatArtDiaLargo, formatArtDate, paraInputHora } from "@/lib/dates";
 import { AgregarAlCalendario } from "@/components/calendario/AgregarAlCalendario";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { pesos } from "@/lib/pesos";
 import {
   entradasTomadas,
@@ -55,8 +55,10 @@ export async function generateMetadata({ params }: PageProps<"/calendario/[event
 
 export default async function EventoPage({ params }: PageProps<"/calendario/[evento]">) {
   // El porton: si esta seccion esta reservada y esta persona no entra,
-  // contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("calendario");
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("calendario");
+  if (reservada) return reservada;
 
   const { evento } = await params;
   const e = await eventoDeSlug(evento);

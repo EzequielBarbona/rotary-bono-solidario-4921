@@ -32,7 +32,7 @@ export * from "@/lib/marca-tipos";
  * Que cualquiera pueda editar esa cookie **no abre nada**: lo unico que
  * consigue es ver su propia pantalla con el logo de Interact. El dia que
  * una cara mostrara algo reservado, esto pasaria a estar mal; por eso lo
- * que se esconde o se abre lo sigue decidiendo `exigirSeccion()`, que
+ * que se esconde o se abre lo sigue decidiendo el porton de la seccion, que
  * mira la sesion.
  */
 

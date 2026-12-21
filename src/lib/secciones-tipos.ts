@@ -194,3 +194,109 @@ export function comoSeLee(acceso: Acceso): string {
           .join(" y ");
   return `${quienes}${acceso.soloSocios ? ", solo socios" : ""}`;
 }
+
+/**
+ * Por que esta persona no ve una seccion reservada.
+ *
+ * El cartel tiene que decir dos cosas distintas: para quien es la
+ * seccion (eso lo dice `comoSeLee`) y que le falta a *esta* persona,
+ * que no es lo mismo para el que no entro que para el que se declaro y
+ * espera que lo confirmen. Sin el motivo, el unico cartel posible es
+ * "no podes ver esto", que no dice que hacer.
+ */
+export type MotivoCerrada =
+  | "sin-cuenta"
+  | "sin-declarar"
+  | "a-confirmar"
+  | "rechazado"
+  | "otra-rama"
+  | "solo-socios";
+
+/**
+ * Cual de los seis motivos es. `null` si en realidad la ve.
+ *
+ * Corre la misma `puedeVerSeccion` que el porton en vez de repetir la
+ * regla al reves: dos funciones que opinan sobre lo mismo son un cartel
+ * que explica por que no entra alguien que si entraba.
+ */
+export function porQueNoVeo(
+  acceso: Acceso,
+  pertenencia: Pertenencia | null,
+  haySesion: boolean
+): MotivoCerrada | null {
+  if (puedeVerSeccion(acceso, pertenencia)) return null;
+  // Sin pertenencia con sesion es la llave de emergencia del panel, que
+  // no es la cuenta de nadie: lo que le falta tambien es entrar.
+  if (!haySesion || !pertenencia) return "sin-cuenta";
+  if (pertenencia.estado === "RECHAZADO") return "rechazado";
+  if (pertenencia.estado === "DECLARADO") return "a-confirmar";
+  if (pertenencia.estado === "SIN_DECLARAR" || !pertenencia.rama) {
+    return "sin-declarar";
+  }
+  if (acceso.ramas.length > 0 && !acceso.ramas.includes(pertenencia.rama)) {
+    return "otra-rama";
+  }
+  return "solo-socios";
+}
+
+/**
+ * Que le falta a la persona, y a donde mandarla.
+ *
+ * `entrar` es el boton de iniciar sesion y `cuenta` el link a
+ * /mi-cuenta: son dos destinos distintos y ninguno sirve para los seis
+ * motivos. Al que ya se declaro y espera no se lo manda a ningun lado,
+ * porque no hay nada que pueda hacer.
+ */
+export const MOTIVOS: Record<
+  MotivoCerrada,
+  { detalle: string; entrar?: true; cuenta?: true }
+> = {
+  "sin-cuenta": {
+    detalle:
+      "Para saber si te toca, el sitio necesita saber quién sos. Iniciá sesión con tu cuenta; si todavía no tenés, se crea en un minuto.",
+    entrar: true,
+  },
+  "sin-declarar": {
+    detalle:
+      "Tu cuenta todavía no dice a qué club pertenecés. Declaralo en tu cuenta y alguien de tu club o del distrito lo confirma.",
+    cuenta: true,
+  },
+  "a-confirmar": {
+    detalle:
+      "Ya declaraste tu club y falta que alguien de tu club o del distrito lo confirme. Apenas lo confirmen, esta sección se abre sola.",
+  },
+  rechazado: {
+    detalle:
+      "No pudimos confirmar lo que declaraste. Si es un error, escribile a alguien del comité del distrito y lo revisamos.",
+    cuenta: true,
+  },
+  "otra-rama": {
+    detalle:
+      "Tu pertenencia está confirmada, pero esta sección es de otra rama de la familia rotaria.",
+  },
+  "solo-socios": {
+    detalle:
+      "Esta sección es solo para socios y tu cuenta figura como aspirante. Cuando te asocies y lo confirmen, se abre sola.",
+  },
+};
+
+/**
+ * Para quien es la seccion, escrito para el que la mira.
+ *
+ * No alcanza con `comoSeLee`, que esta escrita para el panel: pegada
+ * atras de "es solo visible para" queda "para Rotary y Rotaract, solo
+ * socios", con un "solo" repetido y sin decir quienes son. Aca se
+ * nombra a las personas —"los socios de Rotary y Rotaract"— que es lo
+ * que la persona necesita para saber si es una de ellas.
+ */
+export function paraQuienEs(acceso: Acceso): string {
+  if (acceso.publico) return "todo el mundo";
+  const ramas =
+    acceso.ramas.length === 0
+      ? "Rotary, Rotaract e Interact"
+      : acceso.ramas
+          .map((r) => RAMAS.find((d) => d.id === r)?.nombre ?? r)
+          .join(" y ");
+  const quienes = acceso.soloSocios ? "los socios" : "los socios y aspirantes";
+  return `${quienes} de ${ramas}`;
+}

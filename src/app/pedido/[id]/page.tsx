@@ -13,7 +13,7 @@ import { EsperandoPago } from "@/components/tienda/EsperandoPago";
  * —si paga por transferencia— a donde transferir y donde subir la
  * captura.
  *
- * **No pasa por `exigirSeccion("tienda")`.** Es la misma razon que el
+ * **No pasa por el porton de la seccion "tienda".** Es la misma razon que el
  * boton de arrepentimiento: el que ya compro tiene que poder ver su
  * pedido aunque mañana la tienda se reserve a socios.
  *

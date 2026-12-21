@@ -1,14 +1,16 @@
 import { notFound } from "next/navigation";
 import { edicionPorSlug } from "@/lib/informativo-datos";
 import { pdfDelInformativo, nombreDelArchivo } from "@/lib/informativo-pdf";
-import { exigirSeccion } from "@/lib/secciones";
+import { desvioDeSeccion } from "@/lib/secciones";
 
 /*
  * El Informativo en A4, para bajar y mandar por WhatsApp.
  *
- * Pasa por el mismo porton que la pantalla (`exigirSeccion`): si manana
- * el distrito reserva el Informativo a socios, el PDF no puede ser la
- * puerta de atras que lo deja a la vista de cualquiera.
+ * Pasa por el mismo porton que la pantalla: si manana el distrito
+ * reserva el Informativo a socios, el PDF no puede ser la puerta de
+ * atras que lo deja a la vista de cualquiera. Como es un archivo y no
+ * una pantalla, el porton no dibuja el cartel: manda a la edicion, que
+ * es la que lo dibuja.
  *
  * No se cachea. Se arma en el momento, como la pantalla, y por el mismo
  * motivo: una edicion corregida que sigue bajandose vieja es peor que
@@ -18,12 +20,14 @@ import { exigirSeccion } from "@/lib/secciones";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  pedido: Request,
   { params }: RouteContext<"/informativo/[edicion]/revista.pdf">
 ) {
-  await exigirSeccion("informativo");
-
   const { edicion } = await params;
+
+  const fuera = await desvioDeSeccion("informativo", `/informativo/${edicion}`, pedido);
+  if (fuera) return fuera;
+
   const e = await edicionPorSlug(edicion);
   if (!e) notFound();
 

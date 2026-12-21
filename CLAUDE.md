@@ -146,8 +146,9 @@ Otros lugares que conviene conocer antes de tocar:
 | `lib/perfil-tipos.ts` | Los datos de la persona en funciones puras y sin Prisma: qué falta, las iniciales. |
 | `lib/perfil.ts` | Leer y guardar el perfil. |
 | `lib/mi-cuenta.ts` | **Lo suyo**: los bonos, los pedidos, las entradas y las ofertas de una persona, buscados por correo. |
-| `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista de secciones y la regla. |
-| `lib/secciones.ts` | Lo configurado en el panel y el portón `exigirSeccion()`. |
+| `lib/secciones-tipos.ts` | **Quién ve cada sección**, en funciones puras y sin Prisma: la lista, la regla, y por qué alguien se queda afuera. |
+| `lib/secciones.ts` | Lo configurado en el panel, el estado de cada sección y el desvío de los archivos. |
+| `components/SeccionCerrada.tsx` | **El cartel de una sección reservada y el portón `porticoDeSeccion()`**, que lo devuelve en lugar de la pantalla. |
 | `components/MenuDelSitio.tsx` | La barra de arriba: qué secciones se ofrecen y en qué orden. |
 | `components/IndiceDeSeccion.tsx` | El molde de las páginas índice (Rotary, Intercambios y becas). |
 | `components/BarraDeRotashop.tsx` | La segunda línea de la barra: "Tienda y subastas" y "Bonos". |
@@ -1476,10 +1477,20 @@ Rotaract, solo socios" y "cualquiera de la familia" son dos
 combinaciones de los mismos campos, y con una lista de categorías habría
 que inventar una por cada cruce.
 
-- **El que no entra no ve nada.** La pantalla da 404, no un cartel de
-  "esto es para socios", y el link tampoco se dibuja en la portada. Un
-  cartel le avisaría a cualquiera que el distrito tiene una revista con
-  los números de cada club, que es justo lo que se quiso reservar.
+- **El que no entra ve un cartel, no un 404.** Dice para quién es la
+  sección —"esta sección es solo visible para los socios de Rotary y
+  Rotaract"— y qué le falta a quien está mirando, que no es lo mismo
+  para el que no inició sesión que para el que declaró su club y espera
+  que se lo confirmen. Con sesión sin empezar, un botón para entrar.
+  **Antes daba 404 y el cambio tiene un costo que se asumió**: el cartel
+  le avisa a cualquiera que el distrito tiene una revista. Lo que sigue
+  sin salir es lo que hay adentro, que es lo reservado, y a cambio el
+  socio al que le falta la confirmación entiende por qué no entra en vez
+  de creer que el sitio está roto.
+- **Y el link se dibuja igual, con un candado.** Esconderlo era
+  coherente con el 404; con el cartel es peor que mostrarlo, porque el
+  que se queda afuera no tiene cómo enterarse de que hay una sección que
+  se le va a abrir sola cuando le confirmen el club.
 - **Lo que no está configurado está abierto.** Es la decisión importante
   de todo esto: con "reservada" por omisión, agregar una sección nueva
   la dejaría invisible para todos hasta que alguien se acuerde de ir al
@@ -1523,10 +1534,34 @@ pantalla del panel directamente no la usa (`accesosFrescos()`) y le
 avisa a la persona que el cambio tarda hasta medio minuto en verse.
 
 El portón es una línea arriba de todo en cada pantalla:
-`await exigirSeccion("informativo")`. Para esconder los links está
-`seccionesQueVeo()`, que es lo que usan la portada y la barra de
-arriba: ofrecer un link que lleva a un 404 hace parecer que el sitio
-está roto.
+
+```ts
+const reservada = await porticoDeSeccion("informativo");
+if (reservada) return reservada;
+```
+
+Devuelve el cartel o `null`, y **no llama a `notFound()`: la URL se
+conserva**, así que el que entró por un link de WhatsApp recarga después
+de iniciar sesión y ya está adentro. El cartel lo dibuja
+`components/SeccionCerrada.tsx`, que es donde vive esa función porque
+devuelve JSX.
+
+- **Las rutas de la API siguen contestando 404 o JSON** (`veoLaSeccion`):
+  un cartel adentro de un JSON no lo lee nadie.
+- **Los archivos que se bajan —el PDF de la revista y los dos `.ics`—
+  redirigen al cartel** (`desvioDeSeccion`). Un archivo no puede
+  explicar nada: lo abre un visor o el calendario del teléfono, así que
+  el único lugar donde el que apretó "bajar la revista" se entera de por
+  qué no la tiene es la pantalla.
+- **Por qué no está escrita la razón en el código**: el motivo
+  (`porQueNoVeo()` en `lib/secciones-tipos.ts`) corre la misma
+  `puedeVerSeccion()` que el portón en vez de repetir la regla al revés.
+  Dos funciones que opinan sobre lo mismo son un cartel que le explica a
+  alguien por qué no entra justo cuando sí entraba.
+
+`seccionesQueVeo()` es lo que usan la portada y la barra de arriba: la
+portada esconde los bloques que no tienen nada adentro y la barra marca
+con candado las secciones cerradas.
 
 ### La barra de secciones y las que todavía no tienen contenido
 
@@ -2253,7 +2288,12 @@ Para dar de alta los números de una campaña nueva:
   error no nombra la seccion sino "Failed to collect page data". El
   porton es una linea arriba de todo **en el componente de la pagina**,
   que es lo que corre por pedido; `generateStaticParams` se fue, porque
-  en una pagina dinamica no prerenderiza nada.
+  en una pagina dinamica no prerenderiza nada. **Y `generateMetadata`
+  tampoco es el lugar**: lo tenian `/subastas/[subasta]` y
+  `/comprar/[campania]`, y andaba por lo mismo —corre por pedido—, pero
+  lo unico que esa funcion puede devolver es el titulo de la pestaña. El
+  dia que el porton paso a devolver un cartel en vez de llamar a
+  `notFound()`, ahi no habia donde ponerlo.
 - **`npx tsc --noEmit` puede tirar errores de `.next/types`** por rutas de
   otra rama. Son tipos generados, no errores reales: mirá si el archivo
   está bajo `.next/`.

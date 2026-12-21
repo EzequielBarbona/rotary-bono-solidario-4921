@@ -6,7 +6,7 @@ import { FormularioArrepentimiento } from "@/components/tienda/FormularioArrepen
 /*
  * El boton de arrepentimiento.
  *
- * **No pasa por `exigirSeccion("tienda")`**, y no es un olvido: la
+ * **No pasa por el porton de la seccion "tienda"**, y no es un olvido: la
  * Resolucion 424/2020 obliga a que este accesible desde la pagina
  * principal, y si la tienda se reservara a socios el que ya compro
  * cuando estaba abierta se quedaria sin poder arrepentirse. El porton

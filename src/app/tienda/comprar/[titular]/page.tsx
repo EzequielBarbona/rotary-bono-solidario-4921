@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { sesionActiva } from "@/lib/admin-auth";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { perfilDe } from "@/lib/perfil";
 import { comoTitular } from "@/lib/titular";
 import { comoCobra } from "@/lib/mercadopago";
@@ -28,7 +28,11 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ComprarPage({ params }: PageProps<"/tienda/comprar/[titular]">) {
-  await exigirSeccion("tienda");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("tienda");
+  if (reservada) return reservada;
 
   const { titular: crudo } = await params;
   const titular = comoTitular(decodeURIComponent(crudo));

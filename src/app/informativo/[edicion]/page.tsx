@@ -3,7 +3,7 @@ import { RevistaEdicion } from "@/components/informativo/RevistaEdicion";
 import { VolverA } from "@/components/VolverA";
 import { pdfDeEdicion } from "@/lib/informativo";
 import { edicionPorSlug, edicionesPublicadas } from "@/lib/informativo-datos";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 /*
  * Una edicion del Informativo, tal como la ve el distrito.
@@ -49,8 +49,10 @@ export async function generateMetadata({ params }: PageProps<"/informativo/[edic
 
 export default async function EdicionPage({ params }: PageProps<"/informativo/[edicion]">) {
   // El porton: si esta seccion esta reservada y esta persona no entra,
-  // contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("informativo");
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("informativo");
+  if (reservada) return reservada;
 
   const { edicion } = await params;
   const e = await edicionPorSlug(edicion);

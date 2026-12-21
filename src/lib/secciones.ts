@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { conMemoriaCorta } from "@/lib/memoria-corta";
 import { ACCION, registrar, type Actor } from "@/lib/auditoria";
@@ -8,10 +7,11 @@ import {
   ABIERTA,
   SECCIONES,
   comoAcceso,
-  puedeVerSeccion,
+  porQueNoVeo,
   seccion,
   siempreAbierta,
   type Acceso,
+  type MotivoCerrada,
   type SeccionId,
 } from "@/lib/secciones-tipos";
 
@@ -115,40 +115,63 @@ export async function guardarAcceso(
 }
 
 /**
- * Si quien esta mirando ahora ve esa seccion.
+ * Que ve esta persona de esa seccion, y si no la ve, por que.
+ *
+ * El porton necesita el motivo y no un si/no: el cartel dice para quien
+ * es la seccion y que le falta a quien esta mirando, y eso se sabe aca,
+ * que es el unico lugar donde estan juntos lo configurado y la
+ * pertenencia leida de la base.
  *
  * El que tiene el permiso de panel de esa seccion entra siempre, sea o
  * no socio: el primero que se queda afuera de una seccion reservada es
  * justamente el que la carga, y no poder ver lo que uno acaba de
  * publicar es la clase de cosa que hace pensar que se rompio algo.
  */
-export async function veoLaSeccion(id: SeccionId): Promise<boolean> {
+export async function estadoDeSeccion(id: SeccionId): Promise<EstadoDeSeccion> {
   const acceso = await accesoDe(id);
-  if (acceso.publico) return true;
+  if (acceso.publico) return { entra: true };
 
   const sesion = await sesionActiva();
-  if (!sesion) return false;
-  if (puedeSinAcotar(sesion, seccion(id).permiso)) return true;
-  if (!sesion.usuarioId) return false;
+  if (sesion && puedeSinAcotar(sesion, seccion(id).permiso)) return { entra: true };
 
-  const persona = await prisma.usuario.findUnique({
-    where: { id: sesion.usuarioId },
-    select: { rama: true, vinculo: true, club: true, vinculoEstado: true },
-  });
-  return puedeVerSeccion(acceso, persona ? pertenenciaDe(persona) : null);
+  const persona =
+    sesion?.usuarioId != null
+      ? await prisma.usuario.findUnique({
+          where: { id: sesion.usuarioId },
+          select: { rama: true, vinculo: true, club: true, vinculoEstado: true },
+        })
+      : null;
+  const pertenencia = persona ? pertenenciaDe(persona) : null;
+
+  const motivo = porQueNoVeo(acceso, pertenencia, sesion !== null);
+  return motivo === null ? { entra: true } : { entra: false, acceso, motivo };
+}
+
+export type EstadoDeSeccion =
+  | { entra: true }
+  | { entra: false; acceso: Acceso; motivo: MotivoCerrada };
+
+/** Si quien esta mirando ahora ve esa seccion. */
+export async function veoLaSeccion(id: SeccionId): Promise<boolean> {
+  return (await estadoDeSeccion(id)).entra;
 }
 
 /**
- * El porton de una pantalla publica: una linea arriba de todo.
+ * El porton de un archivo que se baja: el PDF de la revista y los .ics.
  *
- * Contesta 404 y no un cartel de "esto es para socios", porque fue la
- * decision tomada: el que no entra no se entera de que la seccion
- * existe. Un cartel ademas le diria a cualquiera que el distrito tiene
- * una revista con los numeros de cada club, que es justo lo que se
- * quiso reservar.
+ * Manda al cartel de la seccion en vez de contestar 404. Un archivo no
+ * puede explicar nada —lo abre un visor, o el calendario del
+ * telefono—, asi que la unica forma de que el que apreto "bajar la
+ * revista" se entere de por que no la tiene es dejarlo en la pantalla
+ * que lo explica.
  */
-export async function exigirSeccion(id: SeccionId): Promise<void> {
-  if (!(await veoLaSeccion(id))) notFound();
+export async function desvioDeSeccion(
+  id: SeccionId,
+  destino: string,
+  pedido: Request
+): Promise<Response | null> {
+  if (await veoLaSeccion(id)) return null;
+  return Response.redirect(new URL(destino, pedido.url), 303);
 }
 
 /** Las secciones que ve quien esta mirando. Para esconder los links. */

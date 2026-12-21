@@ -29,16 +29,18 @@ import {
   RECORDATORIO,
   SORTEO,
 } from "@/lib/copy";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 // El contador de vacunas tiene que reflejar las ordenes en tiempo real,
 // no un valor congelado en el build.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("rifas");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("rifas");
+  if (reservada) return reservada;
 
   // Lo que se publico del sorteo, si ya se publico. Con memoria corta
   // adentro: la pagina es force-dynamic y esto es una consulta mas por

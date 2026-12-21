@@ -1,5 +1,5 @@
 import { EnPreparacion } from "@/components/EnPreparacion";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 /*
  * Interact en el Distrito 4921.
@@ -30,7 +30,11 @@ export const metadata = {
 };
 
 export default async function InteractPage() {
-  await exigirSeccion("interact");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("interact");
+  if (reservada) return reservada;
 
   return (
     <EnPreparacion

@@ -31,7 +31,7 @@ const RAICES = [
 export function BarraDeRotashop({
   entradas,
 }: {
-  entradas: { href: string; texto: string; tambien?: string[] }[];
+  entradas: { href: string; texto: string; tambien?: string[]; cerrado?: boolean }[];
 }) {
   const pathname = usePathname();
   const bajo = (p: string) => pathname === p || pathname?.startsWith(`${p}/`);
@@ -63,6 +63,12 @@ export function BarraDeRotashop({
               }`}
             >
               {e.texto}
+              {e.cerrado ? (
+                <span title="Reservada" className="ml-1.5 text-xs">
+                  <span aria-hidden>🔒</span>
+                  <span className="sr-only"> (reservada)</span>
+                </span>
+              ) : null}
             </Link>
           );
         })}

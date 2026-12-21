@@ -7,7 +7,7 @@ import {
   usd,
 } from "@/lib/informativo";
 import { edicionesPublicadas } from "@/lib/informativo-datos";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { VolverA } from "@/components/VolverA";
 
 /*
@@ -40,9 +40,11 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function InformativoPage() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("informativo");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("informativo");
+  if (reservada) return reservada;
 
   const [ultima, ...anteriores] = await edicionesPublicadas();
 

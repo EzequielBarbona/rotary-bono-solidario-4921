@@ -11,7 +11,7 @@ import { ventasDe } from "@/lib/ventas-campania";
 import { cierreDe } from "@/lib/cierre";
 import { formatArtDayTime } from "@/lib/dates";
 import { formatArs } from "@/lib/format";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 import { ganadorPublicado } from "@/lib/sorteos";
 
 /*
@@ -66,8 +66,10 @@ export async function generateMetadata({ params }: PageProps<"/bono/[campania]">
 
 export default async function PaginaDeBono({ params }: PageProps<"/bono/[campania]">) {
   // El porton: si esta seccion esta reservada y esta persona no entra,
-  // contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("rifas");
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("rifas");
+  if (reservada) return reservada;
 
   const { campania: slug } = await params;
   const campania = await campaniaDe(slug);

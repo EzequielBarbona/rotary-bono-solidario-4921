@@ -14,7 +14,7 @@ import {
 import { ListaDeEventos, type EventoEnLista } from "@/components/calendario/ListaDeEventos";
 import { Suscribirse } from "@/components/calendario/Suscribirse";
 import { raffleConfig } from "@/lib/config";
-import { exigirSeccion } from "@/lib/secciones";
+import { porticoDeSeccion } from "@/components/SeccionCerrada";
 
 /*
  * El calendario del distrito: lo que viene primero y lo que ya paso
@@ -53,9 +53,11 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CalendarioPage() {
-  // El porton: si esta seccion esta reservada y esta persona no
-  // entra, contesta 404. Ver lib/secciones.ts.
-  await exigirSeccion("calendario");
+  // El porton: si esta seccion esta reservada y esta persona no entra,
+  // en lugar de la pantalla va el cartel que dice para quien es. Ver
+  // components/SeccionCerrada.tsx.
+  const reservada = await porticoDeSeccion("calendario");
+  if (reservada) return reservada;
 
   const todos = await eventosPublicados();
   const ahora = new Date();
