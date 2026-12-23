@@ -95,7 +95,7 @@ export function AdminLogin({
         </h1>
 
         {error && (
-          <p role="alert" className="text-red-600 text-sm font-semibold">
+          <p role="alert" className="text-red-700 text-sm font-semibold">
             {error}
           </p>
         )}
@@ -155,7 +155,7 @@ export function AdminLogin({
             justo la pantalla del que no puede entrar. */}
         <a
           href={conClaveSuelta ? "/admin" : "/admin?clave=1"}
-          className="self-center text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
+          className="self-center text-xs text-rotary-ink/75 hover:text-rotary-azure hover:underline"
         >
           {conClaveSuelta
             ? "Entrar con mi usuario y contraseña"

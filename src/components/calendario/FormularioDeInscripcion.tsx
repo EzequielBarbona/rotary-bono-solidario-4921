@@ -102,7 +102,7 @@ export function FormularioDeInscripcion({
             </option>
           ))}
         </select>
-        <span className="font-normal text-foreground/70">
+        <span className="font-normal text-foreground/75">
           Si venís con alguien más, anotalos acá y no de nuevo: así quedan juntos
           en la lista de la puerta.
         </span>
@@ -138,7 +138,7 @@ export function FormularioDeInscripcion({
                 />
                 <span>
                   <span className="font-semibold">Transferencia</span>
-                  <span className="block text-foreground/70">
+                  <span className="block text-foreground/75">
                     Te damos el alias en la pantalla siguiente y subís la captura.
                     Lo confirma una persona.
                   </span>
@@ -156,7 +156,7 @@ export function FormularioDeInscripcion({
                 />
                 <span>
                   <span className="font-semibold">Mercado Pago</span>
-                  <span className="block text-foreground/70">
+                  <span className="block text-foreground/75">
                     Se confirma solo.
                     {recargoPorciento > 0 && ` Tiene ${recargoPorciento}% de recargo.`}{" "}
                     El lugar queda reservado 30 minutos.

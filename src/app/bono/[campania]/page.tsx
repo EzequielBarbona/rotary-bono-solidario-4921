@@ -251,7 +251,7 @@ export default async function PaginaDeBono({ params }: PageProps<"/bono/[campani
             ["Cada número", formatArs(campania.precioArs)],
           ].map(([titulo, valor]) => (
             <div key={titulo} className="bg-white rounded-2xl px-4 py-3 shadow-sm">
-              <dt className="text-xs uppercase tracking-wide text-foreground/60">{titulo}</dt>
+              <dt className="text-xs uppercase tracking-wide text-foreground/75">{titulo}</dt>
               <dd className="font-semibold leading-snug">{valor}</dd>
             </div>
           ))}
@@ -262,7 +262,7 @@ export default async function PaginaDeBono({ params }: PageProps<"/bono/[campani
          * a quien le esta comprando antes de transferir, y en un bono de
          * un club eso no sale de ningun otro lado de la pantalla.
          */}
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           Organiza {fila ? organizaDe(fila.titular) : "el Distrito 4921"}. El bono se
           paga por transferencia a la cuenta de {campania.cuenta.titular}: los datos
           para transferir y el lugar para subir el comprobante aparecen al final de la

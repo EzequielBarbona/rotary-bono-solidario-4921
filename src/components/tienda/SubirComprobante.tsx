@@ -59,7 +59,7 @@ export function SubirComprobante({ pedidoId }: { pedidoId: number }) {
       </label>
 
       {error && (
-        <p className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
+        <p role="alert" className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
           {error}
         </p>
       )}

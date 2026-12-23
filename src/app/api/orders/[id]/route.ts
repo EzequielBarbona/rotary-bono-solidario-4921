@@ -8,6 +8,10 @@ import { prisma } from "@/lib/prisma";
  * correlativos, asi que cualquiera puede pedir /api/orders/7. Devolver la
  * orden entera dejaba salir por ahi el CUIT, el telefono y hasta la
  * imagen del comprobante de transferencia de otra persona.
+ *
+ * El nombre y el correo tampoco van, y estuvieron: la pantalla no los
+ * dibuja, asi que lo unico que hacian era dejar juntar los correos de
+ * todos los compradores contando de uno en uno.
  */
 export async function GET(
   _request: Request,
@@ -23,12 +27,11 @@ export async function GET(
     where: { id: orderId },
     select: {
       id: true,
-      buyerName: true,
-      buyerEmail: true,
       buyerClub: true,
       ticketCount: true,
       totalAmount: true,
       status: true,
+      medioPago: true,
       tickets: { select: { number: true }, orderBy: { number: "asc" } },
     },
   });

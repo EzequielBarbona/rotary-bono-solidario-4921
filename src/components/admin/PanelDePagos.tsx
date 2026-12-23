@@ -100,7 +100,7 @@ export function PanelDePagos({
     <main className="max-w-3xl w-full mx-auto px-4 py-8 flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">Cómo se cobra</h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           Todo bono cobra por transferencia al alias, que no paga comisión y la confirma
           una persona mirando el comprobante. Además puede aceptar Mercado Pago, que se
           confirma solo: la plata cae en la cuenta del club, nunca en una del distrito.
@@ -170,7 +170,7 @@ function Rifa({
     <section className="rounded-2xl bg-white border border-rotary-ink/10 p-5 flex flex-col gap-4">
       <h2 className="font-extrabold text-rotary-azure-dark">{rifa.nombre}</h2>
 
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         Transferencia a <strong>{rifa.alias}</strong> — {pesos(rifa.precio)} el número, sin
         comisión.
       </p>
@@ -179,7 +179,7 @@ function Rifa({
         <>
           <p className="text-sm">
             Mercado Pago: <strong>{rifa.cuenta.apodo ?? rifa.cuenta.mpUserId}</strong>
-            <span className="text-rotary-ink/55">
+            <span className="text-rotary-ink/75">
               {" "}
               · la conectó {rifa.cuenta.conectadaPor}
             </span>
@@ -213,7 +213,7 @@ function Rifa({
                 </button>
               )}
             </div>
-            <p className="text-xs text-rotary-ink/55 text-pretty">
+            <p className="text-xs text-rotary-ink/75 text-pretty">
               {numero > 0 && valido ? (
                 <>
                   Por Mercado Pago el número sale{" "}
@@ -251,7 +251,7 @@ function Rifa({
         </>
       ) : (
         <div className="flex flex-col gap-3 border-t border-rotary-ink/10 pt-4">
-          <p className="text-sm text-rotary-ink/70">
+          <p className="text-sm text-rotary-ink/75">
             Este bono todavía no acepta Mercado Pago.
           </p>
           {rifa.puedeConectar ? (
@@ -264,7 +264,7 @@ function Rifa({
               {trabajando ? "Abriendo Mercado Pago…" : "Conectar Mercado Pago"}
             </button>
           ) : (
-            <p className="text-xs text-rotary-ink/55">
+            <p className="text-xs text-rotary-ink/75">
               No tenés permiso para conectar la cuenta de este bono.
             </p>
           )}

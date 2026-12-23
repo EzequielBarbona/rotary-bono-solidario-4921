@@ -166,7 +166,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
           Las que hay
         </h2>
         {banners.length === 0 && (
-          <p className="text-foreground/70 text-pretty">
+          <p className="text-foreground/75 text-pretty">
             Todavía no hay ninguna. Mientras no haya ninguna publicada, el
             inicio arranca directo con lo que se está vendiendo.
           </p>
@@ -191,7 +191,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
                     className="w-full sm:w-40 h-24 object-cover rounded-xl border border-rotary-ink/10"
                   />
                 ) : (
-                  <div className="w-full sm:w-40 h-24 rounded-xl bg-rotary-azure/5 grid place-items-center text-sm text-rotary-azure/50">
+                  <div className="w-full sm:w-40 h-24 rounded-xl bg-rotary-azure/5 grid place-items-center text-sm text-rotary-ink/75">
                     sin imagen
                   </div>
                 )}
@@ -206,15 +206,15 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
                         En la portada
                       </span>
                     ) : (
-                      <span className="rounded-full bg-rotary-ink/10 px-2.5 py-0.5 text-xs font-extrabold text-foreground/70">
+                      <span className="rounded-full bg-rotary-ink/10 px-2.5 py-0.5 text-xs font-extrabold text-foreground/75">
                         Sin publicar
                       </span>
                     )}
                   </div>
                   {b.bajada && (
-                    <p className="text-sm text-foreground/70 text-pretty">{b.bajada}</p>
+                    <p className="text-sm text-foreground/75 text-pretty">{b.bajada}</p>
                   )}
-                  <p className="text-xs text-foreground/55 break-all">
+                  <p className="text-xs text-foreground/75 break-all">
                     orden {b.orden}
                     {b.destino ? ` · lleva a ${b.destino}` : " · todavía no lleva a ningún lado"}
                   </p>
@@ -277,7 +277,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
           etiqueta="Subir la imagen"
           endpoint="/api/admin/banners/foto"
         />
-        <p className="text-sm text-foreground/60 text-pretty">
+        <p className="text-sm text-foreground/75 text-pretty">
           Se ve apaisada y ancha: una foto horizontal queda mejor que una
           vertical. El texto va encima, así que conviene que no tenga letras.
         </p>
@@ -294,7 +294,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
           </label>
           <label className="flex flex-col gap-1 sm:col-span-2">
             <span className="text-sm font-semibold">
-              Bajada <span className="font-normal text-foreground/55">(opcional)</span>
+              Bajada <span className="font-normal text-foreground/75">(opcional)</span>
             </span>
             <input
               value={form.bajada}
@@ -311,7 +311,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
               placeholder="/rotashop"
               className={campo}
             />
-            <span className="text-xs text-foreground/55 text-pretty">
+            <span className="text-xs text-foreground/75 text-pretty">
               Una pantalla del sitio, escrita desde la barra (
               <code>/rotashop</code>, <code>/bonos</code>,{" "}
               <code>/calendario</code>), o una dirección completa que empiece
@@ -321,7 +321,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">
               Lo que dice el botón{" "}
-              <span className="font-normal text-foreground/55">(opcional)</span>
+              <span className="font-normal text-foreground/75">(opcional)</span>
             </span>
             <input
               value={form.boton}
@@ -338,14 +338,14 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
               onChange={(e) => cambiar("orden", e.target.value)}
               className={campo}
             />
-            <span className="text-xs text-foreground/55">
+            <span className="text-xs text-foreground/75">
               Más chico va primero.
             </span>
           </label>
           <label className="flex flex-col gap-1 sm:col-span-2">
             <span className="text-sm font-semibold">
               Qué muestra la imagen{" "}
-              <span className="font-normal text-foreground/55">(opcional)</span>
+              <span className="font-normal text-foreground/75">(opcional)</span>
             </span>
             <input
               value={form.imagenAlt}
@@ -353,7 +353,7 @@ export function PanelDeBanners({ banners }: { banners: BannerEnPanel[] }) {
               placeholder="Vacío: se usa el título"
               className={campo}
             />
-            <span className="text-xs text-foreground/55 text-pretty">
+            <span className="text-xs text-foreground/75 text-pretty">
               Es lo que le lee el teléfono a quien no ve la pantalla.
             </span>
           </label>

@@ -1,3 +1,6 @@
+import { prisma } from "@/lib/prisma";
+import { sesionDeCuenta } from "@/lib/admin-auth";
+import { perfilDe } from "@/lib/perfil";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { DOCUMENTOS } from "@/lib/campanias";
@@ -37,6 +40,26 @@ export default async function DatosPage({
     recargoPorciento: 0,
   });
 
+  // El que entro con su cuenta no escribe dos veces lo que ya cargo, y la
+  // compra queda con su correo, que es por el que /mi-cuenta la encuentra.
+  const sesion = await sesionDeCuenta();
+  const [perfil, cuenta] = sesion?.usuarioId
+    ? await Promise.all([
+        perfilDe(sesion.usuarioId),
+        prisma.usuario.findUnique({
+          where: { id: sesion.usuarioId },
+          select: { email: true },
+        }),
+      ])
+    : [null, null];
+  const persona = perfil && {
+    nombre: perfil.nombre,
+    email: cuenta?.email ?? "",
+    telefono: perfil.telefono,
+    // El perfil guarda el DNI: en una campaña que pide CUIT no sirve.
+    documento: campania.documento === "dni" ? perfil.documento : "",
+  };
+
   return (
     <main className="flex-1 max-w-lg w-full mx-auto px-4 py-10 flex flex-col gap-8">
       <StepHeader
@@ -56,6 +79,7 @@ export default async function DatosPage({
         soporte={campania.soporte}
         clubInvitante={clubInvitante}
         aceptaMercadoPago={cobro.aceptaMercadoPago}
+        persona={persona}
         precioMercadoPago={conRecargo(campania.precioArs, cobro.recargoPorciento)}
       />
     </main>

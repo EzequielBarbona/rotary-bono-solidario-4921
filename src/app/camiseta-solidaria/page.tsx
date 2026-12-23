@@ -292,7 +292,7 @@ export default async function CamisetaSolidaria() {
             ["Cada número", formatArs(campania.precioArs)],
           ].map(([titulo, valor]) => (
             <div key={titulo} className="bg-white rounded-2xl px-4 py-3 shadow-sm">
-              <dt className="text-xs uppercase tracking-wide text-foreground/60">{titulo}</dt>
+              <dt className="text-xs uppercase tracking-wide text-foreground/75">{titulo}</dt>
               <dd className="font-semibold leading-snug">{valor}</dd>
             </div>
           ))}
@@ -303,7 +303,7 @@ export default async function CamisetaSolidaria() {
             En la portada de la campaña son cinco renglones de números que
             nadie va a usar todavía, justo donde tiene que estar el botón
             de comprar. */}
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           El bono se paga por transferencia a la cuenta del Rotary Club de
           Neuquén. Los datos para transferir y el lugar para subir el
           comprobante aparecen al final de la compra.

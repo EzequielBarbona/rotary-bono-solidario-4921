@@ -76,7 +76,7 @@ export default async function ComitePage() {
 
       <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-5xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
-          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             Distrito 4921
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
@@ -116,7 +116,7 @@ export default async function ComitePage() {
               href={rutaDeEdicion(edicion)}
               className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-8 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
             >
-              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
+              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/75">
                 N.º {edicion.numero} · {edicion.periodo}
                 {edicion.esMuestra && (
                   <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
@@ -127,9 +127,11 @@ export default async function ComitePage() {
               <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance text-rotary-azure-dark">
                 {edicion.titulo}
               </h3>
-              <dl className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-3">
+                {/* El boton va afuera de la lista de datos: no es un dato. */}
+                <dl className="contents">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                  <dt className="text-xs uppercase tracking-wide text-foreground/75 font-semibold">
                     Aportado en {anioRotario(edicion.informe.anioRotario)}
                   </dt>
                   <dd className="text-2xl font-extrabold tabular-nums">
@@ -137,19 +139,20 @@ export default async function ComitePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                  <dt className="text-xs uppercase tracking-wide text-foreground/75 font-semibold">
                     Datos al
                   </dt>
                   <dd className="text-2xl font-extrabold">
                     {fechaLarga(edicion.informe.corte)}
                   </dd>
                 </div>
+                </dl>
                 <div className="sm:text-right sm:self-end">
                   <span className="inline-block rounded-full bg-rotary-azure text-white px-5 py-2.5 font-bold group-hover:bg-rotary-azure-dark transition">
                     Leer la edición ›
                   </span>
                 </div>
-              </dl>
+              </div>
             </Link>
             <p className="text-sm">
               <Link href="/informativo" className="font-semibold text-rotary-azure hover:underline">
@@ -180,13 +183,13 @@ export default async function ComitePage() {
                   style={{ background: FONDO[k].color }}
                 />
                 <h3 className="font-bold text-rotary-azure-dark">{FONDO[k].nombre}</h3>
-                <p className="text-sm text-foreground/70 text-pretty">{FONDO[k].detalle}</p>
+                <p className="text-sm text-foreground/75 text-pretty">{FONDO[k].detalle}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 text-sm text-foreground/70">
+        <section className="flex flex-col gap-3 text-sm text-foreground/75">
           <p className="text-pretty">
             El comité acompaña a los clubes del distrito en lo que donan y en lo
             que piden a La Fundación Rotaria: subvenciones, Fondo Anual,

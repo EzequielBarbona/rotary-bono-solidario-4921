@@ -16,7 +16,7 @@ import { DatosDelVendedor } from "@/components/tienda/DatosDelVendedor";
 type Modo = "ENVIO_DOMICILIO" | "RETIRO_EVENTO" | "RETIRO_ACORDADO";
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 focus:outline-none focus:border-rotary-azure";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 
 /*
  * El ultimo paso: como lo recibe, a donde, y con que paga.
@@ -140,12 +140,12 @@ export function Checkout({
   const grupo: GrupoSerializado | null | "vacio" =
     !listo ? null : lineas.length === 0 || traido === "no-esta" ? "vacio" : traido;
 
-  if (grupo === null) return <p className="text-foreground/60">Cargando…</p>;
+  if (grupo === null) return <p className="text-foreground/75">Cargando…</p>;
 
   if (grupo === "vacio") {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-foreground/70">No tenés nada de este club en el carrito.</p>
+        <p className="text-foreground/75">No tenés nada de este club en el carrito.</p>
         <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
           Ver Rotashop
         </Link>
@@ -318,7 +318,7 @@ export function Checkout({
               <input value={numero} onChange={(e) => setNumero(e.target.value)} className={campo} />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">
-              Piso y depto <span className="font-normal text-foreground/60">(si hay)</span>
+              Piso y depto <span className="font-normal text-foreground/75">(si hay)</span>
               <input
                 value={pisoDepto}
                 onChange={(e) => setPisoDepto(e.target.value)}
@@ -359,7 +359,7 @@ export function Checkout({
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
               Algo más para el que entrega{" "}
-              <span className="font-normal text-foreground/60">(opcional)</span>
+              <span className="font-normal text-foreground/75">(opcional)</span>
               <input value={notas} onChange={(e) => setNotas(e.target.value)} className={campo} />
             </label>
             {cotizacion && !cotizacion.sePuede && (
@@ -368,7 +368,7 @@ export function Checkout({
               </p>
             )}
             {cotizacion?.sePuede && (
-              <p className="sm:col-span-2 text-sm text-foreground/70">{cotizacion.porque}</p>
+              <p className="sm:col-span-2 text-sm text-foreground/75">{cotizacion.porque}</p>
             )}
           </div>
         )}
@@ -381,7 +381,7 @@ export function Checkout({
           {comprador.nombre} · DNI {comprador.documento} · {comprador.telefono} ·{" "}
           {comprador.email}
         </p>
-        <p className="text-xs text-foreground/60">
+        <p className="text-xs text-foreground/75">
           Sale de tu cuenta.{" "}
           <Link href="/mi-cuenta" className="text-rotary-azure hover:underline">
             Corregirlo
@@ -458,7 +458,7 @@ export function Checkout({
           <span className="text-2xl font-extrabold text-rotary-azure">{pesos(totalArs)}</span>
         </div>
         {modo === "ENVIO_DOMICILIO" && cotizacion?.sePuede !== true && (
-          <p className="text-xs text-foreground/60">Falta sumarle el envío.</p>
+          <p className="text-xs text-foreground/75">Falta sumarle el envío.</p>
         )}
       </section>
 
@@ -482,7 +482,7 @@ export function Checkout({
       </label>
 
       {error && (
-        <p className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
+        <p role="alert" className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
           {error}
         </p>
       )}
@@ -524,7 +524,7 @@ function Renglon({
     <div className="flex justify-between items-baseline gap-4 text-sm">
       <span className="text-foreground/80">{que}</span>
       {enVezDelMonto ? (
-        <span className="text-right text-foreground/60">{enVezDelMonto}</span>
+        <span className="text-right text-foreground/75">{enVezDelMonto}</span>
       ) : resta ? (
         <span className="font-bold text-rotary-azure">− {pesos(cuanto)}</span>
       ) : (
@@ -558,7 +558,7 @@ function Opcion<T extends string>({
       }`}
     >
       <span className="block font-bold">{titulo}</span>
-      <span className="block text-sm text-foreground/70 text-pretty">{detalle}</span>
+      <span className="block text-sm text-foreground/75 text-pretty">{detalle}</span>
     </button>
   );
 }

@@ -161,7 +161,7 @@ const deEvento = (e: EventoEnPanel): Formulario => ({
 });
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 
 export function PanelDeCalendario({
@@ -310,7 +310,7 @@ export function PanelDeCalendario({
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">
           Calendario del distrito
         </h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           Las conferencias, capacitaciones, asambleas y fechas importantes del distrito.
           Un evento recién cargado no se ve hasta que se publica. En los que marques
           &ldquo;acá se puede retirar&rdquo;, la tienda va a ofrecer ese evento como lugar
@@ -366,7 +366,7 @@ export function PanelDeCalendario({
               <option value="CIERRE">Una fecha límite (hasta cuándo se puede algo)</option>
               <option value="APERTURA">Una fecha de apertura (desde cuándo se puede algo)</option>
             </select>
-            <span className="text-xs font-normal text-rotary-ink/60">
+            <span className="text-xs font-normal text-rotary-ink/75">
               Las fechas límite y de apertura van al mismo calendario, pero no preguntan
               lugar ni cronograma.
             </span>
@@ -393,7 +393,7 @@ export function PanelDeCalendario({
             />
             <span>
               Dura todo el día (o varios) y no tiene hora
-              <span className="block text-xs text-rotary-ink/60">
+              <span className="block text-xs text-rotary-ink/75">
                 Si lo marcás, el calendario no muestra ninguna hora.
               </span>
             </span>
@@ -423,7 +423,7 @@ export function PanelDeCalendario({
             )}
             {esEvento && (
             <label className={etiqueta}>
-              Termina <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              Termina <span className="font-normal text-rotary-ink/75">(opcional)</span>
               <input
                 type="date"
                 className={campo}
@@ -434,7 +434,7 @@ export function PanelDeCalendario({
             )}
             {esEvento && !form.todoElDia && (
               <label className={etiqueta}>
-                A las <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                A las <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 <input
                   type="time"
                   className={campo}
@@ -449,7 +449,7 @@ export function PanelDeCalendario({
             <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
               Para quién es
             </legend>
-            <p className="text-xs text-rotary-ink/60">
+            <p className="text-xs text-rotary-ink/75">
               Se puede marcar más de uno. Si no marcás ninguno, el evento figura como
               abierto a todos.
             </p>
@@ -490,7 +490,7 @@ export function PanelDeCalendario({
           {esEvento && form.modalidad !== "VIRTUAL" && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={etiqueta}>
-              Dónde <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              Dónde <span className="font-normal text-rotary-ink/75">(opcional)</span>
               <input
                 className={campo}
                 value={form.lugar}
@@ -500,7 +500,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Dirección <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              Dirección <span className="font-normal text-rotary-ink/75">(opcional)</span>
               <input
                 className={campo}
                 value={form.direccion}
@@ -510,7 +510,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Localidad <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              Localidad <span className="font-normal text-rotary-ink/75">(opcional)</span>
               <input
                 className={campo}
                 value={form.localidad}
@@ -520,7 +520,7 @@ export function PanelDeCalendario({
               />
             </label>
             <label className={etiqueta}>
-              Provincia <span className="font-normal text-rotary-ink/50">(opcional)</span>
+              Provincia <span className="font-normal text-rotary-ink/75">(opcional)</span>
               <input
                 className={campo}
                 value={form.provincia}
@@ -533,7 +533,7 @@ export function PanelDeCalendario({
           )}
 
           <label className={etiqueta}>
-            Link <span className="font-normal text-rotary-ink/50">(opcional)</span>
+            Link <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <input
               type="url"
               className={campo}
@@ -542,7 +542,7 @@ export function PanelDeCalendario({
               placeholder="https://..."
               maxLength={500}
             />
-            <span className="text-xs font-normal text-rotary-ink/60">
+            <span className="text-xs font-normal text-rotary-ink/75">
               {!esEvento
                 ? "A dónde manda esta fecha: el formulario, las bases, lo que haya."
                 : form.modalidad === "PRESENCIAL"
@@ -552,7 +552,7 @@ export function PanelDeCalendario({
           </label>
 
           <label className={etiqueta}>
-            Detalles <span className="font-normal text-rotary-ink/50">(opcional)</span>
+            Detalles <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <textarea
               className={`${campo} min-h-24`}
               value={form.descripcion}
@@ -567,7 +567,7 @@ export function PanelDeCalendario({
             <legend className="px-1 text-sm font-bold text-rotary-azure-dark">
               Cronograma
             </legend>
-            <p className="text-xs text-rotary-ink/60">
+            <p className="text-xs text-rotary-ink/75">
               Qué pasa y a qué hora. No hace falta cargarlo ahora: se puede volver y
               agregarlo cuando esté armado.
             </p>
@@ -618,7 +618,7 @@ export function PanelDeCalendario({
                   />
                 </label>
                 <label className={etiqueta}>
-                  Detalle <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                  Detalle <span className="font-normal text-rotary-ink/75">(opcional)</span>
                   <input
                     className={campo}
                     value={renglon.detalle}
@@ -662,7 +662,7 @@ export function PanelDeCalendario({
                   />
                   <span>
                     {m.nombre}
-                    <span className="block text-xs text-rotary-ink/60">{m.detalle}</span>
+                    <span className="block text-xs text-rotary-ink/75">{m.detalle}</span>
                   </span>
                 </label>
               ))}
@@ -686,7 +686,7 @@ export function PanelDeCalendario({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className={etiqueta}>
                     Cupo{" "}
-                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <span className="font-normal text-rotary-ink/75">(opcional)</span>
                     <input
                       type="number"
                       min={1}
@@ -694,7 +694,7 @@ export function PanelDeCalendario({
                       value={form.cupo}
                       onChange={(e) => cambiar("cupo", e.target.value)}
                     />
-                    <span className="text-xs font-normal text-rotary-ink/60">
+                    <span className="text-xs font-normal text-rotary-ink/75">
                       Vacío es sin límite.
                     </span>
                   </label>
@@ -707,7 +707,7 @@ export function PanelDeCalendario({
                       value={form.precioArs}
                       onChange={(e) => cambiar("precioArs", e.target.value)}
                     />
-                    <span className="text-xs font-normal text-rotary-ink/60">
+                    <span className="text-xs font-normal text-rotary-ink/75">
                       Vacío o 0 es gratis: se anotan y listo, sin pagar nada.
                     </span>
                   </label>
@@ -728,7 +728,7 @@ export function PanelDeCalendario({
                         </option>
                       ))}
                     </select>
-                    <span className="text-xs font-normal text-rotary-ink/60">
+                    <span className="text-xs font-normal text-rotary-ink/75">
                       La plata cae en su cuenta, igual que en la tienda. Si todavía no
                       tiene ficha, se carga en Vendedores.
                     </span>
@@ -738,7 +738,7 @@ export function PanelDeCalendario({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className={etiqueta}>
                     Se abre el{" "}
-                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <span className="font-normal text-rotary-ink/75">(opcional)</span>
                     <input
                       type="date"
                       className={campo}
@@ -748,14 +748,14 @@ export function PanelDeCalendario({
                   </label>
                   <label className={etiqueta}>
                     Cierra el{" "}
-                    <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                    <span className="font-normal text-rotary-ink/75">(opcional)</span>
                     <input
                       type="date"
                       className={campo}
                       value={form.fechaInscripcionHasta}
                       onChange={(e) => cambiar("fechaInscripcionHasta", e.target.value)}
                     />
-                    <span className="text-xs font-normal text-rotary-ink/60">
+                    <span className="text-xs font-normal text-rotary-ink/75">
                       Si lo dejás vacío, se cierra cuando empieza el evento.
                     </span>
                   </label>
@@ -763,7 +763,7 @@ export function PanelDeCalendario({
 
                 <label className={etiqueta}>
                   Una pregunta más{" "}
-                  <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                  <span className="font-normal text-rotary-ink/75">(opcional)</span>
                   <input
                     type="text"
                     className={campo}
@@ -771,7 +771,7 @@ export function PanelDeCalendario({
                     value={form.preguntaExtra}
                     onChange={(e) => cambiar("preguntaExtra", e.target.value)}
                   />
-                  <span className="text-xs font-normal text-rotary-ink/60">
+                  <span className="text-xs font-normal text-rotary-ink/75">
                     El nombre, el correo, el teléfono y el DNI salen del perfil: no se
                     vuelven a preguntar.
                   </span>
@@ -793,7 +793,7 @@ export function PanelDeCalendario({
               />
               <span>
                 Acá se puede retirar lo que se compró en la tienda
-                <span className="block text-xs text-rotary-ink/60">
+                <span className="block text-xs text-rotary-ink/75">
                   Después, cada club elige si ofrece este evento para sus productos.
                 </span>
               </span>
@@ -801,14 +801,14 @@ export function PanelDeCalendario({
             {form.habilitaRetiro && (
               <label className={etiqueta}>
                 Se puede elegir el retiro hasta{" "}
-                <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 <input
                   type="date"
                   className={campo}
                   value={form.fechaRetiroHasta}
                   onChange={(e) => cambiar("fechaRetiroHasta", e.target.value)}
                 />
-                <span className="text-xs font-normal text-rotary-ink/60">
+                <span className="text-xs font-normal text-rotary-ink/75">
                   Unos días antes del evento, para que el club llegue a preparar los
                   pedidos. Si lo dejás vacío, se puede elegir hasta el día del evento.
                 </span>
@@ -892,7 +892,7 @@ function Lista({
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-bold text-rotary-azure-dark">{titulo}</h2>
       {eventos.length === 0 ? (
-        <p className="text-sm text-rotary-ink/60">{vacio}</p>
+        <p className="text-sm text-rotary-ink/75">{vacio}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {eventos.map((e) => (
@@ -923,7 +923,7 @@ function Lista({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-rotary-ink/70">
+              <p className="text-sm text-rotary-ink/75">
                 {e.cuando}
                 {e.lugar ? ` · ${e.lugar}` : ""}
                 {e.localidad ? `, ${e.localidad}` : ""}

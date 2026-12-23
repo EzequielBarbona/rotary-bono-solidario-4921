@@ -106,7 +106,7 @@ export default async function InscripcionPage({ params }: PageProps<"/inscripcio
         <div className="max-w-2xl w-full mx-auto px-4 py-10 flex flex-col gap-2">
           <Link
             href={`/calendario/${e.slug}`}
-            className="text-sm font-semibold text-rotary-gold hover:underline self-start"
+            className="text-sm font-semibold text-rotary-gold-claro hover:underline self-start"
           >
             ← {e.titulo}
           </Link>
@@ -148,7 +148,7 @@ export default async function InscripcionPage({ params }: PageProps<"/inscripcio
           <p className="text-2xl sm:text-4xl font-extrabold tracking-[0.12em] sm:tracking-[0.2em] tabular-nums whitespace-nowrap text-rotary-ink">
             {conGuiones(inscripcion.codigo)}
           </p>
-          <p className="text-sm text-foreground/70 text-center text-pretty">
+          <p className="text-sm text-foreground/75 text-center text-pretty">
             {confirmada
               ? "Mostralo en la puerta. No hace falta imprimir nada."
               : "Todavía no vale como entrada: falta que se acredite el pago."}
@@ -245,23 +245,23 @@ export default async function InscripcionPage({ params }: PageProps<"/inscripcio
                 {cobro && (cobro.alias || cobro.cbu) ? (
                   <dl className="text-sm flex flex-col gap-1">
                     <div className="flex gap-2">
-                      <dt className="text-foreground/70">A nombre de</dt>
+                      <dt className="text-foreground/75">A nombre de</dt>
                       <dd className="font-semibold">{cobro.nombre}</dd>
                     </div>
                     {cobro.alias && (
                       <div className="flex gap-2">
-                        <dt className="text-foreground/70">Alias</dt>
+                        <dt className="text-foreground/75">Alias</dt>
                         <dd className="font-mono">{cobro.alias}</dd>
                       </div>
                     )}
                     {cobro.cbu && (
                       <div className="flex gap-2">
-                        <dt className="text-foreground/70">CBU</dt>
+                        <dt className="text-foreground/75">CBU</dt>
                         <dd className="font-mono break-all">{cobro.cbu}</dd>
                       </div>
                     )}
                     <div className="flex gap-2">
-                      <dt className="text-foreground/70">Importe</dt>
+                      <dt className="text-foreground/75">Importe</dt>
                       <dd className="font-semibold">{pesos(inscripcion.totalArs)}</dd>
                     </div>
                   </dl>

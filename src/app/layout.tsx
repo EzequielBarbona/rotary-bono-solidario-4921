@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Open_Sans } from "next/font/google";
-import { raffleConfig } from "@/lib/config";
+import { siteOrigin } from "@/lib/config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MenuDeCuenta } from "@/components/cuenta/MenuDeCuenta";
@@ -8,6 +8,8 @@ import { MenuDelSitio } from "@/components/MenuDelSitio";
 import { livianasDeLaBase } from "@/lib/campanias-base";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SCRIPT_APARIENCIA } from "@/lib/tema";
+import { SCRIPT_LETRA } from "@/lib/letra";
+import { BarraDeCarga } from "@/components/BarraDeCarga";
 import { marcaQueVeo } from "@/lib/marca";
 import "./globals.css";
 
@@ -23,29 +25,30 @@ const openSans = Open_Sans({
  * la imagen sale relativa y esas apps no la muestran.
  */
 /*
- * Corta a proposito: WhatsApp muestra esta descripcion debajo de la
- * imagen y cada linea de texto le come alto a la tarjeta. El premio y el
- * precio ya se leen en la imagen, asi que aca solo va lo que la imagen no
- * dice.
+ * Es lo que hereda la pantalla que no dice nada propio, asi que tiene que
+ * ser lo del distrito. Era lo del PolioPlus, de cuando el sitio era esa
+ * campaña: la pestaña de "Mi cuenta" decia "Bono Solidario PolioPlus".
+ * Aquello se mudo a /polioplus.
  */
+const titulo = "Distrito Rotary 4921";
 const description =
-  "Lo recaudado va al programa PolioPlus de Rotary International.";
+  "Bonos solidarios, Rotashop, calendario y novedades de los clubes rotarios del Distrito 4921.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(raffleConfig.siteUrl),
-  title: raffleConfig.title,
+  metadataBase: new URL(siteOrigin()),
+  title: titulo,
   description,
   openGraph: {
     type: "website",
     locale: "es_AR",
     url: "/",
-    siteName: "Bono Solidario PolioPlus",
-    title: raffleConfig.title,
+    siteName: titulo,
+    title: titulo,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: raffleConfig.title,
+    title: titulo,
     description,
   },
   /*
@@ -125,7 +128,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
    */
   return (
     <html
-      lang="es"
+      lang="es-AR"
       className={`${openSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -137,10 +140,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           * en la cara. No lee la sesion: lee una cookie que no decide
           * nada (ver lib/tema.ts).
           */}
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARIENCIA }} />
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_APARIENCIA + ";" + SCRIPT_LETRA }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        {/*
+          * Lo primero que encuentra el teclado y el lector de pantalla:
+          * sin esto hay que pasar por toda la barra en cada pantalla
+          * antes de llegar a lo que se vino a leer.
+          */}
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:font-bold focus:text-rotary-azure-dark"
+        >
+          Saltar al contenido
+        </a>
         <ServiceWorker />
+        <BarraDeCarga />
         {/*
           * Va flotando arriba a la derecha y no adentro del encabezado
           * porque el encabezado no esta en todas las pantallas: la
@@ -159,7 +174,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           * pie ofreceria el WhatsApp de otra campaña.
           */}
         <SiteHeader campanias={deLaBase} marca={marca} />
-        {children}
+        <div id="contenido" tabIndex={-1} className="flex-1 flex flex-col outline-none">
+          {children}
+        </div>
         <SiteFooter campanias={deLaBase} />
       </body>
     </html>

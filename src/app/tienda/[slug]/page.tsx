@@ -92,7 +92,7 @@ export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]
                 />
               </div>
             ) : (
-              <div className="w-full aspect-square rounded-3xl bg-rotary-azure/5 grid place-items-center text-rotary-azure/40">
+              <div className="w-full aspect-square rounded-3xl bg-rotary-azure/5 grid place-items-center text-rotary-ink/75">
                 sin foto
               </div>
             )}
@@ -170,7 +170,7 @@ export default async function ProductoPage({ params }: PageProps<"/tienda/[slug]
                 </ul>
               )}
               {eventos.length > 0 && (
-                <ul className="flex flex-col gap-1 text-xs text-foreground/60">
+                <ul className="flex flex-col gap-1 text-xs text-foreground/75">
                   {eventos.map((e) => (
                     <li key={e.id}>
                       {e.titulo} · {formatArtDayTime(e.inicioAt)}

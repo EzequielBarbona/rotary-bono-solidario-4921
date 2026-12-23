@@ -170,7 +170,7 @@ export function EditorPermisos({
           <button
             type="button"
             onClick={() => onCambio(conMarcados(new Set()))}
-            className="text-xs font-semibold border border-rotary-ink/20 text-rotary-ink/60 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 transition-colors"
+            className="text-xs font-semibold border border-rotary-ink/20 text-rotary-ink/75 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 transition-colors"
           >
             Destildar todo
           </button>
@@ -216,7 +216,7 @@ export function EditorPermisos({
                           </span>
                         )}
                       </span>
-                      <span className="text-xs text-rotary-ink/60">{d.detalle}</span>
+                      <span className="text-xs text-rotary-ink/75">{d.detalle}</span>
                     </span>
                   </label>
                 );
@@ -226,12 +226,12 @@ export function EditorPermisos({
             {/* ------------------------------------------- el alcance */}
             {tipo && hayAlgoTildado && (
               <div className="border-t border-rotary-ink/10 pt-3 flex flex-col gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-rotary-ink/60">
+                <span className="text-xs font-bold uppercase tracking-wide text-rotary-ink/75">
                   {tipo === "campania" ? "¿De qué campañas?" : "¿De qué clubes?"}
                 </span>
 
                 {estado.alcances[tipo].length === 0 ? (
-                  <p className="text-xs text-rotary-ink/60">
+                  <p className="text-xs text-rotary-ink/75">
                     Sin tildar ninguno:{" "}
                     <strong className="text-rotary-ink">
                       {tipo === "campania"
@@ -240,7 +240,7 @@ export function EditorPermisos({
                     </strong>
                   </p>
                 ) : (
-                  <p className="text-xs text-rotary-ink/60">
+                  <p className="text-xs text-rotary-ink/75">
                     Solo {estado.alcances[tipo].length}{" "}
                     {tipo === "campania" ? "campaña(s)" : "club(es)"}. Destildá todo
                     para dar acceso a {tipo === "campania" ? "todas" : "todos"}.
@@ -266,7 +266,7 @@ export function EditorPermisos({
                         className={`text-xs rounded-full px-2.5 py-1 border transition-colors ${
                           elegido
                             ? "bg-rotary-azure text-white border-rotary-azure font-bold"
-                            : "border-rotary-ink/20 text-rotary-ink/70 hover:bg-rotary-ink/5"
+                            : "border-rotary-ink/20 text-rotary-ink/75 hover:bg-rotary-ink/5"
                         }`}
                       >
                         {texto}

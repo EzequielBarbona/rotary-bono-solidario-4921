@@ -50,7 +50,7 @@ export default async function UsuariosPage() {
         <h1 className="text-2xl font-extrabold text-rotary-ink">
           Usuarios del panel
         </h1>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Cada persona entra con su cuenta, y lo que puede hacer lo decide su
           lista de permisos. Lo que hace queda registrado con su nombre.
         </p>

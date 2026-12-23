@@ -109,7 +109,7 @@ export function QuienSos({
                 />
                 <span className="flex flex-col">
                   <span className="font-semibold text-rotary-ink">{opcion.nombre}</span>
-                  <span className="text-sm text-rotary-ink/60">{opcion.detalle}</span>
+                  <span className="text-sm text-rotary-ink/75">{opcion.detalle}</span>
                 </span>
               </label>
             )
@@ -142,7 +142,7 @@ export function QuienSos({
                     />
                     <span className="font-semibold text-rotary-ink">{v.etiqueta}</span>
                   </span>
-                  <span className="text-xs text-rotary-ink/60">{v.detalle}</span>
+                  <span className="text-xs text-rotary-ink/75">{v.detalle}</span>
                 </label>
               ))}
             </div>
@@ -184,7 +184,7 @@ export function QuienSos({
       )}
 
       {error && (
-        <p role="alert" className="text-red-600 text-sm font-semibold">
+        <p role="alert" className="text-red-700 text-sm font-semibold">
           {error}
         </p>
       )}

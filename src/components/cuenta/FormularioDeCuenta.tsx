@@ -93,7 +93,7 @@ export function FormularioDeCuenta({
       </h1>
 
       {error && (
-        <p role="alert" className="text-red-600 text-sm font-semibold">
+        <p role="alert" className="text-red-700 text-sm font-semibold">
           {error}
         </p>
       )}
@@ -126,7 +126,7 @@ export function FormularioDeCuenta({
             </svg>
             Continuar con Google
           </a>
-          <div className="flex items-center gap-3 text-xs text-rotary-ink/40">
+          <div className="flex items-center gap-3 text-xs text-rotary-ink/75">
             <span className="h-px flex-1 bg-rotary-ink/10" />o con tu correo
             <span className="h-px flex-1 bg-rotary-ink/10" />
           </div>
@@ -186,7 +186,7 @@ export function FormularioDeCuenta({
             className={CAMPO}
           />
           {crear && (
-            <span className="text-xs text-rotary-ink/50">
+            <span className="text-xs text-rotary-ink/75">
               Al menos 12 caracteres. Una frase que te acuerdes sirve y es más
               segura que ocho letras raras.
             </span>
@@ -202,7 +202,7 @@ export function FormularioDeCuenta({
         </button>
 
         {crear && !listo && (
-          <p className="text-xs text-center text-rotary-ink/60">
+          <p className="text-xs text-center text-rotary-ink/75">
             Esperá unos segundos: la pantalla se está terminando de cargar.
           </p>
         )}
@@ -217,7 +217,7 @@ export function FormularioDeCuenta({
         </a>
       )}
 
-      <p className="text-sm text-center text-rotary-ink/70">
+      <p className="text-sm text-center text-rotary-ink/75">
         {crear ? "¿Ya tenés cuenta? " : "¿Todavía no tenés cuenta? "}
         {/* Los links de esta pantalla son <a> pelados y no <Link>, por lo
             mismo que los de MenuDeCuenta: un <Link> que se cuelga esperando

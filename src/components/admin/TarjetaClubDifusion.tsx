@@ -123,16 +123,16 @@ function Contacto({
         </span>
         <span className="text-sm font-medium text-rotary-ink">{contacto.nombre}</span>
         {contacto.periodo && (
-          <span className="text-xs text-rotary-ink/50">{contacto.periodo}</span>
+          <span className="text-xs text-rotary-ink/75">{contacto.periodo}</span>
         )}
       </div>
       {contacto.otrosCargos.length > 0 && (
-        <p className="text-xs text-rotary-ink/60">
+        <p className="text-xs text-rotary-ink/75">
           También figura como {contacto.otrosCargos.join(" y ")}.
         </p>
       )}
 
-      <div className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/70">
+      <div className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/75">
         {contacto.telefono ? (
           <span>
             {contacto.telefono}
@@ -142,7 +142,7 @@ function Contacto({
             />
           </span>
         ) : (
-          <span className="text-rotary-ink/40">sin teléfono</span>
+          <span className="text-rotary-ink/75">sin teléfono</span>
         )}
         {contacto.email && (
           <span>
@@ -177,7 +177,7 @@ function Contacto({
                     ? "Elegí arriba qué mandar"
                     : `Escribirle a ${contacto.nombre}`
               }
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#25d366] rounded-full px-3 py-1 hover:bg-[#1eb455] transition-colors disabled:opacity-40 disabled:hover:bg-[#25d366]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#0f7f45] rounded-full px-3 py-1 hover:bg-[#0b6336] transition-colors disabled:opacity-40 disabled:hover:bg-[#0f7f45]"
             >
               <WhatsAppIcon size={13} />
               Mandar material
@@ -190,7 +190,7 @@ function Contacto({
               className={`text-xs font-semibold rounded-full px-3 py-1 border transition-colors disabled:opacity-60 ${
                 avisadoAt
                   ? "border-rotary-teal/40 bg-rotary-teal/10 text-rotary-teal-dark"
-                  : "border-rotary-ink/20 text-rotary-ink/60 hover:bg-rotary-ink/5"
+                  : "border-rotary-ink/20 text-rotary-ink/75 hover:bg-rotary-ink/5"
               }`}
             >
               {guardando
@@ -205,7 +205,7 @@ function Contacto({
         <button
           type="button"
           onClick={() => setEditando((v) => !v)}
-          className="text-xs text-rotary-ink/60 border border-rotary-ink/20 rounded-full px-2 py-1 hover:bg-rotary-ink/5"
+          className="text-xs text-rotary-ink/75 border border-rotary-ink/20 rounded-full px-2 py-1 hover:bg-rotary-ink/5"
           title={`Editar los datos de ${contacto.nombre}`}
         >
           ✎ Editar
@@ -215,7 +215,7 @@ function Contacto({
             tambien la marca de avisado, y no hay como recuperarla. */}
         {confirmandoBaja ? (
           <span className="flex items-center gap-1 text-xs">
-            <span className="text-rotary-ink/70">¿Seguro?</span>
+            <span className="text-rotary-ink/75">¿Seguro?</span>
             <button
               type="button"
               onClick={borrar}
@@ -227,7 +227,7 @@ function Contacto({
             <button
               type="button"
               onClick={() => setConfirmandoBaja(false)}
-              className="text-rotary-ink/60 hover:underline"
+              className="text-rotary-ink/75 hover:underline"
             >
               No
             </button>
@@ -236,14 +236,14 @@ function Contacto({
           <button
             type="button"
             onClick={() => setConfirmandoBaja(true)}
-            className="text-xs text-rotary-ink/50 hover:text-red-700"
+            className="text-xs text-rotary-ink/75 hover:text-red-700"
             title={`Borrar a ${contacto.nombre}`}
           >
             Borrar
           </button>
         )}
 
-        {error && <span className="text-xs text-red-600">{error}</span>}
+        {error && <span className="text-xs text-red-700">{error}</span>}
       </div>
 
       {editando && (
@@ -304,11 +304,11 @@ function ListaSocios({ club }: { club: string }) {
     return socios.filter((s) => normalizar(s.nombre).includes(aguja));
   }, [socios, filtro]);
 
-  if (error) return <p className="text-xs text-red-600 py-2">{error}</p>;
-  if (!socios) return <p className="text-xs text-rotary-ink/50 py-2">Cargando socios…</p>;
+  if (error) return <p className="text-xs text-red-700 py-2">{error}</p>;
+  if (!socios) return <p className="text-xs text-rotary-ink/75 py-2">Cargando socios…</p>;
   if (socios.length === 0) {
     return (
-      <p className="text-xs text-rotary-ink/50 py-2">
+      <p className="text-xs text-rotary-ink/75 py-2">
         Todavía no hay socios cargados para este club.
       </p>
     );
@@ -338,7 +338,7 @@ function ListaSocios({ club }: { club: string }) {
                 <span className="ml-1.5 text-[11px] font-semibold text-rotary-azure">{s.rol}</span>
               )}
             </span>
-            <span className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/70">
+            <span className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/75">
               {s.telefono && (
                 <span>
                   {s.telefono}
@@ -354,7 +354,7 @@ function ListaSocios({ club }: { club: string }) {
               {/* El usuario de My Rotary suele ser un correo personal: si no
                   hay otro contacto, es lo único que hay para ubicarlo. */}
               {!s.email && s.onlineId?.includes("@") && (
-                <span className="text-rotary-ink/50">
+                <span className="text-rotary-ink/75">
                   usuario My Rotary: {s.onlineId}
                   <CopyButton value={s.onlineId} label={`Copiar el usuario de ${s.nombre}`} />
                 </span>
@@ -369,21 +369,21 @@ function ListaSocios({ club }: { club: string }) {
               )}
               {s.origenContacto === "orden-nombre" && s.ordenId && (
                 <span
-                  className="text-[11px] text-rotary-gold-dark bg-rotary-gold/10 rounded-full px-2 py-px"
+                  className="text-[11px] text-rotary-gold-texto bg-rotary-gold/10 rounded-full px-2 py-px"
                   title="Coincide el nombre y el correo del comprador lo respalda, pero el club de la compra no prueba que sea el socio."
                 >
                   de la compra #{s.ordenId} · por nombre, a confirmar
                 </span>
               )}
               {!s.telefono && !s.email && !s.onlineId && (
-                <span className="text-rotary-ink/40">sin datos de contacto</span>
+                <span className="text-rotary-ink/75">sin datos de contacto</span>
               )}
             </span>
           </li>
         ))}
       </ul>
       {filtro && visibles.length === 0 && (
-        <p className="text-xs text-rotary-ink/50">Ningún socio coincide.</p>
+        <p className="text-xs text-rotary-ink/75">Ningún socio coincide.</p>
       )}
     </div>
   );
@@ -419,7 +419,7 @@ function Seccion({
       >
         <span className={`text-xs transition-transform ${abierta ? "rotate-90" : ""}`}>▶</span>
         {titulo}
-        {detalle && <span className="text-xs font-normal text-rotary-ink/50">{detalle}</span>}
+        {detalle && <span className="text-xs font-normal text-rotary-ink/75">{detalle}</span>}
       </button>
       {montada && <div hidden={!abierta}>{children}</div>}
     </div>
@@ -460,24 +460,24 @@ export function TarjetaClubDifusion({
   return (
     <div className="border border-rotary-ink/10 rounded-xl bg-white">
       {/* Cabecera: todo lo que hace falta para decidir si abrir el club. */}
-      <div className="flex items-start gap-3 p-4">
+      <div className="flex flex-wrap items-start gap-3 p-4">
         <button
           type="button"
           onClick={() => setAbierta((v) => !v)}
           aria-expanded={visible}
-          aria-label={visible ? `Cerrar ${club}` : `Abrir ${club}`}
-          className="flex-1 min-w-0 text-left flex flex-col gap-1 group"
+          className="flex-1 basis-56 min-w-0 text-left flex flex-col gap-1 group"
         >
           <span className="flex items-baseline gap-2 flex-wrap">
             <span
-              className={`text-xs text-rotary-ink/50 transition-transform ${visible ? "rotate-90" : ""}`}
+              aria-hidden
+              className={`text-xs text-rotary-ink/75 transition-transform ${visible ? "rotate-90" : ""}`}
             >
               ▶
             </span>
-            <h3 className="text-base font-extrabold text-rotary-ink group-hover:text-rotary-azure">
+            <h2 className="text-base font-extrabold text-rotary-ink group-hover:text-rotary-azure">
               {club}
-            </h3>
-            <span className="text-xs text-rotary-ink/50">
+            </h2>
+            <span className="text-xs text-rotary-ink/75">
               {[datos.numeroRotary && `Nº ${datos.numeroRotary}`, datos.diaReunion]
                 .filter(Boolean)
                 .join(" · ")}
@@ -488,16 +488,16 @@ export function TarjetaClubDifusion({
               <span className="text-rotary-ink">
                 <span className="font-extrabold">{bonos}</span> bono{bonos === 1 ? "" : "s"} ·{" "}
                 {chicos} chico{chicos === 1 ? "" : "s"}
-                {puesto !== null && <span className="text-rotary-ink/60"> · puesto {puesto}</span>}
+                {puesto !== null && <span className="text-rotary-ink/75"> · puesto {puesto}</span>}
               </span>
             ) : (
-              <span className="text-rotary-gold-dark font-semibold">Sin ventas</span>
+              <span className="text-rotary-gold-texto font-semibold">Sin ventas</span>
             )}
-            <span className="text-rotary-ink/60">
+            <span className="text-rotary-ink/75">
               {personas.length} autoridad{personas.length === 1 ? "" : "es"}
               {personas.length > 0 && ` · ${avisados} avisada${avisados === 1 ? "" : "s"}`}
             </span>
-            <span className="text-rotary-ink/60">
+            <span className="text-rotary-ink/75">
               {datos.socios} socio{datos.socios === 1 ? "" : "s"}
               {datos.socios > 0 && ` · ${datos.sociosConContacto} con contacto`}
             </span>
@@ -522,7 +522,7 @@ export function TarjetaClubDifusion({
       {visible && (
         <div className="px-4 pb-4 flex flex-col gap-2">
           {datos.emailClub && (
-            <p className="text-xs text-rotary-ink/70">
+            <p className="text-xs text-rotary-ink/75">
               Correo del club: {datos.emailClub}
               <CopyButton value={datos.emailClub} label={`Copiar el correo del club ${club}`} />
             </p>
@@ -548,7 +548,7 @@ export function TarjetaClubDifusion({
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-xs text-rotary-ink/50">
+              <p className="mt-1 text-xs text-rotary-ink/75">
                 No tenemos autoridades cargadas para este club: cargalas a mano acá abajo.
               </p>
             )}

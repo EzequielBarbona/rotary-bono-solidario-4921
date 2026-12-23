@@ -273,7 +273,7 @@ export function ListaOrdenes({
         {/* Envuelve, porque el texto, el desplegable y el boton juntos no
             entran en 375 px y empujaban la pantalla al costado. */}
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-sm text-rotary-ink/70" htmlFor="orden-criterio">
+          <label className="text-sm text-rotary-ink/75" htmlFor="orden-criterio">
             Ordenar por
           </label>
           <select
@@ -296,7 +296,7 @@ export function ListaOrdenes({
             className={`text-sm font-semibold border rounded-lg px-3 py-2.5 transition-colors ${
               invertido
                 ? "border-rotary-azure bg-rotary-azure/10 text-rotary-azure"
-                : "border-rotary-ink/15 text-rotary-ink/70 hover:bg-rotary-ink/5"
+                : "border-rotary-ink/15 text-rotary-ink/75 hover:bg-rotary-ink/5"
             }`}
           >
             ↕ Invertir
@@ -304,7 +304,7 @@ export function ListaOrdenes({
         </div>
       </div>
 
-      <div className="flex items-center gap-3 text-xs text-rotary-ink/50 -mt-1">
+      <div className="flex items-center gap-3 text-xs text-rotary-ink/75 -mt-1">
         <span>
           {hayFiltros
             ? `${visibles.length} de ${ordenes.length} órdenes.`
@@ -323,10 +323,10 @@ export function ListaOrdenes({
 
       <div className="flex flex-col gap-4">
         {ordenes.length === 0 && (
-          <p className="text-base text-rotary-ink/60">Todavía no hay órdenes.</p>
+          <p className="text-base text-rotary-ink/75">Todavía no hay órdenes.</p>
         )}
         {ordenes.length > 0 && visibles.length === 0 && (
-          <p className="text-base text-rotary-ink/60">
+          <p className="text-base text-rotary-ink/75">
             Ninguna orden coincide con la búsqueda y los filtros elegidos.
           </p>
         )}

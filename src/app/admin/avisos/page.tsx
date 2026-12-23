@@ -69,13 +69,13 @@ export default async function AvisosPanel() {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-sm text-slate-500">
+      <p className="mt-4 text-sm text-slate-600">
         Solo de las campañas y los clubes que te tocan, los mismos que ves en el
         panel. Al que compra o oferta no le llega nada por acá: con esa persona
         se habla por teléfono, como siempre.
       </p>
 
-      <p className="mt-6 text-sm text-slate-500">
+      <p className="mt-6 text-sm text-slate-600">
         En el celular conviene instalar el sitio antes (en Android, el cartel de
         “Instalar app”; en iPhone, Compartir → “Agregar a inicio”): en iPhone los
         avisos solo funcionan abriéndolo desde ese ícono.

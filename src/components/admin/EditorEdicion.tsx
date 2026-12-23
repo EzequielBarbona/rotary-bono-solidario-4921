@@ -82,7 +82,7 @@ function Campo({
       </label>
       {control}
       {ayuda && (
-        <span id={idAyuda} className="text-xs text-rotary-ink/55">
+        <span id={idAyuda} className="text-xs text-rotary-ink/75">
           {ayuda}
         </span>
       )}
@@ -103,7 +103,7 @@ function Bloque({
     <section className="border border-rotary-ink/15 rounded-xl p-4 sm:p-5 flex flex-col gap-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="font-extrabold text-rotary-ink">{titulo}</h2>
-        {explicacion && <p className="text-sm text-rotary-ink/60">{explicacion}</p>}
+        {explicacion && <p className="text-sm text-rotary-ink/75">{explicacion}</p>}
       </div>
       {children}
     </section>
@@ -135,7 +135,7 @@ function Item({
   return (
     <div className="border border-rotary-ink/15 rounded-lg p-3 sm:p-4 flex flex-col gap-3 bg-rotary-ink/[0.02]">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-bold text-sm text-rotary-ink/70">
+        <span className="font-bold text-sm text-rotary-ink/75">
           {titulo} {indice + 1}
         </span>
         <div className="flex items-center gap-1">
@@ -477,16 +477,16 @@ export function EditorEdicion({
                   className="mt-1 size-4 accent-rotary-azure disabled:opacity-40"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className={`font-bold text-sm ${adentro ? "" : "text-rotary-ink/50"}`}>
+                  <p className={`font-bold text-sm ${adentro ? "" : "text-rotary-ink/75"}`}>
                     {s.nombre}
                     {s.fija && (
-                      <span className="font-normal text-rotary-ink/50"> · siempre va</span>
+                      <span className="font-normal text-rotary-ink/75"> · siempre va</span>
                     )}
                     {adentro && vacia && (
                       <span className="font-normal text-amber-700"> · vacía, no se va a ver</span>
                     )}
                   </p>
-                  <p className="text-xs text-rotary-ink/60 text-pretty">{s.que}</p>
+                  <p className="text-xs text-rotary-ink/75 text-pretty">{s.que}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
@@ -634,7 +634,7 @@ export function EditorEdicion({
           {e.clubesCargados > 0 ? (
             <>
               <strong>{e.clubesCargados} clubes cargados</strong>
-              {e.archivo && <span className="text-rotary-ink/60"> · desde {e.archivo}</span>}
+              {e.archivo && <span className="text-rotary-ink/75"> · desde {e.archivo}</span>}
             </>
           ) : (
             <span className="text-amber-800 font-semibold">
@@ -693,7 +693,7 @@ export function EditorEdicion({
                     <summary className="cursor-pointer font-semibold">
                       {revision.resumen.avisos.length} avisos
                     </summary>
-                    <ul className="mt-2 flex flex-col gap-1 text-rotary-ink/70">
+                    <ul className="mt-2 flex flex-col gap-1 text-rotary-ink/75">
                       {revision.resumen.avisos.slice(0, 20).map((a, i) => (
                         <li key={i}>
                           {a.fila ? `Fila ${a.fila}: ` : ""}
@@ -725,7 +725,7 @@ export function EditorEdicion({
             )}
           </>
         ) : (
-          <p className="text-sm text-rotary-ink/60">
+          <p className="text-sm text-rotary-ink/75">
             No tenés permiso para subir la planilla. Pedíselo a quien administra el panel.
           </p>
         )}
@@ -982,7 +982,7 @@ export function EditorEdicion({
                 <span className="font-semibold text-rotary-ink/80 text-sm">
                   Fotos {p.fotos.length > 0 && <>({p.fotos.length})</>}
                 </span>
-                <p className="text-xs text-rotary-ink/55 -mt-2">
+                <p className="text-xs text-rotary-ink/75 -mt-2">
                   La primera va grande; las demás, en una tira abajo.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1298,7 +1298,7 @@ export function EditorEdicion({
             </button>
           ))}
 
-        <span className="text-sm text-rotary-ink/60 ml-auto">
+        <span className="text-sm text-rotary-ink/75 ml-auto">
           {e.estado === "publicada" ? "Publicada" : "Borrador"}
         </span>
       </div>
@@ -1307,7 +1307,7 @@ export function EditorEdicion({
       {/* ------------------------------------- la revista, al lado */}
       <aside className="hidden xl:flex flex-col gap-2 sticky top-4 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <p className="font-bold text-sm text-rotary-ink/70">
+          <p className="font-bold text-sm text-rotary-ink/75">
             Cómo va quedando
           </p>
           <div className="flex items-center gap-1">
@@ -1320,7 +1320,7 @@ export function EditorEdicion({
             >
               −
             </button>
-            <span className="text-xs text-rotary-ink/60 tabular-nums w-10 text-center">
+            <span className="text-xs text-rotary-ink/75 tabular-nums w-10 text-center">
               {Math.round(achique * 100)}%
             </span>
             <button
@@ -1339,7 +1339,7 @@ export function EditorEdicion({
             {laRevista}
           </div>
         </div>
-        <p className="text-xs text-rotary-ink/55 text-pretty">
+        <p className="text-xs text-rotary-ink/75 text-pretty">
           Es la misma pantalla que ve el distrito, con lo que hay escrito acá y todavía sin
           guardar. Los números salen de la planilla cargada.
         </p>

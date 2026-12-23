@@ -51,7 +51,7 @@ export default async function DifusionPage() {
         </div>
       </div>
 
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         Elegí arriba qué mandar —el bono, el Rotashop, un evento o el
         Informativo— y abajo a quién: cada club con sus autoridades, su link y
         su volante imprimible. Quien compre un bono entrando por el link de un
@@ -68,7 +68,7 @@ export default async function DifusionPage() {
         piezas={piezas}
       />
 
-      <p className="text-xs text-rotary-ink/50">
+      <p className="text-xs text-rotary-ink/75">
         Las autoridades salen del padrón 2026-2027 que pasó el distrito, que
         cubre solo los clubes rotarios: los Rotaract y los satélites aparecen
         con su link y su volante, pero sin contactos.

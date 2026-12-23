@@ -69,7 +69,7 @@ export function CuentaRegresiva({
     return (
       <div className="w-full max-w-sm rounded-2xl bg-white/15 px-5 py-4 flex flex-col items-center gap-1">
         <span className="text-xl font-extrabold">La venta cerró</span>
-        <span className="text-sm text-white/75">Cerró el {textoCierre}</span>
+        <span className="text-sm text-white/90">Cerró el {textoCierre}</span>
       </div>
     );
   }
@@ -115,7 +115,7 @@ export function CuentaRegresiva({
         urgente ? "bg-rotary-cardinal" : "bg-white/15"
       }`}
     >
-      <span className="uppercase tracking-widest text-xs font-bold text-rotary-gold">
+      <span className="uppercase tracking-widest text-xs font-bold text-rotary-gold-claro">
         {titulo}
       </span>
 
@@ -127,7 +127,7 @@ export function CuentaRegresiva({
         <Casillero valor={segundos} etiqueta="seg" />
       </div>
 
-      <span className="text-xs text-white/75">Cierra el {textoCierre}</span>
+      <span className="text-xs text-white/90">Cierra el {textoCierre}</span>
     </div>
   );
 }
@@ -140,7 +140,7 @@ function Casillero({ valor, etiqueta }: { valor: number; etiqueta: string }) {
       <span className="text-2xl sm:text-4xl font-extrabold tabular-nums leading-none">
         {String(valor).padStart(2, "0")}
       </span>
-      <span className="mt-1 text-[0.7rem] uppercase tracking-wide text-white/70">
+      <span className="mt-1 text-[0.7rem] uppercase tracking-wide text-white/90">
         {etiqueta}
       </span>
     </div>

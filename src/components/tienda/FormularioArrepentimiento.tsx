@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 focus:outline-none focus:border-rotary-azure";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 
 /*
  * El formulario del boton de arrepentimiento.
@@ -72,7 +72,7 @@ export function FormularioArrepentimiento({ emailDeLaCuenta }: { emailDeLaCuenta
           required
           className={campo}
         />
-        <span className="font-normal text-foreground/60">
+        <span className="font-normal text-foreground/75">
           Está en el comprobante que te quedó al comprar, arriba de todo.
         </span>
       </label>
@@ -90,7 +90,7 @@ export function FormularioArrepentimiento({ emailDeLaCuenta }: { emailDeLaCuenta
 
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Por qué, si querés contarlo{" "}
-        <span className="font-normal text-foreground/60">(no hace falta)</span>
+        <span className="font-normal text-foreground/75">(no hace falta)</span>
         <textarea
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
@@ -101,7 +101,7 @@ export function FormularioArrepentimiento({ emailDeLaCuenta }: { emailDeLaCuenta
       </label>
 
       {error && (
-        <p className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
+        <p role="alert" className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 text-sm font-semibold">
           {error}
         </p>
       )}

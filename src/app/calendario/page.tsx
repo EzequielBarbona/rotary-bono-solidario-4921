@@ -96,7 +96,7 @@ export default async function CalendarioPage() {
     <main className="flex-1 flex flex-col">
       <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-4xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
-          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             Distrito 4921
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
@@ -108,7 +108,7 @@ export default async function CalendarioPage() {
 
       <div className="max-w-4xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-10">
         {proximos.length === 0 ? (
-          <p className="text-center text-foreground/70 text-pretty">
+          <p className="text-center text-foreground/75 text-pretty">
             Todavía no hay eventos cargados. En cuanto el distrito confirme las fechas del
             año rotario, aparecen acá.
           </p>
@@ -134,7 +134,7 @@ export default async function CalendarioPage() {
 
         <Suscribirse url={`${raffleConfig.siteUrl}/calendario.ics`} />
 
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           <Link href="/" className="font-semibold text-rotary-azure hover:underline">
             ← Volver a la portada
           </Link>

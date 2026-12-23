@@ -31,7 +31,7 @@ export function SinPermiso({
       <h1 className="text-2xl font-extrabold text-rotary-ink">
         No tenés acceso a {seccion}
       </h1>
-      <p className="text-base text-rotary-ink/70">
+      <p className="text-base text-rotary-ink/75">
         {detalle ??
           "Tu cuenta no tiene el permiso para esta sección. Si lo necesitás, pedíselo a quien administra los usuarios del panel."}
       </p>

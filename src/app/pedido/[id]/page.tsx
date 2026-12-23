@@ -122,7 +122,7 @@ export default async function PedidoPage({ params }: PageProps<"/pedido/[id]">) 
       <div className="max-w-2xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col gap-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-3xl sm:text-4xl font-extrabold">Pedido #{pedido.id}</h1>
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-foreground/75">
             {formatArtDiaLargo(pedido.creadoAt)} · {pedido.vendedor.nombre}
           </p>
         </header>

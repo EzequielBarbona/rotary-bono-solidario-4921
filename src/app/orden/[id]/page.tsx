@@ -6,6 +6,8 @@ import { mensajeDeCampania, rutaDeDifusion, textoDeDifusion } from "@/lib/compar
 import { BarraDeCampania } from "@/components/BarraDeCampania";
 import { DetalleOrden } from "./DetalleOrden";
 
+export const metadata = { title: "Tu compra · Distrito Rotary 4921", robots: { index: false } };
+
 /*
  * La pantalla de la orden es toda del navegador: sondea el estado del pago
  * cada un minuto. Pero el texto que se comparte por WhatsApp sale del

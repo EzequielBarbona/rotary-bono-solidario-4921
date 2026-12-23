@@ -21,7 +21,7 @@ import type { Vendido } from "@/lib/ventas-campania";
  */
 
 const ESTILO_ETIQUETA: Record<EstadoCampania, string> = {
-  abierta: "bg-emerald-500 text-white",
+  abierta: "bg-emerald-700 text-white",
   proxima: "bg-white/25 text-white",
   cerrada: "bg-white/20 text-white/90",
 };
@@ -46,9 +46,12 @@ function Etiqueta({ estado }: { estado: EstadoCampania }) {
 export function TarjetaCampania({
   campania,
   vendido,
+  nivel: Titulo = "h3",
 }: {
   campania: Campania;
   vendido: Vendido | undefined;
+  /** En la portada cuelga de un titulo de seccion; en /bonos, no. */
+  nivel?: "h2" | "h3";
 }) {
   const estado = estadoDe(campania);
   const abierta = estado === "abierta";
@@ -70,7 +73,7 @@ export function TarjetaCampania({
         className="pointer-events-none absolute -right-20 -top-20 w-64 h-64 rounded-full border-[20px] border-white/10"
       />
 
-      <div className="relative flex items-start justify-between gap-3">
+      <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Etiqueta estado={estado} />
         {!proxima && (
           <span className="text-xs sm:text-sm font-semibold opacity-80 whitespace-nowrap">
@@ -86,9 +89,9 @@ export function TarjetaCampania({
       </div>
 
       <div className="relative flex flex-col gap-2">
-        <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance">
+        <Titulo className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance">
           {campania.titulo}
-        </h3>
+        </Titulo>
         <p className="text-sm sm:text-base opacity-90 text-pretty">{campania.bajada}</p>
       </div>
 

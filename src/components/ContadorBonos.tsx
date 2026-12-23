@@ -28,7 +28,7 @@ export function ContadorBonos({
   const porcentaje = total > 0 ? Math.min(100, (vendidos / total) * 100) : 0;
   const agotado = quedan === 0;
 
-  const tenue = sobreColor ? "text-white/80" : "text-foreground/70";
+  const tenue = sobreColor ? "text-white/80" : "text-foreground/75";
   const riel = sobreColor ? "bg-white/25" : "bg-black/10";
 
   return (

@@ -37,10 +37,10 @@ function formatDateTimeArs(iso: string) {
 }
 
 const STATUS_STYLES: Record<AdminOrder["status"], string> = {
-  PENDIENTE: "bg-rotary-gold/15 text-rotary-gold-dark border-rotary-gold/40",
+  PENDIENTE: "bg-rotary-gold/15 text-rotary-gold-texto border-rotary-gold/40",
   PAGADO: "bg-rotary-teal/15 text-rotary-teal-dark border-rotary-teal/40",
   EXPIRADO: "bg-red-50 text-red-700 border-red-200",
-  CANCELADO: "bg-rotary-ink/10 text-rotary-ink/60 border-rotary-ink/20",
+  CANCELADO: "bg-rotary-ink/10 text-rotary-ink/75 border-rotary-ink/20",
 };
 
 export function OrderCard({
@@ -249,7 +249,7 @@ export function OrderCard({
               <button
                 type="button"
                 onClick={avisarPorWhatsApp}
-                className="inline-flex items-center gap-2 bg-[#25d366] text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-[#1eb455] transition-colors"
+                className="inline-flex items-center gap-2 bg-[#0f7f45] text-white text-sm font-bold px-4 py-2 rounded-full hover:bg-[#0b6336] transition-colors"
               >
                 <WhatsAppIcon />
                 Avisar por WhatsApp
@@ -269,14 +269,14 @@ export function OrderCard({
               className={`inline-flex items-center gap-2 text-sm font-semibold rounded-full px-4 py-2 border-2 transition-colors disabled:opacity-50 ${
                 confirmationSentAt
                   ? "border-rotary-teal bg-rotary-teal/10 text-rotary-teal-dark"
-                  : "border-rotary-ink/25 text-rotary-ink/70 hover:border-rotary-ink/50"
+                  : "border-rotary-ink/25 text-rotary-ink/75 hover:border-rotary-ink/50"
               }`}
             >
               <span
                 aria-hidden
                 className={`w-4 h-4 rounded border-2 flex items-center justify-center text-[11px] leading-none ${
                   confirmationSentAt
-                    ? "border-rotary-teal bg-rotary-teal text-white"
+                    ? "border-rotary-teal bg-rotary-teal-dark text-white"
                     : "border-rotary-ink/40"
                 }`}
               >
@@ -285,7 +285,7 @@ export function OrderCard({
               {confirmationSentAt ? "Confirmación avisada" : "Marcar aviso enviado"}
             </button>
             {confirmationSentAt && (
-              <p className="text-xs text-rotary-ink/50">
+              <p className="text-xs text-rotary-ink/75">
                 Avisado el {formatDateTimeArs(confirmationSentAt)}
               </p>
             )}
@@ -309,12 +309,12 @@ export function OrderCard({
                 <button
                   type="button"
                   onClick={() => setShowCancelConfirm(true)}
-                  className="text-red-600 text-sm font-semibold hover:underline"
+                  className="text-red-700 text-sm font-semibold hover:underline"
                 >
                   Dar de baja reserva
                 </button>
               )}
-              {error && <p className="text-red-600 text-sm">{error}</p>}
+              {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
               {emailWarning && (
                 <p className="text-amber-700 text-sm font-medium">{emailWarning}</p>
               )}
@@ -347,7 +347,7 @@ export function OrderCard({
                       setShowCancelConfirm(false);
                       setCancelText("");
                     }}
-                    className="text-sm text-rotary-ink/60 hover:underline"
+                    className="text-sm text-rotary-ink/75 hover:underline"
                   >
                     Cancelar
                   </button>

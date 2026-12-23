@@ -26,7 +26,7 @@ export default function TerminosPage() {
       <div className="max-w-3xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col gap-8">
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl sm:text-4xl font-extrabold">Condiciones de compra</h1>
-          <p className="text-foreground/70 text-pretty">
+          <p className="text-foreground/75 text-pretty">
             Valen para todo lo que se vende en la tienda del Distrito 4921 de Rotary
             International. Los datos de quién te vende —razón social, CUIT, domicilio y por
             dónde reclamar— están en la página de cada producto y otra vez antes de pagar.
@@ -116,7 +116,7 @@ export default function TerminosPage() {
           cuenta para terminar la compra. Esos datos se usan{" "}
           <strong>para eso y nada más</strong>, y los ve el club que te vende. No se venden
           ni se ceden a terceros. Podés verlos, corregirlos o pedir que se borren desde{" "}
-          <Link href="/mi-cuenta" className="text-rotary-azure hover:underline">
+          <Link href="/mi-cuenta" className="text-rotary-azure underline">
             Mi cuenta
           </Link>{" "}
           (Ley 25.326).
@@ -130,16 +130,16 @@ export default function TerminosPage() {
             href="https://autogestion.produccion.gob.ar/consumidores"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-rotary-azure hover:underline"
+            className="text-rotary-azure underline"
           >
             Ventanilla Única Federal de Defensa del Consumidor
           </a>
           .
         </Punto>
 
-        <p className="text-sm text-foreground/60 border-t border-rotary-ink/10 pt-6">
+        <p className="text-sm text-foreground/75 border-t border-rotary-ink/10 pt-6">
           Distrito 4921 de Rotary International · Comité de La Fundación Rotaria.{" "}
-          <Link href="/rotashop" className="text-rotary-azure hover:underline">
+          <Link href="/rotashop" className="text-rotary-azure underline">
             Volver a la tienda
           </Link>
         </p>

@@ -110,12 +110,12 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
     <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Sorteos</h1>
-        <p className="text-rotary-ink/70">
+        <p className="text-rotary-ink/75">
           Acá se dice por qué lotería y qué quiniela se sortea cada bono. El
           día del sorteo, esta pantalla va a buscar el extracto y propone el
           número ganador.
         </p>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           <strong>El número no se publica solo.</strong> El sitio lo trae, lo
           revisa una persona y lo publica apretando el botón. Hasta ahí, en la
           página del bono no aparece nada.
@@ -141,7 +141,7 @@ export function PanelDeSorteos({ sorteos }: { sorteos: SorteoEnPanel[] }) {
       )}
 
       {sorteos.length === 0 && (
-        <p className="text-rotary-ink/60">
+        <p className="text-rotary-ink/75">
           No hay ningún bono sobre el que puedas configurar el sorteo.
         </p>
       )}
@@ -246,7 +246,7 @@ function Tarjeta({
       </div>
 
       {sorteo.sorteoTexto && (
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           En la página dice: “{sorteo.sorteoTexto}”.
         </p>
       )}
@@ -259,7 +259,7 @@ function Tarjeta({
             {sorteo.publicado.ganador ? ` · ${sorteo.publicado.ganador}` : ""}
           </p>
           {sorteo.publicado.nombre ? (
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               Es {sorteo.publicado.nombre}
               {sorteo.publicado.telefono ? (
                 <>
@@ -276,12 +276,12 @@ function Tarjeta({
               ) : null}
             </p>
           ) : (
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               Ese número no se vendió: en la página dice el número y que quedó
               sin dueño.
             </p>
           )}
-          <p className="text-xs text-rotary-ink/55">
+          <p className="text-xs text-rotary-ink/75">
             Lo publicó {sorteo.publicado.quien}.
           </p>
           {sorteo.puedePublicar && (
@@ -300,7 +300,7 @@ function Tarjeta({
           {/* ------------------------------------------ la configuracion */}
           {sorteo.puedeConfigurar ? (
             <fieldset className="min-w-0 flex flex-col gap-3">
-              <legend className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+              <legend className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
                 Por dónde se sortea
               </legend>
 
@@ -360,7 +360,7 @@ function Tarjeta({
                     </option>
                   ))}
                 </select>
-                <span className="text-xs text-rotary-ink/55">
+                <span className="text-xs text-rotary-ink/75">
                   De la cabeza del extracto. Este bono tiene números del{" "}
                   {conCeros(sorteo.primerNumero, sorteo.digitos)} al{" "}
                   {conCeros(ultimo, sorteo.digitos)}.
@@ -368,7 +368,7 @@ function Tarjeta({
               </label>
 
               {falta.length > 0 && (
-                <p className="text-sm text-rotary-ink/70">Falta {falta.join(", ")}.</p>
+                <p className="text-sm text-rotary-ink/75">Falta {falta.join(", ")}.</p>
               )}
 
               <button
@@ -381,7 +381,7 @@ function Tarjeta({
               </button>
             </fieldset>
           ) : (
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               {sorteo.configurado
                 ? `Se sortea por ${quiniela ? quiniela.nombre : sorteo.modalidad} del ${sorteo.fecha}, por las últimas ${sorteo.cifras} cifras.`
                 : "Todavía no está configurado por dónde se sortea, y no tenés permiso para configurarlo."}
@@ -391,7 +391,7 @@ function Tarjeta({
           {/* ---------------------------------------------- la propuesta */}
           {sorteo.configurado && (
             <div className="border-t border-rotary-ink/10 pt-3 flex flex-col gap-2">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
                 Lo que trajo la lotería
               </h3>
 
@@ -426,7 +426,7 @@ function Tarjeta({
                   )}
                 </>
               ) : (
-                <p className="text-rotary-ink/70">
+                <p className="text-rotary-ink/75">
                   Todavía no está el extracto
                   {quiniela ? ` de ${quiniela.nombre} (sale ${quiniela.hora})` : ""}.
                 </p>

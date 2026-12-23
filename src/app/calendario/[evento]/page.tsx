@@ -89,7 +89,7 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
         <div className="max-w-3xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-3">
           <Link
             href="/calendario"
-            className="text-sm font-semibold text-rotary-gold hover:underline self-start"
+            className="text-sm font-semibold text-rotary-gold-claro hover:underline self-start"
           >
             ← Calendario del distrito
           </Link>
@@ -256,7 +256,7 @@ export default async function EventoPage({ params }: PageProps<"/calendario/[eve
                       <span className="flex flex-col">
                         <span className="font-semibold text-rotary-ink">{r.titulo}</span>
                         {r.detalle && (
-                          <span className="text-sm text-foreground/70 text-pretty">
+                          <span className="text-sm text-foreground/75 text-pretty">
                             {r.detalle}
                           </span>
                         )}

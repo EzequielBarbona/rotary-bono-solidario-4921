@@ -58,7 +58,7 @@ export function TarjetaProducto({
             loading="lazy"
           />
         ) : (
-          <div className="w-full aspect-square bg-rotary-azure/5 grid place-items-center text-rotary-azure/40 text-sm">
+          <div className="w-full aspect-square bg-rotary-azure/5 grid place-items-center text-rotary-ink/75 text-sm">
             sin foto
           </div>
         )}
@@ -69,7 +69,7 @@ export function TarjetaProducto({
             {pesos(desde)}
           </p>
           {agotado && (
-            <p className="text-sm font-semibold text-foreground/60">
+            <p className="text-sm font-semibold text-foreground/75">
               Por ahora no queda stock
             </p>
           )}
@@ -103,7 +103,7 @@ export function TarjetaSubasta({
             loading="lazy"
           />
         ) : (
-          <div className="w-full aspect-square bg-rotary-gold/10 grid place-items-center text-rotary-azure/40 text-sm">
+          <div className="w-full aspect-square bg-rotary-gold/10 grid place-items-center text-rotary-ink/75 text-sm">
             sin foto
           </div>
         )}
@@ -117,7 +117,7 @@ export function TarjetaSubasta({
             Subasta
           </span>
           <p className="font-extrabold leading-tight text-pretty">{s.titulo}</p>
-          <p className="text-xs text-foreground/60">
+          <p className="text-xs text-foreground/75">
             {modalidad(s.modalidad).nombre} · {club}
           </p>
           <p className="text-lg font-extrabold text-rotary-azure">
@@ -125,7 +125,7 @@ export function TarjetaSubasta({
               seVenLasOfertas(s.modalidad) && mejor !== null ? (
                 <>
                   {pesos(mejor)}
-                  <span className="text-sm font-semibold text-foreground/70">
+                  <span className="text-sm font-semibold text-foreground/75">
                     {" "}
                     {cuantas === 1 ? "· 1 oferta" : `· ${cuantas} ofertas`}
                   </span>
@@ -133,17 +133,17 @@ export function TarjetaSubasta({
               ) : (
                 <>
                   {pesos(minimo)}
-                  <span className="text-sm font-semibold text-foreground/70">
+                  <span className="text-sm font-semibold text-foreground/75">
                     {" "}
                     {s.modalidad === "HOLANDESA" ? "· y baja" : "· para abrir"}
                   </span>
                 </>
               )
             ) : (
-              <span className="text-base text-foreground/60">Ya cerró</span>
+              <span className="text-base text-foreground/75">Ya cerró</span>
             )}
           </p>
-          <p className="text-sm text-foreground/70">
+          <p className="text-sm text-foreground/75">
             {abierta ? `Cierra el ${formatArtDayTime(s.cierraAt)}` : "Terminada"}
           </p>
         </div>

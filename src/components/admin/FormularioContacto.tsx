@@ -83,7 +83,7 @@ export function FormularioContacto({
 
       <div className="grid sm:grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-rotary-ink/70">Nombre y apellido</span>
+          <span className="text-xs text-rotary-ink/75">Nombre y apellido</span>
           <input
             required
             value={nombre}
@@ -93,7 +93,7 @@ export function FormularioContacto({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-rotary-ink/70">Cargo</span>
+          <span className="text-xs text-rotary-ink/75">Cargo</span>
           <input
             required
             list="cargos-sugeridos"
@@ -110,7 +110,7 @@ export function FormularioContacto({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-rotary-ink/70">Período</span>
+          <span className="text-xs text-rotary-ink/75">Período</span>
           <input
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value)}
@@ -120,7 +120,7 @@ export function FormularioContacto({
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-xs text-rotary-ink/70">Teléfono</span>
+          <span className="text-xs text-rotary-ink/75">Teléfono</span>
           <input
             type="tel"
             inputMode="tel"
@@ -132,7 +132,7 @@ export function FormularioContacto({
         </label>
 
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-xs text-rotary-ink/70">Correo (opcional)</span>
+          <span className="text-xs text-rotary-ink/75">Correo (opcional)</span>
           <input
             type="email"
             value={email}
@@ -142,7 +142,7 @@ export function FormularioContacto({
         </label>
       </div>
 
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-700">{error}</span>}
 
       <div className="flex items-center gap-2">
         <button
@@ -155,7 +155,7 @@ export function FormularioContacto({
         <button
           type="button"
           onClick={onListo}
-          className="text-xs text-rotary-ink/60 hover:underline"
+          className="text-xs text-rotary-ink/75 hover:underline"
         >
           Cancelar
         </button>

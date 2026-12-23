@@ -108,7 +108,7 @@ export function TablaClubes({
             className="w-full rounded-full border border-rotary-ink/15 bg-white px-5 py-2.5 text-base outline-none focus:border-rotary-azure focus:ring-2 focus:ring-rotary-azure/20"
           />
         </label>
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/75">
           {visibles.length} {visibles.length === 1 ? "club" : "clubes"}
           {conAporte < visibles.length && ` · ${visibles.length - conAporte} sin aportes`}
         </p>
@@ -146,7 +146,7 @@ export function TablaClubes({
                 key={f.club}
                 className={`border-t border-rotary-ink/8 ${
                   i % 2 ? "bg-rotary-ink/[0.025]" : ""
-                } ${f.acumulado.total === 0 ? "text-foreground/45" : ""}`}
+                } ${f.acumulado.total === 0 ? "text-foreground/75" : ""}`}
               >
                 <th scope="row" className="px-2 sm:px-3 py-2 font-semibold text-left">
                   {f.club}
@@ -169,7 +169,7 @@ export function TablaClubes({
                         {conSigno(f.delPeriodo)}
                       </span>
                     ) : (
-                      <span className="text-foreground/40">—</span>
+                      <span className="text-foreground/75">—</span>
                     )}
                   </td>
                 )}
@@ -183,12 +183,12 @@ export function TablaClubes({
       </div>
 
       {visibles.length === 0 && (
-        <p className="text-center text-foreground/60 py-6">
+        <p className="text-center text-foreground/75 py-6">
           Ningún club del distrito coincide con «{busqueda}».
         </p>
       )}
 
-      <p className="text-sm text-foreground/60 text-pretty">
+      <p className="text-sm text-foreground/75 text-pretty">
         Todos los montos son el acumulado del año rotario en dólares, a la fecha de
         corte del informe.{" "}
         {comparaConAnterior

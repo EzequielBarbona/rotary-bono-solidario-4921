@@ -34,7 +34,7 @@ export default function InstalarPage() {
       <div className="max-w-3xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col gap-8">
         <header className="flex flex-col gap-3">
           <h1 className="text-3xl sm:text-4xl font-extrabold">Tenelo en el celular</h1>
-          <p className="text-foreground/70 text-pretty">
+          <p className="text-foreground/75 text-pretty">
             El sitio se puede dejar en la pantalla de inicio, con su ícono y sin la barra del
             navegador, como cualquier otra app. Ocupa casi nada y{" "}
             <strong>se actualiza solo</strong>: es el mismo sitio.
@@ -67,7 +67,7 @@ export default function InstalarPage() {
             </li>
             <li>Confirmá, y el ícono aparece entre tus apps.</li>
           </ol>
-          <p className="mt-3 text-sm text-foreground/60">
+          <p className="mt-3 text-sm text-foreground/75">
             Si arriba apareció el botón azul, con eso alcanza: hace lo mismo en un toque.
           </p>
         </Paso>
@@ -86,7 +86,7 @@ export default function InstalarPage() {
               Tocá <strong>Agregar</strong>.
             </li>
           </ol>
-          <p className="mt-3 text-sm text-foreground/60">
+          <p className="mt-3 text-sm text-foreground/75">
             En iPhone no hay cartel que lo ofrezca solo: hay que hacerlo desde Compartir, con
             cualquier navegador. Queda igual que en Android, con su ícono y sin la barra de
             arriba, y es la única forma de que te lleguen los avisos si administrás algo:
@@ -107,9 +107,9 @@ export default function InstalarPage() {
           </ol>
         </Paso>
 
-        <p className="text-sm text-foreground/60 border-t border-rotary-ink/10 pt-6">
+        <p className="text-sm text-foreground/75 border-t border-rotary-ink/10 pt-6">
           Lo que se guarda cuando usás el sitio está en{" "}
-          <Link href="/privacidad" className="text-rotary-azure hover:underline">
+          <Link href="/privacidad" className="text-rotary-azure underline">
             Privacidad
           </Link>
           .
@@ -130,7 +130,7 @@ function Paso({
 }) {
   return (
     <section className="flex flex-col gap-2 rounded-3xl border border-rotary-ink/10 bg-white p-6">
-      <p className="text-xs font-bold uppercase tracking-widest text-rotary-gold-dark">
+      <p className="text-xs font-bold uppercase tracking-widest text-rotary-gold-texto">
         {numero}
       </p>
       <h2 className="text-xl font-extrabold text-rotary-azure">{titulo}</h2>

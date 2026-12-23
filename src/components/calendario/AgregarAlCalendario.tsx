@@ -16,7 +16,7 @@ export function AgregarAlCalendario({ slug, titulo }: { slug: string; titulo: st
       >
         Agregar &ldquo;{titulo}&rdquo; a mi calendario
       </a>
-      <p className="text-xs text-foreground/60 text-pretty">
+      <p className="text-xs text-foreground/75 text-pretty">
         Entra una sola vez: si después cambia la hora, tu calendario no se entera.{" "}
         <Link href="/calendario" className="font-semibold text-rotary-azure hover:underline">
           Suscribirte al calendario del distrito

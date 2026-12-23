@@ -31,7 +31,7 @@ function CopaEnCero() {
         <h2 className="text-3xl font-extrabold text-rotary-ink text-balance">
           Los clubes que más vacunaron
         </h2>
-        <p className="text-base text-rotary-ink/70 -mt-2">
+        <p className="text-base text-rotary-ink/75 -mt-2">
           La copa recién arranca: los {DISTRICT_CLUBS.length} clubes del
           distrito están en cero. Acá se va a ver cuántos chicos ayudó a
           vacunar cada uno.
@@ -45,7 +45,7 @@ function CopaEnCero() {
                 className="flex items-center gap-4 py-3 px-3 border-b border-rotary-ink/10"
               >
                 <span className="w-8 shrink-0" />
-                <span className="flex-1 text-left text-lg text-rotary-ink/70">
+                <span className="flex-1 text-left text-lg text-rotary-ink/75">
                   {club}
                 </span>
                 <span className="shrink-0 tabular-nums text-lg font-bold text-rotary-ink/30">
@@ -56,13 +56,13 @@ function CopaEnCero() {
           </ol>
         </div>
 
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Están los {DISTRICT_CLUBS.length}: deslizá la lista para verlos
           todos. Por ahora van en orden alfabético; cuando empiecen las ventas
           se ordenan por chicos vacunados.
         </p>
 
-        <p className="text-sm text-rotary-ink/60 mt-2">
+        <p className="text-sm text-rotary-ink/75 mt-2">
           Al comprar elegís tu club, y tu bono suma a su cuenta. Todo lo
           recaudado va al mismo lugar: la lucha contra la polio.
         </p>
@@ -115,7 +115,7 @@ export function RankingClubes({ filas }: { filas: FilaClub[] }) {
         <h2 className="text-3xl font-extrabold text-rotary-ink text-balance">
           Los clubes que más vacunaron
         </h2>
-        <p className="text-base text-rotary-ink/70 -mt-2">
+        <p className="text-base text-rotary-ink/75 -mt-2">
           Chicos protegidos contra la polio gracias a los bonos que vendió
           cada club.
         </p>
@@ -132,8 +132,8 @@ export function RankingClubes({ filas }: { filas: FilaClub[] }) {
               <span
                 className={`w-8 shrink-0 text-right tabular-nums font-extrabold ${
                   fila.puesto === 1
-                    ? "text-rotary-gold-dark text-xl"
-                    : "text-rotary-ink/40"
+                    ? "text-rotary-gold-texto text-xl"
+                    : "text-rotary-ink/75"
                 }`}
               >
                 {fila.puesto}
@@ -149,13 +149,13 @@ export function RankingClubes({ filas }: { filas: FilaClub[] }) {
           </ol>
         </div>
 
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Están los {DISTRICT_CLUBS.length} clubes del distrito: deslizá la
           lista para verlos todos.
         </p>
 
         {agrupados.length > 0 && (
-          <p className="text-sm text-rotary-ink/60">
+          <p className="text-sm text-rotary-ink/75">
             {agrupados.map((f, i) => {
               const chicos = childrenProtected(f.reservado);
               return (
@@ -172,7 +172,7 @@ export function RankingClubes({ filas }: { filas: FilaClub[] }) {
           </p>
         )}
 
-        <p className="text-sm text-rotary-ink/60 mt-2">
+        <p className="text-sm text-rotary-ink/75 mt-2">
           Al comprar elegís tu club, y tu bono suma a su cuenta. Todo lo
           recaudado va al mismo lugar: la lucha contra la polio.
         </p>

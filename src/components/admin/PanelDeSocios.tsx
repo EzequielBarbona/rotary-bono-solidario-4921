@@ -22,7 +22,7 @@ import type { FichaDeSocio, ResumenDeClub } from "@/lib/socios-panel";
  */
 
 const ESTADOS: Record<string, { texto: string; clase: string }> = {
-  SIN_DECLARAR: { texto: "No declaró club", clase: "bg-rotary-ink/10 text-rotary-ink/70" },
+  SIN_DECLARAR: { texto: "No declaró club", clase: "bg-rotary-ink/10 text-rotary-ink/75" },
   DECLARADO: { texto: "Esperando confirmación", clase: "bg-amber-100 text-amber-800" },
   VERIFICADO: { texto: "Verificado", clase: "bg-emerald-100 text-emerald-800" },
   RECHAZADO: { texto: "Rechazado", clase: "bg-red-100 text-red-800" },
@@ -107,7 +107,7 @@ export function TableroDeClubes({
               className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl border border-rotary-ink/10 bg-white px-4 py-3 hover:border-rotary-azure/40"
             >
               <span className="font-bold text-rotary-ink">{c.club}</span>
-              <span className="text-sm text-foreground/70 tabular-nums">
+              <span className="text-sm text-foreground/75 tabular-nums">
                 {c.socios} {c.socios === 1 ? "socio" : "socios"} · {c.conCuenta} con cuenta
                 {c.conContacto < c.socios && (
                   <span className="text-amber-700">
@@ -151,7 +151,7 @@ export function ListaDeSocios({
           ‹ Todos los clubes
         </Link>
         <h1 className="text-2xl font-extrabold text-rotary-ink">{titulo}</h1>
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           {fichas.length} {fichas.length === 1 ? "persona" : "personas"}
           {bajas > 0 && ` · ${bajas} ya no figura${bajas === 1 ? "" : "n"} en el padrón`}
           {hayMas && " · hay más, afiná la búsqueda"}
@@ -170,7 +170,7 @@ export function ListaDeSocios({
             className={`rounded-full px-3 py-1 text-sm font-semibold ${
               filtro === id
                 ? "bg-rotary-azure text-white"
-                : "border border-rotary-ink/20 text-rotary-ink/70 hover:bg-rotary-ink/5"
+                : "border border-rotary-ink/20 text-rotary-ink/75 hover:bg-rotary-ink/5"
             }`}
           >
             {FILTROS[id].texto}
@@ -179,7 +179,7 @@ export function ListaDeSocios({
       </div>
 
       {visibles.length === 0 ? (
-        <p className="text-foreground/70">No hay nadie que coincida con eso.</p>
+        <p className="text-foreground/75">No hay nadie que coincida con eso.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {visibles.map((f) => (
@@ -196,7 +196,7 @@ export function ListaDeSocios({
               >
                 <span className="flex flex-col">
                   <span className="font-bold text-rotary-ink">{f.nombre}</span>
-                  <span className="text-sm text-foreground/70">
+                  <span className="text-sm text-foreground/75">
                     {f.rol ?? "Socio"}
                     {!f.enElPadron && " · ya no figura en el padrón"}
                   </span>
@@ -219,7 +219,7 @@ export function ListaDeSocios({
                       {ESTADOS[f.cuenta.vinculoEstado]?.texto ?? f.cuenta.vinculoEstado}
                     </span>
                   ) : (
-                    <span className="rounded-full bg-rotary-ink/5 px-2.5 py-0.5 text-xs font-bold text-rotary-ink/50">
+                    <span className="rounded-full bg-rotary-ink/5 px-2.5 py-0.5 text-xs font-bold text-rotary-ink/75">
                       Sin cuenta
                     </span>
                   )}
@@ -324,7 +324,7 @@ function Buscador({ valor }: { valor: string }) {
         placeholder="Buscar por nombre, correo o teléfono"
         // min-w-0 porque un input es un elemento de flex que no baja de su
         // ancho propio: sin eso, en 375 px el boton "Buscar" quedaba afuera.
-        className="min-w-0 flex-1 rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none"
+        className="min-w-0 flex-1 rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure"
       />
       <button
         type="submit"
@@ -339,7 +339,7 @@ function Buscador({ valor }: { valor: string }) {
 function Numero({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-2xl border border-rotary-ink/10 bg-white p-4">
-      <dt className="text-xs uppercase tracking-wide text-foreground/60">{titulo}</dt>
+      <dt className="text-xs uppercase tracking-wide text-foreground/75">{titulo}</dt>
       <dd className="text-xl font-extrabold text-rotary-ink tabular-nums">{valor}</dd>
     </div>
   );
@@ -348,7 +348,7 @@ function Numero({ titulo, valor }: { titulo: string; valor: string }) {
 function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="text-foreground/60">{titulo}</dt>
+      <dt className="text-foreground/75">{titulo}</dt>
       <dd className="font-semibold break-all">{valor}</dd>
     </div>
   );

@@ -171,7 +171,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 className={`text-sm rounded-full px-3 py-1.5 border transition-colors ${
                   c.slug === campania.slug
                     ? "bg-rotary-azure text-white border-rotary-azure font-bold"
-                    : "border-rotary-ink/15 text-rotary-ink/70 hover:border-rotary-azure"
+                    : "border-rotary-ink/15 text-rotary-ink/75 hover:border-rotary-azure"
                 }`}
               >
                 {c.nombreCorto}
@@ -192,7 +192,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <Stat label="Transferido hoy" value={formatArs(todayTotal._sum?.totalAmount ?? 0)} />
         <Stat label="Transferido esta semana" value={formatArs(weekTotal._sum?.totalAmount ?? 0)} />
       </div>
-      <p className="text-xs text-rotary-ink/50 -mt-3">
+      <p className="text-xs text-rotary-ink/75 -mt-3">
         Incluye reservas todavía no confirmadas por un admin, para poder cruzarlo
         contra el resumen bancario del día.
       </p>
@@ -244,7 +244,7 @@ function Stat({
           : "border-rotary-ink/10 text-rotary-ink"
       }`}
     >
-      <span className="font-extrabold">{value}</span> <span className="text-rotary-ink/70">{label}</span>
+      <span className="font-extrabold">{value}</span> <span className="text-rotary-ink/75">{label}</span>
     </div>
   );
 }

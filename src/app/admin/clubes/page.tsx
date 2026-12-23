@@ -42,7 +42,7 @@ export default async function VentasPorClubPage() {
 
       <PublicarRankingToggle inicial={publicado} />
 
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         Cada bono se cuenta en el club que invitó al comprador, sea socio o
         no. Quienes indicaron un club de otro distrito o llegaron por su
         cuenta aparecen agrupados al final: suman al total recaudado, no al
@@ -50,13 +50,13 @@ export default async function VentasPorClubPage() {
       </p>
 
       {filas.length === 0 ? (
-        <p className="text-base text-rotary-ink/60">Todavía no hay ventas registradas.</p>
+        <p className="text-base text-rotary-ink/75">Todavía no hay ventas registradas.</p>
       ) : (
         <>
           <div className="flex flex-wrap gap-3 text-sm">
             <div className="border border-rotary-ink/10 rounded-lg px-4 py-2">
               <span className="font-extrabold">{clubesConVentas}</span>{" "}
-              <span className="text-rotary-ink/70">
+              <span className="text-rotary-ink/75">
                 de {DISTRICT_CLUBS.length} clubes vendieron al menos un bono
               </span>
             </div>
@@ -65,7 +65,7 @@ export default async function VentasPorClubPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="text-left text-rotary-ink/60 border-b border-rotary-ink/15">
+                <tr className="text-left text-rotary-ink/75 border-b border-rotary-ink/15">
                   <th className="py-2 pr-3 font-semibold w-8" />
                   <th className="py-2 pr-4 font-semibold">Club</th>
                   <th className="py-2 pr-4 font-semibold text-right">Bonos</th>
@@ -80,10 +80,10 @@ export default async function VentasPorClubPage() {
                     <tr
                       key={fila.club}
                       className={`border-b border-rotary-ink/10 ${
-                        grupo ? "text-rotary-ink/60 italic" : ""
+                        grupo ? "text-rotary-ink/75 italic" : ""
                       } ${fila.puesto === 1 ? "bg-rotary-gold/10" : ""}`}
                     >
-                      <td className="py-2 pr-3 text-right tabular-nums text-rotary-ink/50">
+                      <td className="py-2 pr-3 text-right tabular-nums text-rotary-ink/75">
                         {fila.puesto ?? ""}
                       </td>
                       <td className="py-2 pr-4 text-rotary-ink">{fila.club}</td>
@@ -93,7 +93,7 @@ export default async function VentasPorClubPage() {
                       <td className="py-2 pr-4 text-right tabular-nums">
                         {formatArs(fila.reservado)}
                       </td>
-                      <td className="py-2 text-right tabular-nums text-rotary-ink/70">
+                      <td className="py-2 text-right tabular-nums text-rotary-ink/75">
                         {formatArs(fila.confirmado)}
                       </td>
                     </tr>
@@ -118,7 +118,7 @@ export default async function VentasPorClubPage() {
         </>
       )}
 
-      <p className="text-xs text-rotary-ink/50">
+      <p className="text-xs text-rotary-ink/75">
         Los clubes que todavía no vendieron ningún bono no aparecen en la tabla.
         Esta misma información viaja en el Excel, en la hoja «Por club».
       </p>

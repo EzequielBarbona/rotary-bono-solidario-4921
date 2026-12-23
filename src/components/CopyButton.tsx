@@ -45,8 +45,10 @@ export function CopyButton({
       <button
         type="button"
         onClick={copiar}
-        aria-label={label}
-        className="ml-2 align-middle text-xs font-semibold text-rotary-azure border border-rotary-azure/40 rounded-full px-2 py-0.5 hover:bg-rotary-azure/10 transition-colors"
+        // Empieza con lo que se lee, para el que maneja el telefono por voz.
+        aria-label={copiado ? "¡Copiado!" : `${texto}: ${label}`}
+        aria-live="polite"
+        className="ml-2 align-middle text-sm font-semibold text-rotary-azure bg-white border border-rotary-azure/60 rounded-full px-3 py-1 hover:bg-rotary-azure/10 transition-colors"
       >
         {copiado ? "¡Copiado!" : texto}
       </button>

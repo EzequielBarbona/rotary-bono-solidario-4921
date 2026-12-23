@@ -19,6 +19,8 @@ import { ActualizarApariencia } from "@/components/cuenta/ActualizarApariencia";
 import { QuienSos } from "@/components/cuenta/QuienSos";
 import { SalirDeLaCuenta } from "@/components/cuenta/SalirDeLaCuenta";
 
+export const metadata = { title: "Mi cuenta · Distrito Rotary 4921", robots: { index: false } };
+
 /*
  * La pantalla de la persona: quien es, y lo suyo.
  *
@@ -69,7 +71,7 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
           <h1 className="text-2xl font-extrabold text-rotary-ink">
             Hola, {persona.nombre.split(" ")[0]}
           </h1>
-          <p className="text-rotary-ink/70">{comoSePresenta(pertenencia)}</p>
+          <p className="text-rotary-ink/75">{comoSePresenta(pertenencia)}</p>
         </div>
         <SalirDeLaCuenta />
       </header>
@@ -97,7 +99,7 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
             ))}
           </ul>
           {chapitas.some((c) => c.descuentoPorciento > 0) && (
-            <p className="text-sm text-rotary-ink/70 text-pretty">
+            <p className="text-sm text-rotary-ink/75 text-pretty">
               Con{" "}
               {chapitas.find((c) => c.descuentoPorciento > 0)!.nombre} tenés{" "}
               {
@@ -139,7 +141,7 @@ export default async function MiCuenta({ searchParams }: PageProps<"/mi-cuenta">
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-rotary-ink">Quién sos</h2>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           {ESTADOS[pertenencia.estado].detalle}
         </p>
         <QuienSos

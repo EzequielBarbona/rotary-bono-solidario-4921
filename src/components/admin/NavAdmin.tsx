@@ -98,7 +98,7 @@ export function NavAdmin({
                 className={`whitespace-nowrap text-sm rounded-full px-3 py-1.5 transition-colors ${
                   encendido
                     ? "bg-rotary-azure text-white font-bold"
-                    : "text-rotary-ink/70 hover:bg-rotary-ink/5 hover:text-rotary-ink"
+                    : "text-rotary-ink/75 hover:bg-rotary-ink/5 hover:text-rotary-ink"
                 }`}
               >
                 {grupo.texto}
@@ -110,7 +110,7 @@ export function NavAdmin({
         <div className="flex items-center gap-4 shrink-0">
           {nombre && (
             <span
-              className="whitespace-nowrap text-xs text-rotary-ink/60 max-w-[12ch] overflow-hidden text-ellipsis"
+              className="whitespace-nowrap text-xs text-rotary-ink/75 max-w-[12ch] overflow-hidden text-ellipsis"
               title={nombre}
             >
               {nombre}
@@ -145,7 +145,7 @@ export function NavAdmin({
                   className={`whitespace-nowrap text-sm rounded-full px-3 py-1 transition-colors ${
                     encendida
                       ? "bg-white font-bold text-rotary-azure-dark shadow-sm"
-                      : "text-rotary-ink/70 hover:bg-white/70"
+                      : "text-rotary-ink/75 hover:bg-white/70"
                   }`}
                 >
                   {solapa.texto}

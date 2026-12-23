@@ -229,7 +229,7 @@ export function AvisosEnEsteTelefono() {
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      {estado === "cargando" && <p className="text-slate-500">Viendo cómo está…</p>}
+      {estado === "cargando" && <p className="text-slate-600">Viendo cómo está…</p>}
 
       {estado === "sin-soporte" && (
         <p className="text-slate-600">
@@ -300,9 +300,9 @@ export function AvisosEnEsteTelefono() {
         </div>
       )}
 
-      {otrosTexto && <p className="mt-3 text-sm text-slate-500">{otrosTexto}</p>}
+      {otrosTexto && <p className="mt-3 text-sm text-slate-600">{otrosTexto}</p>}
       {aviso && <p className="mt-3 text-sm text-emerald-700">{aviso}</p>}
-      {error && <p className="mt-3 text-sm text-rose-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
     </div>
   );
 }

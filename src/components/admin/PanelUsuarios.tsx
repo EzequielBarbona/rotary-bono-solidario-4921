@@ -201,7 +201,7 @@ export function PanelUsuarios({
             <label className="flex flex-col gap-1 text-sm">
               <span className="font-semibold text-rotary-ink/80">
                 Correo{" "}
-                <span className="font-normal text-rotary-ink/50">(opcional)</span>
+                <span className="font-normal text-rotary-ink/75">(opcional)</span>
               </span>
               <input
                 type="email"
@@ -212,7 +212,7 @@ export function PanelUsuarios({
               />
             </label>
           </div>
-          <p className="text-xs text-rotary-ink/60 -mt-2">
+          <p className="text-xs text-rotary-ink/75 -mt-2">
             El correo también sirve para entrar. Es opcional porque no todos
             tienen uno que usen, y obligar a inventar uno es peor.
           </p>
@@ -236,7 +236,7 @@ export function PanelUsuarios({
             <button
               type="button"
               onClick={() => setDandoAlta(false)}
-              className="text-sm font-semibold text-rotary-ink/60 px-4 hover:underline"
+              className="text-sm font-semibold text-rotary-ink/75 px-4 hover:underline"
             >
               Cancelar
             </button>
@@ -246,7 +246,7 @@ export function PanelUsuarios({
 
       {/* ------------------------------------------------- las cuentas */}
       {usuarios.length === 0 ? (
-        <p className="text-sm text-rotary-ink/60 border border-dashed border-rotary-ink/20 rounded-lg p-6 text-center">
+        <p className="text-sm text-rotary-ink/75 border border-dashed border-rotary-ink/20 rounded-lg p-6 text-center">
           Todavía no hay ninguna cuenta. Mientras no haya, al panel se entra con
           la clave del sitio.
         </p>
@@ -270,7 +270,7 @@ export function PanelUsuarios({
                       </span>
                     )}
                     {!u.activo && (
-                      <span className="text-[10px] uppercase tracking-wide font-bold bg-rotary-ink/15 text-rotary-ink/70 rounded-full px-2 py-0.5">
+                      <span className="text-[10px] uppercase tracking-wide font-bold bg-rotary-ink/15 text-rotary-ink/75 rounded-full px-2 py-0.5">
                         dada de baja
                       </span>
                     )}
@@ -287,7 +287,7 @@ export function PanelUsuarios({
                   </span>
                   {/* break-all porque un correo es una palabra sola: el de
                       un club es largo y empujaba la ficha al costado. */}
-                  <span className="break-all text-sm text-rotary-ink/60">
+                  <span className="break-all text-sm text-rotary-ink/75">
                     {[u.usuario, u.email].filter(Boolean).join(" · ")}
                   </span>
                 </div>
@@ -301,11 +301,11 @@ export function PanelUsuarios({
                 )}
               </div>
 
-              <p className="text-sm text-rotary-ink/70">
+              <p className="text-sm text-rotary-ink/75">
                 {resumirPermisos(u.permisos)}
               </p>
 
-              <p className="text-xs text-rotary-ink/50">
+              <p className="text-xs text-rotary-ink/75">
                 {u.ultimoIngresoAt
                   ? `Última entrada ${cuandoFue(u.ultimoIngresoAt)}.`
                   : "Todavía no entró nunca."}{" "}
@@ -334,7 +334,7 @@ export function PanelUsuarios({
                     type="button"
                     disabled={trabajando}
                     onClick={() => conClave("resetear", u)}
-                    className="text-xs font-bold border border-rotary-ink/20 text-rotary-ink/70 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 disabled:opacity-50 transition-colors"
+                    className="text-xs font-bold border border-rotary-ink/20 text-rotary-ink/75 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 disabled:opacity-50 transition-colors"
                   >
                     Resetear contraseña
                   </button>
@@ -344,7 +344,7 @@ export function PanelUsuarios({
                       type="button"
                       disabled={trabajando}
                       onClick={() => pedir({ op: "cerrar-sesiones", id: u.id })}
-                      className="text-xs font-bold border border-rotary-ink/20 text-rotary-ink/70 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 disabled:opacity-50 transition-colors"
+                      className="text-xs font-bold border border-rotary-ink/20 text-rotary-ink/75 rounded-full px-3 py-1.5 hover:bg-rotary-ink/5 disabled:opacity-50 transition-colors"
                     >
                       Cerrar sus sesiones
                     </button>

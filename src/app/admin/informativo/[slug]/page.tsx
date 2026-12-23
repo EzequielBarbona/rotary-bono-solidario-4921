@@ -135,7 +135,7 @@ export default async function EdicionDelPanel({
           puedePublicar={puede(sesion, "informativo.publicar")}
         />
       ) : (
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Podés leer esta edición pero no modificarla.{" "}
           <Link href={`/admin/informativo/${e.slug}/vista`} className="underline font-semibold">
             Verla como queda publicada

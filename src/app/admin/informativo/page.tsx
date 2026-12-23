@@ -51,7 +51,7 @@ export default async function InformativoPanel() {
     <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Informativo</h1>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Cada edición se arma acá: se sube la planilla de contribuciones y la revista calcula
           sola las tablas, los podios y el acumulado. Lo único que se escribe son los textos y
           las fotos.

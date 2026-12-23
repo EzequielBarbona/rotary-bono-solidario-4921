@@ -168,7 +168,7 @@ export function PanelDePolioPlus({
           la tanda al coordinador de zona.
         </p>
         {clubes !== null && clubes.length <= 3 && (
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-foreground/75">
             Estás viendo {clubes.length === 1 ? "el club" : "los clubes"}{" "}
             {clubes.join(", ")}.
           </p>
@@ -176,7 +176,7 @@ export function PanelDePolioPlus({
       </header>
 
       {error && (
-        <p className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
+        <p role="alert" className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
           {error}
         </p>
       )}
@@ -190,7 +190,7 @@ export function PanelDePolioPlus({
               : `${hayQueHacer.length} ${hayQueHacer.length === 1 ? "socio espera" : "socios esperan"} algo.`}
         </p>
         {hayQueHacer.length > 0 && (
-          <label className="flex items-center gap-2 text-sm font-semibold text-rotary-ink/70">
+          <label className="flex items-center gap-2 text-sm font-semibold text-rotary-ink/75">
             <input
               type="checkbox"
               checked={soloPendientes}
@@ -279,7 +279,7 @@ function FichaDeSocio({
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {socio.club && (
-            <span className="text-foreground/70">{socio.club}</span>
+            <span className="text-foreground/75">{socio.club}</span>
           )}
           <span className="rounded-full bg-rotary-ink/10 px-2 py-0.5 font-semibold">
             {ETIQUETA_ESTADO[socio.estado]}
@@ -289,7 +289,7 @@ function FichaDeSocio({
               {socio.espera}
             </span>
           )}
-          <span className="text-foreground/55">desde {diaCorto(socio.desde)}</span>
+          <span className="text-foreground/75">desde {diaCorto(socio.desde)}</span>
         </div>
       </button>
 
@@ -297,7 +297,7 @@ function FichaDeSocio({
         <div className="border-t border-rotary-ink/10 px-5 py-4 flex flex-col gap-5">
           {/* ------------------------------------------------ contacto */}
           <div className="flex flex-col gap-1">
-            <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+            <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
               Contacto
             </h3>
             <p className="text-pretty">
@@ -306,7 +306,7 @@ function FichaDeSocio({
                 .join(" · ") || "Sin datos de contacto."}
             </p>
             {socio.cartaAceptada && (
-              <p className="text-sm text-foreground/60">
+              <p className="text-sm text-foreground/75">
                 Firmó la carta compromiso por US$ {socio.compromisoUsd} al año.
               </p>
             )}
@@ -341,7 +341,7 @@ function FichaDeSocio({
           {/* ----------------------------------------------- los años */}
           {socio.estado === "ACTIVO" && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
                 Año por año
               </h3>
               <ul className="flex flex-col gap-2">
@@ -354,7 +354,7 @@ function FichaDeSocio({
                       {a.anioRotario} · US$ {a.aceptadoUsd} de{" "}
                       {socio.compromisoUsd}
                       {a.aceptadoArs > 0 && (
-                        <span className="font-normal text-foreground/60">
+                        <span className="font-normal text-foreground/75">
                           {" "}
                           ({pesos(a.aceptadoArs)} transferidos)
                         </span>
@@ -378,7 +378,7 @@ function FichaDeSocio({
                       </button>
                     )}
                     {a.faltaUsd > 0 && (
-                      <span className="text-sm text-foreground/60">
+                      <span className="text-sm text-foreground/75">
                         faltan US$ {a.faltaUsd}
                       </span>
                     )}
@@ -391,11 +391,11 @@ function FichaDeSocio({
           {/* --------------------------------------------- los aportes */}
           {socio.estado === "ACTIVO" && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
                 Comprobantes
               </h3>
               {socio.aportes.length === 0 && (
-                <p className="text-foreground/70">Todavía no cargó ninguno.</p>
+                <p className="text-foreground/75">Todavía no cargó ninguno.</p>
               )}
               <ul className="flex flex-col gap-2">
                 {socio.aportes.map((a) => (
@@ -409,7 +409,7 @@ function FichaDeSocio({
                       <span className="font-semibold">
                         {diaCorto(a.fecha)} · {pesos(a.montoArs)}
                         {a.cargadoPor && (
-                          <span className="font-normal text-foreground/60">
+                          <span className="font-normal text-foreground/75">
                             {" "}
                             · lo cargó {a.cargadoPor}
                           </span>
@@ -486,7 +486,7 @@ function FichaDeSocio({
                       </div>
                     )}
                     {a.nota && (
-                      <p className="text-sm text-foreground/70">{a.nota}</p>
+                      <p className="text-sm text-foreground/75">{a.nota}</p>
                     )}
                   </li>
                 ))}
@@ -497,10 +497,10 @@ function FichaDeSocio({
           {/* -------------------------------- cargar un aporte por el socio */}
           {socio.estado === "ACTIVO" && (
             <div className="rounded-2xl border border-dashed border-rotary-ink/20 p-4 flex flex-col gap-3">
-              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
                 Cargar un aporte por él
               </h3>
-              <p className="text-sm text-foreground/70 text-pretty">
+              <p className="text-sm text-foreground/75 text-pretty">
                 Para cuando te mandó la captura por WhatsApp. Queda aceptado en
                 el acto, porque lo estás mirando vos.
               </p>
@@ -529,7 +529,7 @@ function FichaDeSocio({
                 />
               </div>
               <label className="flex flex-col gap-1 text-sm">
-                <span className="font-semibold text-foreground/70">
+                <span className="font-semibold text-foreground/75">
                   La captura, si la tenés
                 </span>
                 <input
@@ -571,7 +571,7 @@ function FichaDeSocio({
           {/* ------------------------------------------- pin y certificado */}
           {socio.envios.length > 0 && (
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+              <h3 className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
                 Pin y certificado
               </h3>
               <ul className="flex flex-col gap-2">
@@ -583,7 +583,7 @@ function FichaDeSocio({
                     <span className="font-semibold">
                       {e.anioRotario} · US$ {e.montoUsd}
                       {e.enviadoPor && (
-                        <span className="font-normal text-foreground/60">
+                        <span className="font-normal text-foreground/75">
                           {" "}
                           · lo mandó {e.enviadoPor}
                         </span>
@@ -614,7 +614,7 @@ function FichaDeSocio({
                       </button>
                     )}
                     {e.entregado && (
-                      <span className="text-sm text-foreground/60">
+                      <span className="text-sm text-foreground/75">
                         entregado
                       </span>
                     )}
@@ -626,7 +626,7 @@ function FichaDeSocio({
 
           {/* ------------------------------------------------- notas y baja */}
           <label className="flex flex-col gap-1">
-            <span className="text-sm uppercase tracking-wide font-semibold text-foreground/55">
+            <span className="text-sm uppercase tracking-wide font-semibold text-foreground/75">
               Notas internas{" "}
               <span className="normal-case font-normal">(no las ve el socio)</span>
             </span>

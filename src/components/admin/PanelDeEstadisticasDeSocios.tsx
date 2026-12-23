@@ -84,13 +84,13 @@ export function PanelDeEstadisticasDeSocios({
               <Numero titulo="Bajas" valor={bajas ? `−${bajas}` : "0"} />
               <Numero titulo="Neto" valor={neto(altas - bajas)} />
             </dl>
-            <p className="text-xs text-foreground/60 text-pretty">
+            <p className="text-xs text-foreground/75 text-pretty">
               Cada club se compara contra su propia importación anterior, no
               contra una fecha del calendario: los padrones no se cargan todos
               el mismo día.
             </p>
             {movidos.length === 0 ? (
-              <p className="text-sm text-foreground/70">
+              <p className="text-sm text-foreground/75">
                 Desde la importación anterior no entró ni se fue nadie.
               </p>
             ) : (
@@ -106,7 +106,7 @@ export function PanelDeEstadisticasDeSocios({
                     >
                       {m.club}
                     </Link>
-                    <span className="text-sm tabular-nums text-foreground/70">
+                    <span className="text-sm tabular-nums text-foreground/75">
                       {m.altas > 0 && (
                         <span className="font-bold text-emerald-700">+{m.altas}</span>
                       )}
@@ -153,7 +153,7 @@ export function PanelDeEstadisticasDeSocios({
               <span className="font-bold text-rotary-ink">
                 {NOMBRE_DE_RAMA.get(r.rama) ?? r.rama}
               </span>
-              <span className="text-sm tabular-nums text-foreground/70">
+              <span className="text-sm tabular-nums text-foreground/75">
                 {r.cuentas} {r.cuentas === 1 ? "cuenta" : "cuentas"} ·{" "}
                 {r.verificadas} verificada{r.verificadas === 1 ? "" : "s"}
               </span>
@@ -161,7 +161,7 @@ export function PanelDeEstadisticasDeSocios({
           ))}
           <li className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-2xl border border-rotary-ink/10 bg-white px-4 py-3">
             <span className="font-bold text-rotary-ink">No es de la familia rotaria</span>
-            <span className="text-sm tabular-nums text-foreground/70">
+            <span className="text-sm tabular-nums text-foreground/75">
               {datos.cuentas.sinRama}{" "}
               {datos.cuentas.sinRama === 1 ? "cuenta" : "cuentas"}
             </span>
@@ -180,7 +180,7 @@ export function PanelDeEstadisticasDeSocios({
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-rotary-ink">Cumplen este mes</h2>
         {datos.cumples.length === 0 ? (
-          <p className="text-sm text-foreground/70">
+          <p className="text-sm text-foreground/75">
             Nadie cargó su cumpleaños para este mes. Es un dato opcional del
             perfil.
           </p>
@@ -192,7 +192,7 @@ export function PanelDeEstadisticasDeSocios({
                 className="rounded-full border border-rotary-gold/40 bg-rotary-gold/10 px-3 py-1 text-sm"
               >
                 <span className="font-bold text-rotary-ink">{c.dia}</span> · {c.nombre}
-                {c.club && <span className="text-foreground/60"> ({c.club})</span>}
+                {c.club && <span className="text-foreground/75"> ({c.club})</span>}
               </li>
             ))}
           </ul>
@@ -224,7 +224,7 @@ export function PanelDeEstadisticasDeSocios({
         <h2 className="text-lg font-bold text-rotary-ink">Club por club</h2>
         <div className="overflow-x-auto rounded-2xl border border-rotary-ink/10 bg-white">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-foreground/60">
+            <thead className="text-left text-xs uppercase tracking-wide text-foreground/75">
               <tr className="border-b border-rotary-ink/10">
                 <th className="px-4 py-2 font-bold">Club</th>
                 <th className="px-4 py-2 font-bold text-right">Socios</th>
@@ -274,9 +274,9 @@ function Numero({
 }) {
   return (
     <div className="rounded-2xl border border-rotary-ink/10 bg-white px-4 py-3">
-      <dt className="text-xs uppercase tracking-wide text-foreground/60">{titulo}</dt>
+      <dt className="text-xs uppercase tracking-wide text-foreground/75">{titulo}</dt>
       <dd className="text-xl font-extrabold text-rotary-ink tabular-nums">{valor}</dd>
-      {detalle && <dd className="text-xs text-foreground/60">{detalle}</dd>}
+      {detalle && <dd className="text-xs text-foreground/75">{detalle}</dd>}
     </div>
   );
 }
@@ -295,13 +295,13 @@ function Falta({
     <div className="rounded-2xl border border-rotary-ink/10 bg-white px-4 py-3 flex flex-col gap-1">
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span className="font-bold text-rotary-ink">{titulo}</span>
-        <span className="text-sm tabular-nums text-foreground/60">{clubes.length}</span>
+        <span className="text-sm tabular-nums text-foreground/75">{clubes.length}</span>
       </p>
       {clubes.length === 0 ? (
         <p className="text-sm text-emerald-700">No falta ninguno.</p>
       ) : (
         <>
-          <p className="text-xs text-foreground/60 text-pretty">{detalle}</p>
+          <p className="text-xs text-foreground/75 text-pretty">{detalle}</p>
           {/* El dia que falte medio distrito, la lista entera es una
               pared de nombres que nadie lee y que tapa las otras dos
               secciones. Se nombran los primeros y se dice cuantos mas

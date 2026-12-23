@@ -48,7 +48,7 @@ export type PedidoEnPanel = {
 };
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 
 const boton = "rounded-full px-4 py-1.5 text-sm font-bold disabled:opacity-50";
 
@@ -69,13 +69,13 @@ export function PanelDePedidos({ pedidos }: { pedidos: PedidoEnPanel[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-rotary-ink/70">
+        <p className="text-sm text-rotary-ink/75">
           {hayQueHacer.length === 0
             ? "No hay nada esperando."
             : `${hayQueHacer.length} ${hayQueHacer.length === 1 ? "pedido espera" : "pedidos esperan"} algo.`}
         </p>
         {hayQueHacer.length > 0 && (
-          <label className="flex items-center gap-2 text-sm font-semibold text-rotary-ink/70">
+          <label className="flex items-center gap-2 text-sm font-semibold text-rotary-ink/75">
             <input
               type="checkbox"
               checked={soloPendientes}
@@ -88,7 +88,7 @@ export function PanelDePedidos({ pedidos }: { pedidos: PedidoEnPanel[] }) {
       </div>
 
       {lista.length === 0 && (
-        <p className="rounded-2xl border border-rotary-ink/15 bg-white px-4 py-6 text-center text-sm text-rotary-ink/60">
+        <p className="rounded-2xl border border-rotary-ink/15 bg-white px-4 py-6 text-center text-sm text-rotary-ink/75">
           Todavía no entró ningún pedido.
         </p>
       )}
@@ -142,7 +142,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
       >
         <span className="font-extrabold">#{p.id}</span>
         <span className="font-semibold">{p.comprador}</span>
-        <span className="text-sm text-rotary-ink/60">{p.vendedor}</span>
+        <span className="text-sm text-rotary-ink/75">{p.vendedor}</span>
         <span className="ml-auto font-bold">{pesos(p.totalArs)}</span>
         <span className="w-full flex flex-wrap items-center gap-2 text-xs">
           <Chapa texto={p.estado.replace("_", " ").toLowerCase()} />
@@ -156,7 +156,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
               {p.espera}
             </span>
           )}
-          <span className="text-rotary-ink/50">{p.cuando}</span>
+          <span className="text-rotary-ink/75">{p.cuando}</span>
         </span>
       </button>
 
@@ -178,13 +178,13 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
               </li>
             )}
             {p.envioArs > 0 && (
-              <li className="flex justify-between gap-4 text-rotary-ink/70">
+              <li className="flex justify-between gap-4 text-rotary-ink/75">
                 <span>Envío</span>
                 <span>{pesos(p.envioArs)}</span>
               </li>
             )}
             {p.recargoArs > 0 && (
-              <li className="flex justify-between gap-4 text-rotary-ink/70">
+              <li className="flex justify-between gap-4 text-rotary-ink/75">
                 <span>Recargo de Mercado Pago</span>
                 <span>{pesos(p.recargoArs)}</span>
               </li>
@@ -242,7 +242,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
           {p.arrepentimientos
             .filter((a) => a.atendido)
             .map((a) => (
-              <p key={a.id} className="text-rotary-ink/60">
+              <p key={a.id} className="text-rotary-ink/75">
                 Se arrepintió el {a.cuando} y se resolvió: {a.resolucion}
               </p>
             ))}
@@ -253,7 +253,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
                 type="button"
                 disabled={trabajando}
                 onClick={() => mandar({ op: "confirmar" })}
-                className={`${boton} self-start bg-rotary-teal text-white`}
+                className={`${boton} self-start bg-rotary-teal-dark text-white`}
               >
                 Llegó la transferencia: confirmar
               </button>
@@ -323,7 +323,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
 
             <label className="flex flex-col gap-1 font-semibold text-rotary-ink/80">
               Notas internas{" "}
-              <span className="font-normal text-rotary-ink/60">
+              <span className="font-normal text-rotary-ink/75">
                 (no las ve el comprador)
               </span>
               <textarea
@@ -355,7 +355,7 @@ function Pedido({ p }: { p: PedidoEnPanel }) {
             )}
           </div>
 
-          {error && <p className="font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
         </div>
       )}
     </section>
@@ -411,7 +411,7 @@ function Arrepentimiento({
 
 function Chapa({ texto }: { texto: string }) {
   return (
-    <span className="rounded-full bg-rotary-ink/10 px-2 py-0.5 font-semibold text-rotary-ink/70">
+    <span className="rounded-full bg-rotary-ink/10 px-2 py-0.5 font-semibold text-rotary-ink/75">
       {texto}
     </span>
   );

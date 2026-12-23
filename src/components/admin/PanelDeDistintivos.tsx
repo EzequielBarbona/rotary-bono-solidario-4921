@@ -192,7 +192,7 @@ export function PanelDeDistintivos({
       </header>
 
       {error && (
-        <p className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
+        <p role="alert" className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
           {error}
         </p>
       )}
@@ -203,7 +203,7 @@ export function PanelDeDistintivos({
           Las chapitas que hay
         </h2>
         {chapitas.length === 0 && (
-          <p className="text-foreground/70">
+          <p className="text-foreground/75">
             Todavía no hay ninguna. La primera que conviene crear es la de
             Socio PolioPlus, con el slug <code>socio-polioplus</code>: es la
             que busca el alta de un socio.
@@ -228,17 +228,17 @@ export function PanelDeDistintivos({
                     </span>
                   )}
                   {!c.activo && (
-                    <span className="text-sm font-semibold text-foreground/55">
+                    <span className="text-sm font-semibold text-foreground/75">
                       desactivada
                     </span>
                   )}
                 </div>
                 {c.detalle && (
-                  <p className="text-sm text-foreground/70 text-pretty">
+                  <p className="text-sm text-foreground/75 text-pretty">
                     {c.detalle}
                   </p>
                 )}
-                <p className="text-xs text-foreground/55">
+                <p className="text-xs text-foreground/75">
                   <code>{c.slug}</code> · {c.cuantos}{" "}
                   {c.cuantos === 1 ? "persona" : "personas"}
                 </p>
@@ -283,7 +283,7 @@ export function PanelDeDistintivos({
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold">
               Slug{" "}
-              <span className="font-normal text-foreground/55">
+              <span className="font-normal text-foreground/75">
                 (no se cambia después)
               </span>
             </span>
@@ -349,7 +349,7 @@ export function PanelDeDistintivos({
             />
             <span className="text-sm font-semibold">
               Activa{" "}
-              <span className="font-normal text-foreground/60">
+              <span className="font-normal text-foreground/75">
                 — desactivada deja de descontar y no se puede otorgar, pero las
                 que ya se dieron quedan.
               </span>
@@ -358,7 +358,7 @@ export function PanelDeDistintivos({
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-sm text-foreground/60">Se va a ver así:</span>
+          <span className="text-sm text-foreground/75">Se va a ver así:</span>
           <Chapita nombre={form.nombre || "Nombre"} color={form.color} />
         </div>
 
@@ -392,12 +392,13 @@ export function PanelDeDistintivos({
         <h2 className="text-xl font-extrabold text-rotary-azure-dark">
           Ponérsela a alguien
         </h2>
-        <p className="text-sm text-foreground/70 text-pretty">
+        <p className="text-sm text-foreground/75 text-pretty">
           Se busca por correo o por nombre de usuario, que es lo que la persona
           usa para entrar. Tiene que tener cuenta.
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
           <select
+            aria-label="Qué chapita"
             value={cualSlug}
             onChange={(e) => setCualSlug(e.target.value)}
             className="rounded-xl border border-rotary-ink/20 px-3 py-2"
@@ -433,7 +434,7 @@ export function PanelDeDistintivos({
           Quién tiene cada una
         </h2>
         {puestas.length === 0 && (
-          <p className="text-foreground/70">Todavía no se le puso a nadie.</p>
+          <p className="text-foreground/75">Todavía no se le puso a nadie.</p>
         )}
         <ul className="flex flex-col gap-2">
           {puestas.map((p) => (
@@ -445,13 +446,13 @@ export function PanelDeDistintivos({
                 <span className="font-bold">
                   {p.persona}
                   {p.club && (
-                    <span className="font-normal text-foreground/60">
+                    <span className="font-normal text-foreground/75">
                       {" "}
                       · {p.club}
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-foreground/60">
+                <span className="text-sm text-foreground/75">
                   {p.distintivo}
                   {p.hasta && " · vencida"}
                   {p.puestoPor && ` · la puso ${p.puestoPor}`}

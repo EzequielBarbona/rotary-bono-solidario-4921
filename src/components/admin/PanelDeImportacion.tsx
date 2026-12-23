@@ -63,7 +63,7 @@ export function PanelDeImportacion({
         <h1 className="text-2xl font-extrabold text-rotary-ink">
           Cargar el padrón de My Rotary
         </h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           El padrón se carga desde una pestaña de My Rotary, club por club.
           Como ese pedido viene de otro dominio no puede mandar tu sesión,
           así que se habilita con un token que pedís acá y que vence solo.
@@ -96,12 +96,12 @@ export function PanelDeImportacion({
               {copiado ? "Copiado" : "Copiar"}
             </button>
             {expira && (
-              <span className="text-xs text-rotary-ink/60">
+              <span className="text-xs text-rotary-ink/75">
                 Vence el {formatArtDayTime(new Date(expira))}
               </span>
             )}
           </div>
-          <p className="text-xs text-rotary-ink/60 text-pretty">
+          <p className="text-xs text-rotary-ink/75 text-pretty">
             Si cerrás esta pantalla no se puede volver a ver: guardado queda
             solo una huella, no el token. Emitís otro y listo.
           </p>
@@ -118,7 +118,7 @@ export function PanelDeImportacion({
       )}
 
       {error && (
-        <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
           {error}
         </p>
       )}
@@ -127,7 +127,7 @@ export function PanelDeImportacion({
         <h2 className="text-base font-extrabold text-rotary-ink">
           Dónde va el token
         </h2>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           En el campo <code className="font-mono text-xs">secreto</code> del
           pedido que manda el snippet, que es donde antes iba la clave del
           panel. Lo demás del snippet no cambia: sigue mandando un POST por
@@ -136,12 +136,12 @@ export function PanelDeImportacion({
         <code className="block bg-rotary-ink/5 border border-rotary-ink/10 rounded-lg px-3 py-2 font-mono text-xs break-all text-rotary-ink/80">
           {origen}/api/admin/socios/importar
         </code>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           con <code className="font-mono text-xs">clubMyRotary</code>,{" "}
           <code className="font-mono text-xs">tipo</code> y la lista de{" "}
           <code className="font-mono text-xs">socios</code>, como texto plano.
         </p>
-        <p className="text-xs text-rotary-ink/60 text-pretty">
+        <p className="text-xs text-rotary-ink/75 text-pretty">
           Cada club que se carga queda anotado a nombre de quien pidió el
           token, así que de acá en adelante se puede saber quién cargó cada
           padrón.

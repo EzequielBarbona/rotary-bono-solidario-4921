@@ -55,7 +55,7 @@ const MIRANDOLO = { texto: "Lo están mirando", tono: "espera" } as const;
 const TONOS = {
   bien: "bg-emerald-50 text-emerald-800 border-emerald-200",
   espera: "bg-amber-50 text-amber-900 border-amber-200",
-  frio: "bg-rotary-ink/5 text-rotary-ink/60 border-rotary-ink/10",
+  frio: "bg-rotary-ink/5 text-rotary-ink/75 border-rotary-ink/10",
   gana: "bg-rotary-gold/15 text-rotary-ink border-rotary-gold/40",
 } as const;
 
@@ -86,12 +86,12 @@ function Grupo({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-bold text-rotary-ink/70 uppercase tracking-wide">
+      <h3 className="text-sm font-bold text-rotary-ink/75 uppercase tracking-wide">
         {titulo}
       </h3>
       <ul className="flex flex-col gap-2">{children}</ul>
       {deMas > 0 && (
-        <p className="text-xs text-rotary-ink/50">
+        <p className="text-xs text-rotary-ink/75">
           {deMas === 1
             ? "Hay uno más, más viejo que estos."
             : `Hay ${deMas} más, más viejos que estos.`}
@@ -127,7 +127,7 @@ export function LoTuyo({ lo }: { lo: LoTuyoDeLaPersona }) {
                     </span>
                     <Pastilla texto={dice.texto} tono={dice.tono} />
                   </span>
-                  <span className="block text-sm text-rotary-ink/70">
+                  <span className="block text-sm text-rotary-ink/75">
                     {b.cantidad === 1 ? "1 número" : `${b.cantidad} números`}
                     {" · "}
                     {pesos(b.totalArs)}
@@ -167,10 +167,10 @@ export function LoTuyo({ lo }: { lo: LoTuyoDeLaPersona }) {
                     </span>
                     <Pastilla texto={dice.texto} tono={dice.tono} />
                   </span>
-                  <span className="block text-sm text-rotary-ink/70">
+                  <span className="block text-sm text-rotary-ink/75">
                     {p.articulos.join(", ") || "—"}
                   </span>
-                  <span className="block text-sm text-rotary-ink/70">
+                  <span className="block text-sm text-rotary-ink/75">
                     {pesos(p.totalArs)} · {formatArtDate(p.creadoAt)}
                   </span>
                 </Link>
@@ -199,7 +199,7 @@ export function LoTuyo({ lo }: { lo: LoTuyoDeLaPersona }) {
                       tono={e.llego ? "bien" : dice.tono}
                     />
                   </span>
-                  <span className="block text-sm text-rotary-ink/70">
+                  <span className="block text-sm text-rotary-ink/75">
                     {formatArtDiaLargo(e.evento.inicioAt, esteAnio)}
                     {" · "}
                     {e.cantidad === 1 ? "1 lugar" : `${e.cantidad} lugares`}
@@ -237,14 +237,14 @@ export function LoTuyo({ lo }: { lo: LoTuyoDeLaPersona }) {
                     <Pastilla texto="Ofertaste" tono="espera" />
                   )}
                 </span>
-                <span className="block text-sm text-rotary-ink/70">
+                <span className="block text-sm text-rotary-ink/75">
                   {o.montoArs === null
                     ? "Tu oferta quedó anulada"
                     : `Tu oferta: ${pesos(o.montoArs)}`}
                   {o.veces > 1 && ` · ofertaste ${o.veces} veces`}
                   {o.aPagarArs !== null && ` · pagás ${pesos(o.aPagarArs)}`}
                 </span>
-                <span className="block text-sm text-rotary-ink/60">
+                <span className="block text-sm text-rotary-ink/75">
                   {modalidad(o.subasta.modalidad).nombre}
                   {" · "}
                   {o.subasta.estado === "PUBLICADA"

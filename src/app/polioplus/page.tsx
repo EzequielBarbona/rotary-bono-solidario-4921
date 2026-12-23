@@ -35,6 +35,31 @@ import { porticoDeSeccion } from "@/components/SeccionCerrada";
 // no un valor congelado en el build.
 export const dynamic = "force-dynamic";
 
+/*
+ * Corta a proposito: WhatsApp muestra esta descripcion debajo de la
+ * imagen y cada linea de texto le come alto a la tarjeta. El premio y el
+ * precio ya se leen en la imagen. Vivia en el layout raiz, de cuando el
+ * sitio entero era esta campaña.
+ */
+const DESCRIPCION = "Lo recaudado va al programa PolioPlus de Rotary International.";
+export const metadata = {
+  title: raffleConfig.title,
+  description: DESCRIPCION,
+  openGraph: {
+    type: "website" as const,
+    locale: "es_AR",
+    url: "/polioplus",
+    siteName: "Bono Solidario PolioPlus",
+    title: raffleConfig.title,
+    description: DESCRIPCION,
+  },
+  twitter: {
+    card: "summary_large_image" as const,
+    title: raffleConfig.title,
+    description: DESCRIPCION,
+  },
+};
+
 export default async function Home() {
   // El porton: si esta seccion esta reservada y esta persona no entra,
   // en lugar de la pantalla va el cartel que dice para quien es. Ver
@@ -169,7 +194,7 @@ export default async function Home() {
             El mismo orden que el volante: lema, gancho y la cuenta. Quien
             escanea el QR tiene que reconocer el papel que acaba de leer.
           */}
-          <span className="uppercase tracking-wide sm:tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-wide sm:tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             {MARCA}
           </span>
           {/*
@@ -193,7 +218,7 @@ export default async function Home() {
             apura es el contador, y las dos lineas que habia acá dejaban el
             boton de comprar abajo del pliegue en el telefono.
           */}
-          <p className="text-sm sm:text-base text-white/75">{SORTEO}</p>
+          <p className="text-sm sm:text-base text-white/90">{SORTEO}</p>
 
           <BotonComprar campania={POLIOPLUS} tono="sobreAzul" className="mt-4" />
         </div>
@@ -255,15 +280,15 @@ export default async function Home() {
           <h2 className="text-3xl font-extrabold text-rotary-ink text-balance">
             Estadía de 5 noches para 2 personas
           </h2>
-          <p className="text-base text-rotary-ink/60 -mt-3">
+          <p className="text-base text-rotary-ink/75 -mt-3">
             Del 30 de noviembre al 4 de diciembre de 2026
           </p>
-          <p className="text-rotary-ink/70 text-lg">A elegir entre:</p>
+          <p className="text-rotary-ink/75 text-lg">A elegir entre:</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="bg-rotary-azure/10 text-rotary-azure font-bold px-5 py-2 rounded-full">
               Bariloche
             </span>
-            <span className="text-rotary-ink/40 font-medium">o</span>
+            <span className="text-rotary-ink/75 font-medium">o</span>
             <span className="bg-rotary-azure/10 text-rotary-azure font-bold px-5 py-2 rounded-full">
               Las Grutas
             </span>
@@ -271,7 +296,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="bg-rotary-teal text-white px-4 py-16">
+      <section className="bg-rotary-teal-dark text-white px-4 py-16">
         <div className="max-w-2xl w-full mx-auto flex flex-col items-center gap-4 text-center">
           <Image
             src="/brand/end-polio-now.png"
@@ -283,7 +308,7 @@ export default async function Home() {
           <h2 className="text-2xl font-extrabold">Cómo ayuda tu compra</h2>
           <p className="text-base text-white/90 leading-relaxed">
             Lo recaudado con este bono solidario va íntegramente al programa{" "}
-            <span className="font-bold text-rotary-gold">PolioPlus</span> de Rotary
+            <span className="font-bold text-rotary-gold-claro">PolioPlus</span> de Rotary
             International, que financia campañas de vacunación para Erradicar la Polio
             en el mundo. Cada número que comprás suma a ese objetivo.
           </p>
@@ -291,7 +316,7 @@ export default async function Home() {
           <div className="mt-2 border-t border-white/20 pt-6 w-full flex flex-col items-center gap-2">
             {kidsSoFar > 0 ? (
               <>
-                <span className="text-5xl font-extrabold text-rotary-gold">{kidsSoFar}</span>
+                <span className="text-5xl font-extrabold text-rotary-gold-claro">{kidsSoFar}</span>
                 <span className="text-base text-white/90">
                   chico{kidsSoFar !== 1 ? "s" : ""} protegido{kidsSoFar !== 1 ? "s" : ""} contra
                   la polio gracias a este bono solidario
@@ -321,8 +346,8 @@ export default async function Home() {
                   infantes.
                 </p>
 
-                <details className="text-xs text-white/50 mt-1">
-                  <summary className="cursor-pointer hover:text-white/75 transition-colors">
+                <details className="text-xs text-white/90 mt-1">
+                  <summary className="cursor-pointer hover:text-white/90 transition-colors">
                     ¿Cómo hicimos el cálculo?
                   </summary>
                   <div className="mt-3 max-w-md mx-auto text-left leading-relaxed bg-white/10 rounded-lg p-4 text-white/80">
@@ -378,7 +403,7 @@ export default async function Home() {
           <BotonComprar campania={POLIOPLUS} tono="sobreBlanco" />
 
           <div className="mt-8 pt-8 border-t border-rotary-ink/10 w-full flex flex-col items-center gap-3">
-            <p className="text-base text-rotary-ink/70">
+            <p className="text-base text-rotary-ink/75">
               Ayudanos a que llegue más lejos: compartilo con tu club.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
@@ -393,7 +418,7 @@ export default async function Home() {
               >
                 Volante para imprimir
               </a>
-              <p className="text-sm text-rotary-ink/60">
+              <p className="text-sm text-rotary-ink/75">
                 {clubVisita
                   ? `Una hoja A4 con el código QR de ${clubVisita}: lo que se venda por ahí le suma al club.`
                   : "Una hoja A4 con el código QR del distrito. Si sos de un club, entrá por el link de tu club y descargá el de ustedes."}

@@ -41,7 +41,7 @@ export function PublicarRankingToggle({ inicial }: { inicial: boolean }) {
         <p className="text-sm font-bold text-rotary-ink">
           {visible ? "Visible en la página principal" : "Solo la ve el subcomité"}
         </p>
-        <p className="text-xs text-rotary-ink/60">
+        <p className="text-xs text-rotary-ink/75">
           {visible
             ? "Cualquiera que entre al sitio ve esta tabla, debajo del contador de chicos protegidos."
             : "La tabla no aparece en la página pública hasta que la publiques."}
@@ -61,7 +61,7 @@ export function PublicarRankingToggle({ inicial }: { inicial: boolean }) {
         >
           {guardando ? "Guardando…" : visible ? "Ocultar del sitio" : "Mostrar en el sitio"}
         </button>
-        {error && <span className="text-xs text-red-600">{error}</span>}
+        {error && <span className="text-xs text-red-700">{error}</span>}
       </div>
     </div>
   );

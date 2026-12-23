@@ -8,7 +8,24 @@ import { CopyButton } from "@/components/CopyButton";
 import { DISTRICT_CLUBS, OTRO_CLUB, SIN_CLUB, hayListaDeClubes } from "@/lib/clubs";
 import { childrenProtected, pictogramScale } from "@/lib/impact";
 import { PersonPictogram } from "@/components/PersonPictogram";
+import { Campo, CLASE_CAMPO } from "@/components/Campo";
 import type { Campania, Cuenta, Documento } from "@/lib/campanias";
+
+/*
+ * Lo escrito, en `sessionStorage`, por lo mismo que los numeros (ver
+ * lib/purchase-context.tsx): se pierde al volver de la app del banco. El
+ * documento no se guarda: es corto y es el dato mas delicado.
+ */
+type Escrito = { nombre: string; email: string; telefono: string; club: string; otro: string };
+const claveDe = (campania: string) => `compra:${campania}:datos`;
+
+function loEscrito(campania: string): Partial<Escrito> {
+  try {
+    return JSON.parse(sessionStorage.getItem(claveDe(campania)) ?? "null") ?? {};
+  } catch {
+    return {};
+  }
+}
 
 export function BuyerForm({
   campania,
@@ -22,6 +39,7 @@ export function BuyerForm({
   clubInvitante,
   aceptaMercadoPago,
   precioMercadoPago,
+  persona,
 }: {
   /** Slug de la campaña: va con la reserva y define a donde se vuelve. */
   campania: string;
@@ -44,17 +62,22 @@ export function BuyerForm({
   aceptaMercadoPago: boolean;
   /** Lo que sale un numero por Mercado Pago, con el recargo del bono. */
   precioMercadoPago: number;
+  /** Lo que ya cargo en su perfil, si entro con su cuenta. */
+  persona: { nombre: string; email: string; telefono: string; documento: string } | null;
 }) {
   const router = useRouter();
-  const { quantity, selectedNumbers } = usePurchase();
-  const [buyerName, setBuyerName] = useState("");
-  const [buyerEmail, setBuyerEmail] = useState("");
-  const [buyerPhone, setBuyerPhone] = useState("");
-  const [buyerCuit, setBuyerCuit] = useState("");
+  const { quantity, selectedNumbers, olvidar } = usePurchase();
+  // Se puede leer aca porque el proveedor no dibuja los pasos hasta estar
+  // en el navegador.
+  const [antes] = useState(() => loEscrito(campania));
+  const [buyerName, setBuyerName] = useState(antes.nombre ?? persona?.nombre ?? "");
+  const [buyerEmail, setBuyerEmail] = useState(antes.email ?? persona?.email ?? "");
+  const [buyerPhone, setBuyerPhone] = useState(antes.telefono ?? persona?.telefono ?? "");
+  const [buyerCuit, setBuyerCuit] = useState(persona?.documento ?? "");
   // Si entro por el link de un club, ese club ya viene elegido. Igual
   // queda editable: puede pasarle el link a alguien de otro lado.
-  const [buyerClub, setBuyerClub] = useState(clubInvitante ?? "");
-  const [otroClub, setOtroClub] = useState("");
+  const [buyerClub, setBuyerClub] = useState(antes.club ?? clubInvitante ?? "");
+  const [otroClub, setOtroClub] = useState(antes.otro ?? "");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   /*
    * Como va a pagar. Arranca siempre en transferencia, incluso cuando hay
@@ -90,12 +113,28 @@ export function BuyerForm({
     if (!error) return;
     const cartel = cartelError.current;
     if (!cartel) return;
-    cartel.scrollIntoView({ behavior: "smooth", block: "center" });
+    cartel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "center" });
     // Ademas de mover la pantalla, mueve el foco: en un lector de
     // pantalla el mensaje se lee, y el teclado queda a un tab de los
     // campos que hay que corregir.
     cartel.focus({ preventScroll: true });
   }, [error, intentoFallido]);
+
+  useEffect(() => {
+    const dato: Escrito = {
+      nombre: buyerName,
+      email: buyerEmail,
+      telefono: buyerPhone,
+      club: buyerClub,
+      otro: otroClub,
+    };
+    try {
+      sessionStorage.setItem(claveDe(campania), JSON.stringify(dato));
+    } catch {}
+  }, [campania, buyerName, buyerEmail, buyerPhone, buyerClub, otroClub]);
 
   const missingSelection = !quantity || selectedNumbers.length !== quantity;
 
@@ -153,6 +192,11 @@ export function BuyerForm({
         marcarError(data.error ?? "No se pudo completar la reserva.");
         return;
       }
+      // Entro: nada de esto tiene que aparecer en la proxima compra.
+      olvidar();
+      try {
+        sessionStorage.removeItem(claveDe(campania));
+      } catch {}
       /*
        * Con Mercado Pago se sale del sitio: la pantalla de pago es de
        * ellos. Se usa replace y no push para que el boton "atras" del
@@ -184,7 +228,7 @@ export function BuyerForm({
               el comprador veria un numero aca y otro distinto en el
               boton: la forma mas corta de que desconfie y se vaya. */}
           {porMercadoPago && totalAPagar !== total && (
-            <span className="text-sm text-rotary-ink/60">
+            <span className="text-sm text-rotary-ink/75">
               {" "}
               (con el recargo de Mercado Pago)
             </span>
@@ -206,7 +250,7 @@ export function BuyerForm({
               className="mt-1"
             />
             {pictogram.unitsPerIcon > 1 && (
-              <p className="text-xs text-rotary-ink/50">
+              <p className="text-xs text-rotary-ink/75">
                 Cada figura representa {pictogram.unitsPerIcon} chicos
               </p>
             )}
@@ -266,7 +310,7 @@ export function BuyerForm({
           {/* Se copia el numero pelado: es lo que se pega en el home banking. */}
           <CopyButton value={String(total)} label="Copiar monto" />
         </p>
-        <p className="text-rotary-ink/70 mt-1">
+        <p className="text-rotary-ink/75 mt-1">
           Después subí la captura de esa transferencia en el formulario.
         </p>
       </div>
@@ -277,7 +321,7 @@ export function BuyerForm({
           {/* El monto no se repite: ya esta arriba de todo. Repetirlo
               invita a compararlos y a dudar de cual vale. */}
           <p className="font-bold">Vas a pagar con Mercado Pago</p>
-          <p className="text-rotary-ink/70">
+          <p className="text-rotary-ink/75">
             Al terminar de completar tus datos te llevamos a Mercado Pago. Desde la
             computadora te va a mostrar un QR para escanear con el celular. Cuando el pago
             entra, tus números quedan confirmados automáticamente.
@@ -285,7 +329,7 @@ export function BuyerForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {/* Recuadro y no una linea fina de texto: el reclamo fue que el
             error pasaba desapercibido, y media pantalla mas arriba un
             renglon rojo chico se pierde igual. */}
@@ -300,41 +344,48 @@ export function BuyerForm({
             {error}
           </p>
         )}
-        <input
+        <Campo titulo="Nombre y apellido">
+          <input
           required
-          placeholder="Nombre y apellido"
+          autoComplete="name"
           value={buyerName}
           onChange={(e) => setBuyerName(e.target.value)}
-          className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+          className={CLASE_CAMPO}
         />
-        <input
+        </Campo>
+        <Campo titulo="Correo electrónico" ayuda="Ahí te mandamos la confirmación con tus números.">
+          <input
           required
           type="email"
-          placeholder="Email"
+          autoComplete="email"
           value={buyerEmail}
           onChange={(e) => setBuyerEmail(e.target.value)}
-          className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+          className={CLASE_CAMPO}
         />
-        <input
+        </Campo>
+        <Campo titulo="Teléfono o WhatsApp">
+          <input
           required
-          placeholder="Teléfono / WhatsApp"
+          type="tel"
+          autoComplete="tel"
           value={buyerPhone}
           onChange={(e) => setBuyerPhone(e.target.value)}
-          className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+          className={CLASE_CAMPO}
         />
-        <input
+        </Campo>
+        <Campo titulo={porMercadoPago ? documento.etiqueta : documento.pedido}>
+          <input
           required
-          // Con Mercado Pago nadie transfiere, asi que el texto de la
-          // campaña —"DNI de quien transfiere"— no describe nada.
-          placeholder={porMercadoPago ? documento.etiqueta : documento.pedido}
+          autoComplete="off"
           value={buyerCuit}
           onChange={(e) => setBuyerCuit(e.target.value)}
           // En el celular abre el teclado numerico, que es con lo que se
           // escribe un documento. Va inputMode y no type="number", que
           // ademas pone flechitas y se come los ceros de adelante.
           inputMode="numeric"
-          className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+          className={CLASE_CAMPO}
         />
+        </Campo>
         {/* Con el padron cargado se elige de una lista, para que el ranking
             de clubes no se fragmente ("cipo" y "cipolletti" son el mismo
             club). Sin padron todavia, se sigue pidiendo como texto libre.
@@ -353,14 +404,15 @@ export function BuyerForm({
                 así, cambialo acá abajo.
               </p>
             )}
+            <Campo titulo="¿Qué club te invitó a colaborar?">
             <select
               required
               value={buyerClub}
               onChange={(e) => setBuyerClub(e.target.value)}
-              className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+              className={CLASE_CAMPO}
             >
               <option value="" disabled>
-                ¿Qué club te invitó a colaborar?
+                Elegí uno
               </option>
               <option value={OTRO_CLUB}>{OTRO_CLUB} (de otro distrito)</option>
               {/* El valor guardado no cambia (lo usa el ranking), solo el
@@ -373,23 +425,28 @@ export function BuyerForm({
                 </option>
               ))}
             </select>
+            </Campo>
             {buyerClub === OTRO_CLUB && (
-              <input
+              <Campo titulo="¿Cuál es tu club?">
+          <input
                 required
-                placeholder="¿Cuál es tu club?"
+                
                 value={otroClub}
                 onChange={(e) => setOtroClub(e.target.value)}
-                className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+                className={CLASE_CAMPO}
               />
+        </Campo>
             )}
           </>
         ) : (
+          <Campo titulo="¿Qué club te invitó a colaborar? (opcional)">
           <input
-            placeholder="¿Qué club te invitó a colaborar? (opcional)"
+            
             value={buyerClub}
             onChange={(e) => setBuyerClub(e.target.value)}
-            className="border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure"
+            className={CLASE_CAMPO}
           />
+        </Campo>
         ))}
 
         {!porMercadoPago && (
@@ -445,11 +502,11 @@ export function BuyerForm({
                 que acabás de sacar: es la primera de todas.
               </li>
             </ol>
-            <p className="text-rotary-ink/70">
+            <p className="text-rotary-ink/75">
               Tiene que ser una imagen. Si el comprobante te quedó en PDF,
               abrilo y sacale una captura igual que arriba.
             </p>
-            <p className="text-rotary-ink/70">
+            <p className="text-rotary-ink/75">
               Si aun así no podés, escribinos por WhatsApp y lo resolvemos con
               vos:{" "}
               {soporte.map((contacto, i) => (
@@ -474,11 +531,11 @@ export function BuyerForm({
           </>
         )}
 
-        <details className="text-xs text-rotary-ink/50">
-          <summary className="cursor-pointer hover:text-rotary-ink/75 transition-colors">
+        <details className="text-sm text-rotary-ink/75">
+          <summary className="cursor-pointer hover:text-rotary-ink transition-colors">
             ¿Por qué te pedimos estos datos?
           </summary>
-          <div className="mt-3 leading-relaxed bg-rotary-ink/5 rounded-lg p-4 text-rotary-ink/70 flex flex-col gap-2">
+          <div className="mt-3 leading-relaxed bg-rotary-ink/5 rounded-lg p-4 text-rotary-ink/75 flex flex-col gap-2">
             <p>
               <span className="font-semibold text-rotary-ink">Nombre, email y teléfono:</span>{" "}
               para mandarte la confirmación con tus números una vez que verifiquemos el pago,
@@ -506,7 +563,7 @@ export function BuyerForm({
               es la prueba de que hiciste la transferencia &mdash; sin ella no podemos
               confirmar tu pago ni liberar tus números de forma definitiva.
             </p>
-            <p className="text-rotary-ink/60">
+            <p className="text-rotary-ink/75">
               Tus datos los usamos solo para gestionar este bono solidario (confirmar el
               pago y contactarte) &mdash; no se comparten con nadie más.
             </p>
@@ -516,7 +573,7 @@ export function BuyerForm({
         <button
           type="submit"
           disabled={submitting}
-          className="bg-rotary-gold text-rotary-ink text-lg font-bold rounded-full py-3 hover:bg-rotary-gold-dark disabled:opacity-50 transition-colors"
+          className="bg-rotary-gold text-rotary-ink text-lg font-bold rounded-full py-4 hover:bg-rotary-gold-dark disabled:opacity-50 transition-colors"
         >
           {submitting
             ? porMercadoPago
@@ -569,9 +626,9 @@ function MedioDePago({
       <span className="flex flex-col gap-0.5">
         <span className="font-semibold text-rotary-ink">
           {titulo}{" "}
-          <span className="font-normal text-rotary-ink/70">— {precio} por número</span>
+          <span className="font-normal text-rotary-ink/75">— {precio} por número</span>
         </span>
-        <span className="text-xs text-rotary-ink/60 text-pretty">{detalle}</span>
+        <span className="text-xs text-rotary-ink/75 text-pretty">{detalle}</span>
       </span>
     </label>
   );

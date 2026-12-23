@@ -83,7 +83,7 @@ const deVendedor = (v: VendedorEnPanel): Formulario => ({
 });
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 
 export function PanelDeVendedores({
@@ -203,7 +203,7 @@ export function PanelDeVendedores({
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">
           Quiénes venden en la tienda
         </h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           Cada club que vende tiene su ficha. Lo que se carga acá es lo que el
           comprador ve antes de pagar —a quién le compra y a dónde reclamar—,
           así que tiene que estar completo y bien escrito. La factura la hace
@@ -235,7 +235,7 @@ export function PanelDeVendedores({
             Dar de alta un club
           </button>
           {libres.length === 0 && (
-            <p className="text-xs text-rotary-ink/60">
+            <p className="text-xs text-rotary-ink/75">
               Ya están todos los clubes del distrito cargados.
             </p>
           )}
@@ -256,7 +256,7 @@ export function PanelDeVendedores({
           </h2>
 
           {form.existe ? (
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               El club no se cambia después del alta: sus productos y sus pedidos
               están atados a él.
             </p>
@@ -303,7 +303,7 @@ export function PanelDeVendedores({
             <legend className="px-2 text-sm font-bold text-rotary-ink">
               A quién le compra
             </legend>
-            <p className="text-xs text-rotary-ink/60 text-pretty">
+            <p className="text-xs text-rotary-ink/75 text-pretty">
               Lo pide la Ley de Defensa del Consumidor. Se puede guardar la ficha
               sin estos tres datos, pero hasta que estén no se puede publicar
               ningún producto.
@@ -347,7 +347,7 @@ export function PanelDeVendedores({
             <legend className="px-2 text-sm font-bold text-rotary-ink">
               Desde dónde despacha
             </legend>
-            <p className="text-xs text-rotary-ink/60 text-pretty">
+            <p className="text-xs text-rotary-ink/75 text-pretty">
               Es el punto de partida del cálculo del envío. Un producto guardado
               en otro lado puede tener el suyo.
             </p>
@@ -390,7 +390,7 @@ export function PanelDeVendedores({
             <legend className="px-2 text-sm font-bold text-rotary-ink">
               Por dónde reclama el comprador
             </legend>
-            <p className="text-xs text-rotary-ink/60 text-pretty">
+            <p className="text-xs text-rotary-ink/75 text-pretty">
               También es obligatorio publicarlo, y es a dónde van a escribirle
               cuando algo no llegue. Que sea un correo y un teléfono que alguien
               mire.
@@ -422,7 +422,7 @@ export function PanelDeVendedores({
 
           <label className={etiqueta}>
             Cambios y devoluciones{" "}
-            <span className="font-normal text-rotary-ink/60">(opcional)</span>
+            <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <textarea
               rows={3}
               className={campo}
@@ -430,7 +430,7 @@ export function PanelDeVendedores({
               onChange={(e) => cambiar("politicaCambios", e.target.value)}
               placeholder="Los cambios se hacen en la sede, los martes de 18 a 20."
             />
-            <span className="text-xs font-normal text-rotary-ink/60">
+            <span className="text-xs font-normal text-rotary-ink/75">
               Va arriba de lo que ya dice la ley, no en su lugar: los 10 días
               para arrepentirse corren igual.
             </span>
@@ -440,14 +440,14 @@ export function PanelDeVendedores({
             <legend className="text-sm font-extrabold text-rotary-azure">
               A dónde transfiere el comprador
             </legend>
-            <p className="text-xs text-rotary-ink/60">
+            <p className="text-xs text-rotary-ink/75">
               La plata cae en la cuenta del club, igual que con Mercado Pago. Si no se
               carga ninguno de los dos, el sitio no ofrece transferencia y el club solo
               cobra con Mercado Pago.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={etiqueta}>
-                Alias <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                Alias <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 <input
                   className={campo}
                   value={form.alias}
@@ -456,7 +456,7 @@ export function PanelDeVendedores({
                 />
               </label>
               <label className={etiqueta}>
-                CBU <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                CBU <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 <input
                   className={campo}
                   value={form.cbu}
@@ -479,7 +479,7 @@ export function PanelDeVendedores({
             <button
               type="button"
               onClick={() => setForm(null)}
-              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/70"
+              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/75"
             >
               Cancelar
             </button>
@@ -490,7 +490,7 @@ export function PanelDeVendedores({
       {puedeEditar && !form && (
         <section className="flex flex-col gap-3 rounded-2xl border border-rotary-ink/15 bg-white p-4">
           <h2 className="text-lg font-bold text-rotary-ink">Cuánto sale el envío</h2>
-          <p className="text-sm text-rotary-ink/70 text-pretty">
+          <p className="text-sm text-rotary-ink/75 text-pretty">
             Es lo que se cobra cuando el producto no trae su propia tarifa.
             Vacío quiere decir que todavía no hay: mientras tanto, la tienda
             ofrece solo retiro. Cero es otra cosa: es envío gratis, y lo paga
@@ -525,7 +525,7 @@ export function PanelDeVendedores({
         </h2>
 
         {vendedores.length === 0 && (
-          <p className="text-sm text-rotary-ink/60">
+          <p className="text-sm text-rotary-ink/75">
             Todavía no hay ninguno. La tienda no muestra nada hasta que un club
             esté cargado y tenga un producto publicado.
           </p>
@@ -541,13 +541,13 @@ export function PanelDeVendedores({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-bold text-rotary-ink">{v.nombre}</h3>
               {!v.activo && (
-                <span className="rounded-full bg-rotary-ink/10 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-rotary-ink/60">
+                <span className="rounded-full bg-rotary-ink/10 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-rotary-ink/75">
                   No vende
                 </span>
               )}
             </div>
 
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               {v.razonSocial || "Sin razón social"}
               {v.cuit && ` · CUIT ${formatearCuit(v.cuit)}`}
               <br />
@@ -563,7 +563,7 @@ export function PanelDeVendedores({
               </p>
             )}
 
-            <p className="text-xs text-rotary-ink/60">
+            <p className="text-xs text-rotary-ink/75">
               {v.productos === 0
                 ? "Sin productos"
                 : `${v.productos} ${v.productos === 1 ? "producto" : "productos"}, ${v.publicados} publicado${v.publicados === 1 ? "" : "s"}`}
@@ -586,7 +586,7 @@ export function PanelDeVendedores({
                   type="button"
                   onClick={() => cambiarActivo(v)}
                   disabled={trabajando}
-                  className="text-sm font-bold text-rotary-ink/60 hover:underline disabled:opacity-50"
+                  className="text-sm font-bold text-rotary-ink/75 hover:underline disabled:opacity-50"
                 >
                   {v.activo ? "Que deje de vender" : "Que vuelva a vender"}
                 </button>

@@ -3,6 +3,8 @@ import { sesionDeCuenta } from "@/lib/admin-auth";
 import { hayGoogle } from "@/lib/google";
 import { FormularioDeCuenta } from "@/components/cuenta/FormularioDeCuenta";
 
+export const metadata = { title: "Crear mi cuenta · Distrito Rotary 4921" };
+
 export const dynamic = "force-dynamic";
 
 export default async function CrearCuenta() {

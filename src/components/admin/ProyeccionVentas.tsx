@@ -30,7 +30,7 @@ export function ProyeccionVentas({
     return (
       <div className="border border-rotary-ink/10 rounded-lg px-4 py-3">
         <h2 className="text-sm font-bold text-rotary-ink">Proyección</h2>
-        <p className="mt-1 text-sm text-rotary-ink/60">
+        <p className="mt-1 text-sm text-rotary-ink/75">
           Todavía no hay ventas para proyectar nada.
         </p>
       </div>
@@ -71,7 +71,7 @@ export function ProyeccionVentas({
           <span
             className={`text-xs font-bold px-2 py-0.5 rounded-full ${
               alcanza
-                ? "bg-rotary-teal text-white"
+                ? "bg-rotary-teal-dark text-white"
                 : "bg-rotary-gold text-rotary-ink"
             }`}
           >
@@ -85,7 +85,7 @@ export function ProyeccionVentas({
           {totalBonos} de {totalBonos} &mdash; ya están todos vendidos.
         </p>
       ) : proyectadoAlSorteo === null ? (
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Sin fecha de sorteo cargada no se puede proyectar.
         </p>
       ) : (
@@ -96,7 +96,7 @@ export function ProyeccionVentas({
           {/* Que ritmo se uso va en la oracion y no solo en la cifra de
               abajo: son dos ritmos distintos en pantalla y sin decirlo
               no se sabe cual de los dos multiplico este numero. */}
-          <span className="text-base text-rotary-ink/60 pb-1">
+          <span className="text-base text-rotary-ink/75 pb-1">
             de {totalBonos} bonos si se mantiene el ritmo{" "}
             {usaHistorico
               ? "promedio desde la primera venta"
@@ -123,7 +123,7 @@ export function ProyeccionVentas({
         )}
       </div>
 
-      <p className="text-xs text-rotary-ink/50">
+      <p className="text-xs text-rotary-ink/75">
         {usaHistorico
           ? `Proyecta con el promedio desde la primera venta (${ritmo(
               ritmoHistorico
@@ -148,12 +148,12 @@ function Cifra({
     <div className="flex flex-col">
       <span
         className={`text-2xl font-extrabold leading-none tabular-nums ${
-          destacado ? "text-rotary-gold-dark" : "text-rotary-ink"
+          destacado ? "text-rotary-gold-texto" : "text-rotary-ink"
         }`}
       >
         {valor}
       </span>
-      <span className="text-xs text-rotary-ink/60 mt-1">{etiqueta}</span>
+      <span className="text-xs text-rotary-ink/75 mt-1">{etiqueta}</span>
     </div>
   );
 }

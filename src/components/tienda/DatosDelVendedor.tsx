@@ -45,7 +45,7 @@ export function DatosDelVendedor({ v }: { v: VendedorPublico }) {
       {v.politicaCambios && (
         <p className="text-foreground/75 text-pretty pt-1">{v.politicaCambios}</p>
       )}
-      <p className="text-xs text-foreground/60 text-pretty pt-1">
+      <p className="text-xs text-foreground/75 text-pretty pt-1">
         Tenés 10 días corridos desde que lo recibís para arrepentirte de la compra, sin dar
         motivo y sin costo (Ley 24.240, art. 34). Se pide desde el pedido o escribiéndole al
         club.

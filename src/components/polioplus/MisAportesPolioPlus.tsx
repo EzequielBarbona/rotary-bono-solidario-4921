@@ -109,7 +109,7 @@ export function MisAportesPolioPlus({
           <h2 className="text-2xl font-extrabold text-rotary-azure-dark">
             Sos Socio PolioPlus
           </h2>
-          <span className="text-sm font-semibold text-foreground/60">
+          <span className="text-sm font-semibold text-foreground/75">
             Año rotario {esteAnio?.anioRotario}
           </span>
         </div>
@@ -130,19 +130,19 @@ export function MisAportesPolioPlus({
             <p className="font-bold text-lg">
               US$ {esteAnio.aceptadoUsd} de {compromisoUsd}
               {esteAnio.faltaUsd > 0 ? (
-                <span className="font-normal text-foreground/70">
+                <span className="font-normal text-foreground/75">
                   {" "}
                   · faltan US$ {esteAnio.faltaUsd}
                 </span>
               ) : (
-                <span className="font-normal text-foreground/70">
+                <span className="font-normal text-foreground/75">
                   {" "}
                   · ya está completo
                 </span>
               )}
             </p>
             {esteAnio.pendienteUsd > 0 && (
-              <p className="text-sm text-foreground/70 text-pretty">
+              <p className="text-sm text-foreground/75 text-pretty">
                 Hay comprobantes tuyos que todavía nadie revisó: no suman hasta
                 que los mire quien gestiona PolioPlus.
               </p>
@@ -156,7 +156,7 @@ export function MisAportesPolioPlus({
         <h2 className="text-xl font-extrabold text-rotary-azure-dark">
           Subir un comprobante
         </h2>
-        <p className="text-sm text-foreground/70 text-pretty">
+        <p className="text-sm text-foreground/75 text-pretty">
           La captura de la transferencia. A cuántos dólares equivale lo anota
           quien gestiona, con la cotización que le reconoce Rotary ese mes.
         </p>
@@ -189,7 +189,7 @@ export function MisAportesPolioPlus({
           className="text-sm"
         />
         {error && (
-          <p className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
+          <p role="alert" className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
             {error}
           </p>
         )}
@@ -224,7 +224,7 @@ export function MisAportesPolioPlus({
                       US$ {a.montoUsd ?? 0} contados
                     </span>
                   ) : (
-                    <span className="text-foreground/60">
+                    <span className="text-foreground/75">
                       todavía sin revisar
                     </span>
                   )}
@@ -250,7 +250,7 @@ export function MisAportesPolioPlus({
                 <span className="font-semibold">
                   {e.anioRotario} · US$ {e.montoUsd}
                 </span>
-                <span className="text-sm text-foreground/70">
+                <span className="text-sm text-foreground/75">
                   {e.entregado
                     ? "ya te lo entregaron"
                     : e.recibido

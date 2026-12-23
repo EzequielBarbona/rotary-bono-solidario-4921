@@ -38,7 +38,7 @@ export function MenuDeCuenta() {
   const pathname = usePathname();
   const [quien, setQuien] = useState<Apariencia | null>(null);
   const [abierto, setAbierto] = useState(false);
-  const caja = useRef<HTMLDivElement>(null);
+  const caja = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const reloj = setTimeout(() => {
@@ -98,25 +98,29 @@ export function MenuDeCuenta() {
 
   if (!quien) {
     return (
-      <div className="fixed top-2 right-2 z-40">
+      <nav aria-label="Tu cuenta" className="fixed top-2 right-2 z-40">
         <a
           href={`/entrar?volverA=${encodeURIComponent(pathname ?? "/")}`}
-          className="block bg-white/90 backdrop-blur border border-rotary-ink/10 shadow-sm rounded-full px-4 py-1.5 text-sm font-semibold text-rotary-azure hover:bg-white"
+          className="block bg-white/90 backdrop-blur border border-rotary-ink/10 shadow-sm rounded-full px-4 py-2 text-sm font-semibold text-rotary-azure hover:bg-white"
         >
           Entrar
         </a>
-      </div>
+      </nav>
     );
   }
 
   return (
-    <div ref={caja} className="fixed top-2 right-2 z-40 flex flex-col items-end gap-2">
+    <nav
+      ref={caja}
+      aria-label="Tu cuenta"
+      className="fixed top-2 right-2 z-40 flex flex-col items-end gap-2"
+    >
       <button
         type="button"
         onClick={() => setAbierto((a) => !a)}
         aria-expanded={abierto}
         aria-label={`Mi cuenta: ${quien.nombre}`}
-        className="relative w-10 h-10 rounded-full bg-white/90 backdrop-blur border border-rotary-ink/10 shadow-sm overflow-hidden flex items-center justify-center hover:bg-white"
+        className="relative w-11 h-11 rounded-full bg-white/90 backdrop-blur border border-rotary-ink/10 shadow-sm overflow-hidden flex items-center justify-center hover:bg-white"
       >
         {quien.foto ? (
           /*
@@ -128,7 +132,7 @@ export function MenuDeCuenta() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={quien.foto} alt="" className="w-full h-full object-cover" />
         ) : (
-          <span className="text-sm font-extrabold text-rotary-azure">
+          <span aria-hidden className="text-sm font-extrabold text-rotary-azure">
             {iniciales(quien.nombre)}
           </span>
         )}
@@ -143,23 +147,23 @@ export function MenuDeCuenta() {
       </button>
 
       {abierto && (
-        <nav aria-label="Mi cuenta" className="bg-white rounded-xl border border-rotary-ink/10 shadow-lg py-2 min-w-52 text-sm">
+        <div className="bg-white rounded-xl border border-rotary-ink/10 shadow-lg py-2 min-w-52 text-sm">
           <p className="px-4 py-1 font-bold text-rotary-ink break-words">{quien.nombre}</p>
           {quien.falta && (
-            <p className="px-4 pb-2 text-xs text-rotary-ink/60">
+            <p className="px-4 pb-2 text-xs text-rotary-ink/75">
               Te faltan datos por cargar.
             </p>
           )}
           <a
             href="/mi-cuenta"
-            className="block px-4 py-2 hover:bg-rotary-azure/5 text-rotary-ink"
+            className="block px-4 py-3 hover:bg-rotary-azure/5 text-rotary-ink"
           >
             Mi perfil
           </a>
           {quien.panel && (
             <a
               href="/admin"
-              className="block px-4 py-2 hover:bg-rotary-azure/5 text-rotary-ink"
+              className="block px-4 py-3 hover:bg-rotary-azure/5 text-rotary-ink"
             >
               Panel
             </a>
@@ -167,12 +171,12 @@ export function MenuDeCuenta() {
           <button
             type="button"
             onClick={salir}
-            className="w-full text-left px-4 py-2 hover:bg-rotary-azure/5 text-rotary-ink"
+            className="w-full text-left px-4 py-3 hover:bg-rotary-azure/5 text-rotary-ink"
           >
             Salir
           </button>
-        </nav>
+        </div>
       )}
-    </div>
+    </nav>
   );
 }

@@ -122,7 +122,7 @@ export default async function VentasPorSemanaPage({
         drawDate={fechaCierre}
       />
 
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         Cada semana va de lunes a domingo, en horario argentino, y se cuenta por
         la fecha en que se hizo la reserva. Incluye reservas que todavía no
         confirmó un administrador, para poder cruzarlo contra el resumen
@@ -130,12 +130,12 @@ export default async function VentasPorSemanaPage({
       </p>
 
       {semanas.length === 0 ? (
-        <p className="text-base text-rotary-ink/60">Todavía no hay ventas registradas.</p>
+        <p className="text-base text-rotary-ink/75">Todavía no hay ventas registradas.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de ventas">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="text-left text-rotary-ink/60 border-b border-rotary-ink/15">
+              <tr className="text-left text-rotary-ink/75 border-b border-rotary-ink/15">
                 <th className="py-2 pr-4 font-semibold">Semana</th>
                 <th className="py-2 pr-4 font-semibold text-right">Bonos</th>
                 <th className="py-2 pr-4 font-semibold text-right">Reservado</th>
@@ -157,7 +157,7 @@ export default async function VentasPorSemanaPage({
                     <td className="py-2 pr-4 text-rotary-ink">
                       {formatArtDayMonth(fila.inicio)} al {formatArtDayMonth(fin)}
                       {enCurso && (
-                        <span className="ml-2 text-xs font-semibold text-rotary-gold-dark">
+                        <span className="ml-2 text-xs font-semibold text-rotary-gold-texto">
                           en curso
                         </span>
                       )}
@@ -166,10 +166,10 @@ export default async function VentasPorSemanaPage({
                     <td className="py-2 pr-4 text-right tabular-nums font-medium">
                       {formatArs(fila.reservado)}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums text-rotary-ink/70">
+                    <td className="py-2 pr-4 text-right tabular-nums text-rotary-ink/75">
                       {formatArs(fila.confirmado)}
                     </td>
-                    <td className="py-2 text-right tabular-nums text-rotary-ink/70">
+                    <td className="py-2 text-right tabular-nums text-rotary-ink/75">
                       {formatArs(fila.acumulado)}
                     </td>
                   </tr>
@@ -193,7 +193,7 @@ export default async function VentasPorSemanaPage({
         </div>
       )}
 
-      <p className="text-xs text-rotary-ink/50">
+      <p className="text-xs text-rotary-ink/75">
         La semana en curso todavía se está moviendo: recién queda cerrada el
         domingo a la noche. El Excel trae todas las órdenes con los datos de
         cada comprador, más este resumen en una segunda hoja; las imágenes de

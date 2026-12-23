@@ -64,7 +64,7 @@ export default async function ComprarLayout({
         <h1 className="text-3xl font-extrabold text-rotary-ink">
           {campania.publicada ? "La venta cerró" : "La venta todavía no abrió"}
         </h1>
-        <p className="text-base text-rotary-ink/70">
+        <p className="text-base text-rotary-ink/75">
           {!campania.publicada
             ? `La venta de ${campania.premio.toLowerCase()} abre en los próximos días.`
             : cierre
@@ -72,7 +72,7 @@ export default async function ComprarLayout({
               : "Gracias a todos los que se sumaron."}
         </p>
         {campania.publicada && (
-          <p className="text-sm text-rotary-ink/60">
+          <p className="text-sm text-rotary-ink/75">
             Si ya habías comprado, tu orden sigue en pie y el número es tuyo.
           </p>
         )}
@@ -87,7 +87,7 @@ export default async function ComprarLayout({
   }
 
   return (
-    <PurchaseProvider>
+    <PurchaseProvider campania={slug}>
       {estado === "gracia" && cierre && (
         <div
           role="alert"

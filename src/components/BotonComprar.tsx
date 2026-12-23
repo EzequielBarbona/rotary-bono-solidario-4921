@@ -19,7 +19,7 @@ const ESTILOS = {
   sobreBlanco: {
     abierto:
       "bg-rotary-azure text-white hover:bg-rotary-azure-dark transition-colors",
-    cerrado: "bg-rotary-ink/10 text-rotary-ink/70",
+    cerrado: "bg-rotary-ink/10 text-rotary-ink/75",
   },
 } as const;
 

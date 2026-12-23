@@ -330,12 +330,12 @@ export function PanelDeCampanias({
     <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Campañas de bonos</h1>
-        <p className="text-rotary-ink/70">
+        <p className="text-rotary-ink/75">
           Acá se da de alta un bono nuevo: el premio, el precio, cuántos
           números tiene y en qué cuenta se transfiere. Los números se crean
           solos al darlo de alta.
         </p>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Un bono recién dado de alta <strong>no está a la venta</strong>: no lo
           ve nadie hasta que se aprieta “Poner a la venta”. Hasta ahí se puede
           cargar a medias y seguir otro día.
@@ -381,7 +381,7 @@ export function PanelDeCampanias({
           )}
 
           {campanias.length === 0 && (
-            <p className="text-rotary-ink/60">
+            <p className="text-rotary-ink/75">
               Todavía no hay ningún bono cargado desde el panel.
             </p>
           )}
@@ -403,10 +403,10 @@ export function PanelDeCampanias({
 
           {fijas.length > 0 && (
             <section className="border-t border-rotary-ink/10 pt-5 flex flex-col gap-1">
-              <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
                 Las que no se editan acá
               </h2>
-              <p className="text-sm text-rotary-ink/60">
+              <p className="text-sm text-rotary-ink/75">
                 {fijas.map((f) => f.nombreCorto).join(" y ")}{" "}
                 {fijas.length > 1 ? "están escritas" : "está escrita"} en el
                 repositorio, con una página hecha a medida cada una. Para
@@ -437,8 +437,8 @@ function Tarjeta({
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-extrabold text-rotary-ink">{fila.nombreCorto}</h2>
-          <p className="text-sm text-rotary-ink/70">{fila.premio}</p>
-          <p className="text-xs text-rotary-ink/50">
+          <p className="text-sm text-rotary-ink/75">{fila.premio}</p>
+          <p className="text-xs text-rotary-ink/75">
             Organiza {fila.organiza} · {pesos(fila.precioArs)} el número
           </p>
         </div>
@@ -453,7 +453,7 @@ function Tarjeta({
         </span>
       </div>
 
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         {fila.vendidos.toLocaleString("es-AR")} vendidos ·{" "}
         {restan.toLocaleString("es-AR")} disponibles de{" "}
         {fila.numerosEnLaBase.toLocaleString("es-AR")}
@@ -470,7 +470,7 @@ function Tarjeta({
       )}
 
       {fila.falta.length > 0 && (
-        <p className="text-sm text-rotary-ink/70 bg-rotary-gold/10 border border-rotary-gold/30 rounded-lg px-3 py-2">
+        <p className="text-sm text-rotary-ink/75 bg-rotary-gold/10 border border-rotary-gold/30 rounded-lg px-3 py-2">
           Para ponerla a la venta falta cargar: {fila.falta.join(", ")}.
         </p>
       )}
@@ -489,7 +489,7 @@ function Tarjeta({
           <button
             type="button"
             onClick={() => onPublicar(true)}
-            className="bg-rotary-teal text-white font-bold px-4 py-2 rounded-full text-sm hover:bg-rotary-teal-dark"
+            className="bg-rotary-teal-dark text-white font-bold px-4 py-2 rounded-full text-sm hover:opacity-90"
           >
             Poner a la venta
           </button>
@@ -531,7 +531,7 @@ function Campo({
     <label className="flex flex-col gap-1">
       <span className="text-sm font-bold text-rotary-ink">{etiqueta}</span>
       {children}
-      {ayuda && <span className="text-xs text-rotary-ink/55">{ayuda}</span>}
+      {ayuda && <span className="text-xs text-rotary-ink/75">{ayuda}</span>}
     </label>
   );
 }
@@ -542,7 +542,7 @@ const CAJA =
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <fieldset className="min-w-0 border border-rotary-ink/15 rounded-xl p-4 flex flex-col gap-3">
-      <legend className="px-2 text-sm font-bold uppercase tracking-wide text-rotary-ink/60">
+      <legend className="px-2 text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
         {titulo}
       </legend>
       {children}
@@ -607,7 +607,7 @@ function Formulario({
         <div className="flex flex-col gap-3">
           <span className="text-sm font-bold text-rotary-ink">Fotos del premio</span>
           {form.fotos.length === 0 && (
-            <p className="text-xs text-rotary-ink/55">
+            <p className="text-xs text-rotary-ink/75">
               Un bono se vende mostrando lo que se sortea. Se puede guardar sin
               fotos y agregarlas después.
             </p>
@@ -753,7 +753,7 @@ function Formulario({
                 />
               </Campo>
             </div>
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               Van del <strong>{escribir(primero)}</strong> al{" "}
               <strong>{escribir(ultimo)}</strong>.
             </p>
@@ -763,7 +763,7 @@ function Formulario({
                 hacen falta {String(ultimo).length} cifras y pusiste {digitos}.
               </p>
             )}
-            <p className="text-xs text-rotary-ink/55">
+            <p className="text-xs text-rotary-ink/75">
               Si el sorteo es por las últimas 3 cifras de la lotería, van 1.000
               números del 000 al 999. Esto <strong>no se puede cambiar
               después</strong>: los números se crean ahora y alguno puede
@@ -771,7 +771,7 @@ function Formulario({
             </p>
           </>
         ) : (
-          <p className="text-sm text-rotary-ink/70">
+          <p className="text-sm text-rotary-ink/75">
             {total.toLocaleString("es-AR")} números, del {escribir(primero)} al{" "}
             {escribir(ultimo)}. La numeración no se edita: las filas ya están
             creadas y alguna puede estar vendida.
@@ -801,7 +801,7 @@ function Formulario({
           />
           <span className="text-sm text-rotary-ink">
             Preguntarle al comprador qué club lo invitó
-            <span className="block text-xs text-rotary-ink/55">
+            <span className="block text-xs text-rotary-ink/75">
               Solo tiene sentido si la venden varios clubes y hay que repartir
               el mérito. En una venta directa es una pregunta más antes de
               pagar.
@@ -829,7 +829,7 @@ function Formulario({
             />
           </Campo>
         </div>
-        <p className="text-xs text-rotary-ink/55">
+        <p className="text-xs text-rotary-ink/75">
           Conviene cerrar unas horas antes del sorteo: entre medio hay que
           terminar de confirmar las transferencias que entraron.
         </p>
@@ -844,7 +844,7 @@ function Formulario({
       </Bloque>
 
       <Bloque titulo="Dónde se transfiere">
-        <p className="text-xs text-rotary-ink/55">
+        <p className="text-xs text-rotary-ink/75">
           Es la cuenta que el comprador copia de la pantalla, así que no es un
           secreto: va a estar a la vista. Mercado Pago se conecta aparte, en
           “Cómo cobra el bono”.
@@ -892,7 +892,7 @@ function Formulario({
       </Bloque>
 
       <Bloque titulo="A quién le escribe el que se traba">
-        <p className="text-xs text-rotary-ink/55">
+        <p className="text-xs text-rotary-ink/75">
           Un número equivocado acá es peor que ninguno: el comprador escribe y
           nadie contesta.
         </p>
@@ -962,7 +962,7 @@ function Formulario({
       </Bloque>
 
       <Bloque titulo="Los logos de arriba">
-        <p className="text-xs text-rotary-ink/55">
+        <p className="text-xs text-rotary-ink/75">
           El del club, y el de la institución con la que se hace el bono si hay
           dos. Sin ninguno va el del distrito.
         </p>
@@ -1085,7 +1085,7 @@ function Formulario({
         <button
           type="button"
           onClick={onCancelar}
-          className="font-bold text-rotary-ink/70 hover:text-rotary-ink"
+          className="font-bold text-rotary-ink/75 hover:text-rotary-ink"
         >
           Cancelar
         </button>

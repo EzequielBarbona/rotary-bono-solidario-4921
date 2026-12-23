@@ -100,12 +100,12 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
     <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">La cara del sitio</h1>
-        <p className="text-rotary-ink/70">
+        <p className="text-rotary-ink/75">
           El sitio ya se pinta con los colores de cada rama. Acá se carga lo
           demás: el logo del encabezado y el encabezado de la portada que ve
           cada una.
         </p>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           <strong>Lo que se deja vacío queda como el distrito.</strong> Se puede
           cargar de a poco: primero el logo, la portada otro día. Y esto no
           cambia quién entra a qué sección: eso se configura en Secciones.
@@ -154,10 +154,10 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
         ))}
       </div>
 
-      <p className="text-sm text-rotary-ink/60">{laCara.quienLaVe}</p>
+      <p className="text-sm text-rotary-ink/75">{laCara.quienLaVe}</p>
 
       <section className="min-w-0 border border-rotary-ink/15 rounded-xl p-4 flex flex-col gap-4">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
           El logo del encabezado
         </h2>
         <SubirFoto
@@ -167,7 +167,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
           alto="h-28"
           endpoint="/api/admin/apariencia/logo"
         />
-        <p className="text-xs text-rotary-ink/55">
+        <p className="text-xs text-rotary-ink/75">
           En PNG con fondo transparente, bajado del Brand Center de My Rotary.
           Nada de SVG: se dibuja en todas las pantallas y un SVG puede traer
           código adentro. Sin logo cargado, va el del distrito.
@@ -181,7 +181,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
             value={form.logoAlt}
             onChange={(e) => cambiar("logoAlt", e.target.value)}
           />
-          <span className="text-xs text-rotary-ink/55">
+          <span className="text-xs text-rotary-ink/75">
             Lo lee en voz alta el celular de quien no ve la pantalla, y es lo
             que se muestra si la imagen no carga.
           </span>
@@ -189,7 +189,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
       </section>
 
       <section className="min-w-0 border border-rotary-ink/15 rounded-xl p-4 flex flex-col gap-4">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
           El encabezado de la portada
         </h2>
 
@@ -225,7 +225,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
 
       {/* Como va a quedar, con los colores de esa rama. */}
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/50">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-rotary-ink/75">
           Cómo se va a ver
         </h2>
         <div
@@ -266,7 +266,7 @@ export function PanelDeApariencia({ marcas }: { marcas: MarcaEnPanel[] }) {
             setAviso(null);
             setFormularios((f) => ({ ...f, [cual]: { ...MARCA_DISTRITO } }));
           }}
-          className="text-sm font-bold text-rotary-ink/70 underline"
+          className="text-sm font-bold text-rotary-ink/75 underline"
         >
           Dejarla como la del distrito
         </button>

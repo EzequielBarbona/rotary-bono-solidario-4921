@@ -83,7 +83,7 @@ export function ListaDeEventos({
       {conFiltros && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs uppercase tracking-widest font-semibold text-foreground/55">
+            <span className="text-xs uppercase tracking-widest font-semibold text-foreground/75">
               Para quién
             </span>
             {RAMAS.map((rama) => {
@@ -97,7 +97,7 @@ export function ListaDeEventos({
                   className={`${CHIP} ${
                     puesto
                       ? "bg-rotary-azure border-rotary-azure text-white"
-                      : "bg-white border-rotary-ink/20 text-rotary-ink/70 hover:border-rotary-azure"
+                      : "bg-white border-rotary-ink/20 text-rotary-ink/75 hover:border-rotary-azure"
                   }`}
                 >
                   {rama.nombre}
@@ -106,7 +106,7 @@ export function ListaDeEventos({
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs uppercase tracking-widest font-semibold text-foreground/55">
+            <span className="text-xs uppercase tracking-widest font-semibold text-foreground/75">
               Qué
             </span>
             {TIPOS.map((tipo) => {
@@ -120,7 +120,7 @@ export function ListaDeEventos({
                   className={`${CHIP} ${
                     puesto
                       ? "bg-rotary-azure border-rotary-azure text-white"
-                      : "bg-white border-rotary-ink/20 text-rotary-ink/70 hover:border-rotary-azure"
+                      : "bg-white border-rotary-ink/20 text-rotary-ink/75 hover:border-rotary-azure"
                   }`}
                 >
                   {tipo.plural}
@@ -144,7 +144,7 @@ export function ListaDeEventos({
       )}
 
       {visibles.length === 0 ? (
-        <p className="text-foreground/70 text-pretty">
+        <p className="text-foreground/75 text-pretty">
           No hay nada que cumpla con ese filtro.{" "}
           <button
             type="button"
@@ -190,7 +190,7 @@ function Tarjeta({ evento }: { evento: EventoEnLista }) {
         esFecha ? "border-l-4 border-l-rotary-gold border-rotary-ink/10" : "border-rotary-ink/10"
       }`}
     >
-      <p className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55 first-letter:uppercase">
+      <p className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/75 first-letter:uppercase">
         {evento.cuando}
         {evento.hora && ` · ${evento.hora}`}
       </p>
@@ -209,11 +209,11 @@ function Tarjeta({ evento }: { evento: EventoEnLista }) {
           </Etiqueta>
         ))}
         {evento.modalidad && (
-          <Etiqueta clase="bg-rotary-ink/5 text-rotary-ink/70">{evento.modalidad}</Etiqueta>
+          <Etiqueta clase="bg-rotary-ink/5 text-rotary-ink/75">{evento.modalidad}</Etiqueta>
         )}
       </div>
       {evento.donde && (
-        <p className="pt-2 text-sm text-foreground/70 text-pretty">{evento.donde}</p>
+        <p className="pt-2 text-sm text-foreground/75 text-pretty">{evento.donde}</p>
       )}
       {evento.habilitaRetiro && (
         <p className="pt-2 text-sm font-semibold text-rotary-azure">

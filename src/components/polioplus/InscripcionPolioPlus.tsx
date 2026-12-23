@@ -107,7 +107,7 @@ export function InscripcionPolioPlus({
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-semibold">
-            DNI <span className="font-normal text-foreground/55">(opcional)</span>
+            DNI <span className="font-normal text-foreground/75">(opcional)</span>
           </span>
           <input
             value={datos.documento}
@@ -128,14 +128,14 @@ export function InscripcionPolioPlus({
             onChange={(e) => cambiar("compromisoUsd", e.target.value)}
             className="rounded-xl border border-rotary-ink/20 px-3 py-2"
           />
-          <span className="text-xs text-foreground/55">
+          <span className="text-xs text-foreground/75">
             Cien es el compromiso de un Socio PolioPlus. Se puede más.
           </span>
         </label>
       </div>
 
       {club && (
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           Lo va a gestionar <strong>{club}</strong>, que es el club que
           declaraste en tu cuenta.
         </p>
@@ -156,7 +156,7 @@ export function InscripcionPolioPlus({
       </label>
 
       {error && (
-        <p className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
+        <p role="alert" className="rounded-2xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-semibold">
           {error}
         </p>
       )}

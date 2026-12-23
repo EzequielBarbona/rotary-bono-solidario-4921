@@ -153,7 +153,7 @@ export function PanelDeInscripciones({
       </div>
 
       {visibles.length === 0 ? (
-        <p className="text-foreground/70">
+        <p className="text-foreground/75">
           {inscriptos.length === 0
             ? "Todavía no se anotó nadie."
             : "No hay nadie que coincida con eso."}
@@ -176,13 +176,13 @@ export function PanelDeInscripciones({
                   <span className="font-bold text-rotary-ink">
                     {i.nombre}
                     {i.cantidad > 1 && (
-                      <span className="font-normal text-foreground/70">
+                      <span className="font-normal text-foreground/75">
                         {" "}
                         · {i.cantidad} lugares
                       </span>
                     )}
                   </span>
-                  <span className="text-sm text-foreground/70">
+                  <span className="text-sm text-foreground/75">
                     {conGuiones(i.codigo)} · {ESTADOS_INSCRIPCION[i.estado]}
                     {i.totalArs > 0 && ` · ${pesos(i.totalArs)}`}
                   </span>
@@ -284,7 +284,7 @@ export function PanelDeInscripciones({
 function Numero({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="rounded-2xl border border-rotary-ink/10 bg-white p-4">
-      <dt className="text-xs uppercase tracking-wide text-foreground/60">{titulo}</dt>
+      <dt className="text-xs uppercase tracking-wide text-foreground/75">{titulo}</dt>
       <dd className="text-xl font-extrabold text-rotary-ink tabular-nums">{valor}</dd>
     </div>
   );
@@ -293,7 +293,7 @@ function Numero({ titulo, valor }: { titulo: string; valor: string }) {
 function Dato({ titulo, valor }: { titulo: string; valor: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="text-foreground/60">{titulo}</dt>
+      <dt className="text-foreground/75">{titulo}</dt>
       <dd className="font-semibold break-all">{valor}</dd>
     </div>
   );

@@ -34,9 +34,9 @@ function Franja({ b, clase = "" }: { b: BannerEnPanel; clase?: string }) {
         className="absolute inset-0 bg-gradient-to-t from-rotary-ink/85 via-rotary-ink/45 to-transparent"
       />
       <div className="relative w-full flex flex-col items-start gap-2 p-5 sm:p-8 mt-auto text-white">
-        <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance drop-shadow">
+        <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight text-balance drop-shadow">
           {b.titulo}
-        </h3>
+        </h2>
         {b.bajada && (
           <p className="max-w-xl text-sm sm:text-base opacity-95 text-pretty drop-shadow">
             {b.bajada}
@@ -80,11 +80,13 @@ export function Publicidades({ banners }: { banners: BannerEnPanel[] }) {
     );
   }
 
+  // En el celular no hay flechas: el borde de la que sigue es lo unico que
+  // dice que hay mas para el costado.
   return (
     <section aria-label="Lo que el distrito destaca">
       <Carrusel etiqueta="avisos">
         {banners.map((b) => (
-          <li key={b.id} className="w-full shrink-0 snap-center flex">
+          <li key={b.id} className="w-[92%] sm:w-full shrink-0 snap-center flex">
             <Franja b={b} clase="w-full" />
           </li>
         ))}

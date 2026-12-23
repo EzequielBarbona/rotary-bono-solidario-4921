@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { TamanoDeLetra } from "@/components/TamanoDeLetra";
 
 /*
  * La barra con las secciones del sitio.
@@ -51,6 +52,9 @@ export function BarraDelSitio({
   return (
     <nav
       aria-label="Secciones del sitio"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setAbiertoEn(null);
+      }}
       className="bg-rotary-azure-dark text-white"
     >
       {/*
@@ -65,7 +69,7 @@ export function BarraDelSitio({
           type="button"
           onClick={() => setAbiertoEn(abierto ? null : pathname)}
           aria-expanded={abierto}
-          className="sm:hidden w-full flex items-center justify-between py-3 font-bold"
+          className="sm:hidden w-full flex items-center justify-between py-4 font-bold"
         >
           <span>Secciones</span>
           <span aria-hidden className="text-lg leading-none">
@@ -76,14 +80,14 @@ export function BarraDelSitio({
         <ul
           className={`${
             abierto ? "flex" : "hidden"
-          } sm:flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-5 gap-y-1 pb-3 sm:py-2.5`}
+          } sm:flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-5 sm:gap-y-1 pb-3 sm:py-2.5 divide-y divide-white/15 sm:divide-y-0`}
         >
           <li>
             <Link
               href="/"
               aria-current={pathname === "/" ? "page" : undefined}
-              className={`block py-1.5 text-sm font-bold hover:underline ${
-                pathname === "/" ? "text-rotary-gold" : "text-white/90"
+              className={`block py-3 sm:py-1.5 text-base sm:text-sm font-bold hover:underline ${
+                pathname === "/" ? "text-rotary-gold" : "text-white"
               }`}
             >
               Inicio
@@ -94,8 +98,8 @@ export function BarraDelSitio({
               <Link
                 href={e.href}
                 aria-current={activo(e) ? "page" : undefined}
-                className={`block py-1.5 text-sm font-bold hover:underline ${
-                  activo(e) ? "text-rotary-gold" : "text-white/90"
+                className={`block py-3 sm:py-1.5 text-base sm:text-sm font-bold hover:underline ${
+                  activo(e) ? "text-rotary-gold" : "text-white"
                 }`}
               >
                 {e.texto}
@@ -113,6 +117,11 @@ export function BarraDelSitio({
               </Link>
             </li>
           ))}
+          {/* Solo en el celular: en la computadora el del pie alcanza, y
+              aca le sacaria lugar a las secciones. */}
+          <li className="sm:hidden">
+            <TamanoDeLetra clase="w-full py-3 text-left text-base font-bold text-white" />
+          </li>
         </ul>
       </div>
     </nav>

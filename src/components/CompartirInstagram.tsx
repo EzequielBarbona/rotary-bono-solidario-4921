@@ -60,7 +60,7 @@ export function CompartirInstagram({ enlace, texto }: { enlace: string; texto: s
 
   return (
     <div className="w-full border border-rotary-ink/15 rounded-xl p-5 flex flex-col gap-4 text-left">
-      <p className="text-sm text-rotary-ink/70">
+      <p className="text-sm text-rotary-ink/75">
         Instagram no deja compartir un link desde una página, y en el pie de
         foto los links no se pueden clickear. Se publica así:
       </p>
@@ -98,7 +98,7 @@ export function CompartirInstagram({ enlace, texto }: { enlace: string; texto: s
           2. Copiá el texto para el pie de foto
           <CopyButton value={texto} label="Copiar el texto de la publicación" texto="Copiar texto" />
         </p>
-        <pre className="text-xs text-rotary-ink/70 bg-rotary-ink/5 rounded-lg p-3 whitespace-pre-wrap font-sans">
+        <pre className="text-xs text-rotary-ink/75 bg-rotary-ink/5 rounded-lg p-3 whitespace-pre-wrap font-sans">
           {texto}
         </pre>
       </div>
@@ -108,13 +108,13 @@ export function CompartirInstagram({ enlace, texto }: { enlace: string; texto: s
           3. Pegá el link en tu biografía
           <CopyButton value={enlace} label="Copiar el link del bono" texto="Copiar link" />
         </p>
-        <p className="text-xs text-rotary-ink/60">
+        <p className="text-xs text-rotary-ink/75">
           En una historia también podés usar el sticker de link. En el pie de
           foto no sirve de nada: no se puede clickear.
         </p>
       </div>
 
-      {error && <p className="text-sm text-amber-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-amber-700">{error}</p>}
 
       <button
         type="button"

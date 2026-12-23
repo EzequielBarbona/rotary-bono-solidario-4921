@@ -4,6 +4,8 @@ import { panelQueVeo } from "@/lib/panel-mapa";
 import { CambiarClave } from "@/components/admin/CambiarClave";
 import { NavAdmin } from "@/components/admin/NavAdmin";
 
+export const metadata = { title: "Panel · Distrito Rotary 4921", robots: { index: false } };
+
 /**
  * La barra de secciones, comun a todo el panel.
  *

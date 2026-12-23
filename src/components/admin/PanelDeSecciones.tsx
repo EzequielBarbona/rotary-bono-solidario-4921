@@ -64,17 +64,17 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
         <h1 className="text-2xl font-extrabold text-rotary-ink">
           Quién ve cada sección
         </h1>
-        <p className="text-rotary-ink/70">
+        <p className="text-rotary-ink/75">
           Una sección reservada no aparece para el que no entra: ni la pantalla,
           ni el link en la página principal. No ve un cartel, no ve nada.
         </p>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Reservar pide <strong>pertenencia confirmada</strong>: no alcanza con
           que la persona haya dicho que es de un club. Quien tiene el permiso de
           esa sección en el panel la ve siempre, para poder revisar lo que
           publica.
         </p>
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Lo que cambiás acá tarda <strong>hasta medio minuto</strong> en verse
           en el sitio. Si abrís la página de al lado y todavía está como antes,
           esperá y recargá: no se guardó mal.
@@ -82,7 +82,7 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
       </header>
 
       {error && (
-        <p className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3">
+        <p role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3">
           {error}
         </p>
       )}
@@ -94,11 +94,11 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
             <li key={s.id} className="border border-rotary-ink/10 rounded-xl p-4 flex flex-col gap-3">
               <div>
                 <p className="font-bold text-rotary-ink">{s.nombre}</p>
-                <p className="text-sm text-rotary-ink/60">{s.detalle}</p>
+                <p className="text-sm text-rotary-ink/75">{s.detalle}</p>
               </div>
 
               {siempreAbierta(s.id) ? (
-                <p className="rounded-lg border border-rotary-ink/15 bg-rotary-ink/[0.03] px-3 py-2 text-sm text-rotary-ink/70">
+                <p className="rounded-lg border border-rotary-ink/15 bg-rotary-ink/[0.03] px-3 py-2 text-sm text-rotary-ink/75">
                   <strong className="text-rotary-ink">
                     Esta sección es para todo el mundo y no se reserva.
                   </strong>{" "}
@@ -132,7 +132,7 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
                     />
                     <span className="flex flex-col">
                       <span className="font-semibold text-rotary-ink">{opcion.etiqueta}</span>
-                      <span className="text-sm text-rotary-ink/60">{opcion.detalle}</span>
+                      <span className="text-sm text-rotary-ink/75">{opcion.detalle}</span>
                     </span>
                   </label>
                 ))}
@@ -190,7 +190,7 @@ export function PanelDeSecciones({ inicial }: { inicial: Record<SeccionId, Acces
                 </div>
               )}
 
-              <p className="text-sm text-rotary-ink/70">
+              <p className="text-sm text-rotary-ink/75">
                 Hoy la ve: <strong>{comoSeLee(a)}</strong>
                 {guardando === s.id && " · guardando…"}
                 {guardada === s.id && guardando !== s.id && " · guardado"}

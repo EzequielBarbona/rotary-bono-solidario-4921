@@ -184,12 +184,12 @@ const aNumero = (texto: string) => {
 };
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 const caja = "flex flex-col gap-4 rounded-xl border border-rotary-ink/15 p-4";
 
 const ESTADOS = {
-  BORRADOR: { texto: "Borrador", clase: "bg-rotary-ink/10 text-rotary-ink/60" },
+  BORRADOR: { texto: "Borrador", clase: "bg-rotary-ink/10 text-rotary-ink/75" },
   PUBLICADO: { texto: "En la tienda", clase: "bg-rotary-azure/15 text-rotary-azure-dark" },
   PAUSADO: { texto: "Pausado", clase: "bg-rotary-gold/25 text-rotary-ink" },
 };
@@ -388,7 +388,7 @@ export function PanelDeProductos({
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">
           Lo que vende tu club
         </h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           Un producto cargado no se ve en la tienda hasta que se publica. El
           precio y el stock se pueden corregir cuando quieras; lo que ya se
           vendió queda con el precio que tenía ese día.
@@ -474,7 +474,7 @@ export function PanelDeProductos({
 
           <label className={etiqueta}>
             Descripción{" "}
-            <span className="font-normal text-rotary-ink/60">(opcional)</span>
+            <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <textarea
               rows={4}
               className={campo}
@@ -495,7 +495,7 @@ export function PanelDeProductos({
               placeholder="12000"
               inputMode="numeric"
             />
-            <span className="text-xs font-normal text-rotary-ink/60">
+            <span className="text-xs font-normal text-rotary-ink/75">
               En pesos, sin centavos. El envío se suma aparte.
             </span>
           </label>
@@ -506,7 +506,7 @@ export function PanelDeProductos({
             <legend className="px-2 text-sm font-bold text-rotary-ink">Fotos</legend>
             <AvisoAca aviso={aviso} parte="fotos" />
             {form.fotos.length === 0 && (
-              <p className="text-xs text-rotary-ink/60">
+              <p className="text-xs text-rotary-ink/75">
                 Todavía no hay ninguna. Se puede publicar sin foto, pero no se
                 vende igual.
               </p>
@@ -527,7 +527,7 @@ export function PanelDeProductos({
                     onChange={(e) => cambiarFoto(i, "alt", e.target.value)}
                     placeholder="La taza blanca con el logo de Rotary"
                   />
-                  <span className="text-xs font-normal text-rotary-ink/60">
+                  <span className="text-xs font-normal text-rotary-ink/75">
                     Lo lee en voz alta el teléfono de quien no ve la foto.
                   </span>
                 </label>
@@ -572,7 +572,7 @@ export function PanelDeProductos({
                     inputMode="numeric"
                   />
                   {(form.variantes[0]?.reservado ?? 0) > 0 && (
-                    <span className="text-xs font-normal text-rotary-ink/60">
+                    <span className="text-xs font-normal text-rotary-ink/75">
                       Hay {form.variantes[0].reservado} reservados por compras
                       sin terminar de pagar.
                     </span>
@@ -588,7 +588,7 @@ export function PanelDeProductos({
               </>
             ) : (
               <>
-                <p className="text-xs text-rotary-ink/60 text-pretty">
+                <p className="text-xs text-rotary-ink/75 text-pretty">
                   Cada fila lleva su propio stock. El precio y el peso se
                   completan solo si esa variante vale o pesa distinto que el
                   producto.
@@ -623,7 +623,7 @@ export function PanelDeProductos({
                     <div className="grid gap-3 sm:grid-cols-3">
                       <label className={etiqueta}>
                         Código{" "}
-                        <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                        <span className="font-normal text-rotary-ink/75">(opcional)</span>
                         <input
                           className={campo}
                           value={v.codigo}
@@ -650,7 +650,7 @@ export function PanelDeProductos({
                       </label>
                     </div>
                     {v.reservado > 0 && (
-                      <p className="text-xs text-rotary-ink/60">
+                      <p className="text-xs text-rotary-ink/75">
                         {v.reservado} reservados por compras sin terminar de pagar.
                       </p>
                     )}
@@ -677,7 +677,7 @@ export function PanelDeProductos({
                     <button
                       type="button"
                       onClick={() => conVariantes(false)}
-                      className="text-sm font-bold text-rotary-ink/60 hover:underline"
+                      className="text-sm font-bold text-rotary-ink/75 hover:underline"
                     >
                       No tiene variantes
                     </button>
@@ -696,7 +696,7 @@ export function PanelDeProductos({
             />
             <span>
               Los socios con distintivo pagan menos
-              <span className="block text-xs text-rotary-ink/60">
+              <span className="block text-xs text-rotary-ink/75">
                 Los Socios PolioPlus tienen descuento en la tienda. Destildalo
                 si este producto se vende al costo y no lo banca.
               </span>
@@ -712,7 +712,7 @@ export function PanelDeProductos({
             />
             <span>
               No hay nada que entregar
-              <span className="block text-xs text-rotary-ink/60">
+              <span className="block text-xs text-rotary-ink/75">
                 Una inscripción, una colaboración. No pregunta envío ni
                 domicilio.
               </span>
@@ -725,7 +725,7 @@ export function PanelDeProductos({
                 <legend className="px-2 text-sm font-bold text-rotary-ink">
                   Cuánto pesa y cuánto ocupa
                 </legend>
-                <p className="text-xs text-rotary-ink/60 text-pretty">
+                <p className="text-xs text-rotary-ink/75 text-pretty">
                   El correo cobra por el mayor entre el peso real y el que sale
                   de las medidas. Sin medidas, una caja grande y liviana sale
                   más barata acá que en la ventanilla.
@@ -773,9 +773,9 @@ export function PanelDeProductos({
               <fieldset className={caja}>
                 <legend className="px-2 text-sm font-bold text-rotary-ink">
                   Dónde está guardado{" "}
-                  <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                  <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 </legend>
-                <p className="text-xs text-rotary-ink/60 text-pretty">
+                <p className="text-xs text-rotary-ink/75 text-pretty">
                   Solo si no sale del domicilio del club. Desde acá se calcula
                   el envío.
                 </p>
@@ -835,7 +835,7 @@ export function PanelDeProductos({
                         inputMode="numeric"
                         placeholder="8000"
                       />
-                      <span className="text-xs font-normal text-rotary-ink/60">
+                      <span className="text-xs font-normal text-rotary-ink/75">
                         Vacío: lo que esté configurado para toda la tienda.
                       </span>
                     </label>
@@ -848,7 +848,7 @@ export function PanelDeProductos({
                         inputMode="numeric"
                         placeholder="50000"
                       />
-                      <span className="text-xs font-normal text-rotary-ink/60">
+                      <span className="text-xs font-normal text-rotary-ink/75">
                         Vacío: nunca.
                       </span>
                     </label>
@@ -864,7 +864,7 @@ export function PanelDeProductos({
                   />
                   <span>
                     Se retira en un evento del distrito
-                    <span className="block text-xs text-rotary-ink/60">
+                    <span className="block text-xs text-rotary-ink/75">
                       Los del calendario que están marcados para retirar.
                     </span>
                   </span>
@@ -874,7 +874,7 @@ export function PanelDeProductos({
                   <div className="flex flex-col gap-2 pl-6">
                     <AvisoAca aviso={aviso} parte="eventos" />
                     {eventos.length === 0 ? (
-                      <p className="text-sm text-rotary-ink/60">
+                      <p className="text-sm text-rotary-ink/75">
                         No hay ningún evento marcado para retirar. Se marcan en
                         el calendario.
                       </p>
@@ -892,7 +892,7 @@ export function PanelDeProductos({
                           />
                           <span>
                             {e.titulo}
-                            <span className="block text-xs text-rotary-ink/60">
+                            <span className="block text-xs text-rotary-ink/75">
                               {e.cuando}
                             </span>
                           </span>
@@ -939,7 +939,7 @@ export function PanelDeProductos({
             <button
               type="button"
               onClick={() => setForm(null)}
-              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/70"
+              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/75"
             >
               Cancelar
             </button>
@@ -953,7 +953,7 @@ export function PanelDeProductos({
         </h2>
 
         {productos.length === 0 && (
-          <p className="text-sm text-rotary-ink/60">
+          <p className="text-sm text-rotary-ink/75">
             Todavía no hay ninguno cargado.
           </p>
         )}
@@ -972,7 +972,7 @@ export function PanelDeProductos({
               </span>
             </div>
 
-            <p className="text-sm text-rotary-ink/70">
+            <p className="text-sm text-rotary-ink/75">
               {pesos(p.precioArs)}
               {" · "}
               {p.esFisico

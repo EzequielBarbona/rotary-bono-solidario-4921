@@ -127,7 +127,7 @@ export function RevistaEdicion({
        */}
       {paginas.length <= 1 && (
         <Pagina tono="blanca">
-          <p className="text-foreground/60 text-center text-pretty">
+          <p className="text-foreground/75 text-center text-pretty">
             Esta edición todavía no tiene páginas cargadas. Cargá la planilla de La Fundación o
             escribí la carta del comité y van a aparecer acá.
           </p>

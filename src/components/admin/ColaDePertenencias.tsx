@@ -80,12 +80,12 @@ export function ColaDePertenencias({
     <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-extrabold text-rotary-ink">Por confirmar</h1>
-        <p className="text-rotary-ink/70">
+        <p className="text-rotary-ink/75">
           Quien se crea una cuenta dice a qué club pertenece. Hasta que alguien
           lo confirme, no ve nada de lo que es solo para socios.
         </p>
         {clubes !== null && (
-          <p className="text-sm text-rotary-ink/60 break-words">
+          <p className="text-sm text-rotary-ink/75 break-words">
             Ves {clubes.length === 1 ? "el club" : "los clubes"}{" "}
             {clubes.join(", ")}.
           </p>
@@ -93,7 +93,7 @@ export function ColaDePertenencias({
       </header>
 
       {error && (
-        <p className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3">
+        <p role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3">
           {error}
         </p>
       )}
@@ -112,8 +112,8 @@ export function ColaDePertenencias({
             >
               <div>
                 <p className="font-bold text-rotary-ink break-words">{p.nombre}</p>
-                <p className="text-sm text-rotary-ink/70">{p.quienDice}</p>
-                <p className="text-sm text-rotary-ink/60 break-words">
+                <p className="text-sm text-rotary-ink/75">{p.quienDice}</p>
+                <p className="text-sm text-rotary-ink/75 break-words">
                   {p.email ?? "sin correo"} · cuenta del {p.desde}
                 </p>
               </div>
@@ -134,7 +134,7 @@ export function ColaDePertenencias({
                     placeholder="No es de este club / no lo conocemos"
                     className="border border-rotary-ink/20 rounded-lg px-3 py-2"
                   />
-                  <p className="text-xs text-rotary-ink/60">
+                  <p className="text-xs text-rotary-ink/75">
                     Queda anotado con tu nombre. La persona sigue teniendo
                     cuenta y puede comprar; lo que no ve es lo de socios.
                   </p>
@@ -190,7 +190,7 @@ export function ColaDePertenencias({
       {decididas.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-bold text-rotary-ink">Últimas decididas</h2>
-          <ul className="text-sm text-rotary-ink/70 flex flex-col gap-1 break-words">
+          <ul className="text-sm text-rotary-ink/75 flex flex-col gap-1 break-words">
             {decididas.map((p) => (
               <li key={p.id}>
                 <span

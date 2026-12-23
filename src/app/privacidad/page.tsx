@@ -30,7 +30,7 @@ export default function PrivacidadPage() {
       <div className="max-w-3xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col gap-8">
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl sm:text-4xl font-extrabold">Privacidad</h1>
-          <p className="text-foreground/70 text-pretty">
+          <p className="text-foreground/75 text-pretty">
             Qué datos guarda este sitio, para qué los usa, quién más los ve y cómo pedir que
             se corrijan o se borren. Vale igual si entrás desde el navegador o desde la app
             instalada en el celular: <strong>es el mismo sitio</strong>.
@@ -149,7 +149,10 @@ export default function PrivacidadPage() {
           adentro: el navegador no la puede leer y se borra cuando cerrás sesión. La otra
           guarda cómo se te tiene que pintar la página —el color de tu rama, tu nombre y tu
           foto para el circulito de arriba—; esa no es secreta a propósito, y lo único que
-          consigue quien la edite es verse la pantalla de otro color. No abre nada.
+          consigue quien la edite es verse la pantalla de otro color. No abre nada. Además, tu navegador se acuerda del
+          carrito, de si elegiste la letra más grande y, mientras comprás un bono, de los
+          números y los datos que vas escribiendo: eso queda en tu aparato y lo de la compra
+          se borra al terminarla o al cerrar la pestaña.
         </Punto>
 
         <Punto titulo="Si sos menor de 18">
@@ -171,7 +174,7 @@ export default function PrivacidadPage() {
 
         <Punto titulo="Tus derechos">
           Podés ver, corregir y borrar tus datos vos mismo desde{" "}
-          <Link href="/mi-cuenta" className="text-rotary-azure hover:underline">
+          <Link href="/mi-cuenta" className="text-rotary-azure underline">
             Mi cuenta
           </Link>
           , y pedir por WhatsApp lo que no esté ahí, incluida la baja de la cuenta entera. La
@@ -183,7 +186,7 @@ export default function PrivacidadPage() {
             href="https://www.argentina.gob.ar/aaip"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-rotary-azure hover:underline"
+            className="text-rotary-azure underline"
           >
             Agencia de Acceso a la Información Pública
           </a>{" "}
@@ -209,9 +212,9 @@ export default function PrivacidadPage() {
           nuevo que lo ve— se avisa en el sitio antes de que empiece a regir.
         </Punto>
 
-        <p className="text-sm text-foreground/60 border-t border-rotary-ink/10 pt-6">
+        <p className="text-sm text-foreground/75 border-t border-rotary-ink/10 pt-6">
           Distrito 4921 de Rotary International · Comité de La Fundación Rotaria.{" "}
-          <Link href="/terminos" className="text-rotary-azure hover:underline">
+          <Link href="/terminos" className="text-rotary-azure underline">
             Condiciones de compra
           </Link>
         </p>

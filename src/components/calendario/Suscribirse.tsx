@@ -60,7 +60,7 @@ export function Suscribirse({ url }: { url: string }) {
           {copiado ? "¡Copiado!" : "Copiar el link"}
         </button>
       </div>
-      <p className="text-xs text-foreground/60 text-pretty">
+      <p className="text-xs text-foreground/75 text-pretty">
         Google puede tardar unas horas en releer el calendario; Apple lo hace más
         seguido. Un evento recién cargado puede no aparecer enseguida en el teléfono,
         pero acá se ve siempre.

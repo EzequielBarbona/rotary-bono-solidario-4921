@@ -133,16 +133,16 @@ const aNumero = (texto: string) => {
 };
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2 text-sm focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 const caja = "flex flex-col gap-4 rounded-xl border border-rotary-ink/15 p-4";
 
 const ESTADOS = {
-  BORRADOR: { texto: "Borrador", clase: "bg-rotary-ink/10 text-rotary-ink/60" },
+  BORRADOR: { texto: "Borrador", clase: "bg-rotary-ink/10 text-rotary-ink/75" },
   PUBLICADA: { texto: "Abierta", clase: "bg-rotary-azure/15 text-rotary-azure-dark" },
   CERRADA: { texto: "Cerrada", clase: "bg-rotary-gold/25 text-rotary-ink" },
   ADJUDICADA: { texto: "Adjudicada", clase: "bg-green-100 text-green-800" },
-  CANCELADA: { texto: "Cancelada", clase: "bg-rotary-ink/10 text-rotary-ink/60" },
+  CANCELADA: { texto: "Cancelada", clase: "bg-rotary-ink/10 text-rotary-ink/75" },
 };
 
 export function PanelDeSubastas({
@@ -255,7 +255,7 @@ export function PanelDeSubastas({
     <main className="max-w-3xl w-full mx-auto px-4 py-8 flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-extrabold text-rotary-azure-dark">Subastas</h1>
-        <p className="text-sm text-rotary-ink/70 text-pretty">
+        <p className="text-sm text-rotary-ink/75 text-pretty">
           El sitio junta las ofertas y dice quién ganó. El pago y la entrega
           los arregla el club con el ganador: acá quedan su teléfono y su
           correo.
@@ -342,7 +342,7 @@ export function PanelDeSubastas({
 
           <label className={etiqueta}>
             Descripción{" "}
-            <span className="font-normal text-rotary-ink/60">(opcional)</span>
+            <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <textarea
               rows={4}
               className={campo}
@@ -353,14 +353,14 @@ export function PanelDeSubastas({
 
           <label className={etiqueta}>
             A dónde va lo recaudado{" "}
-            <span className="font-normal text-rotary-ink/60">(opcional)</span>
+            <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <input
               className={campo}
               value={form.destino}
               onChange={(e) => cambiar("destino", e.target.value)}
               placeholder="comprar un ecógrafo para el hospital"
             />
-            <span className="text-xs font-normal text-rotary-ink/60">
+            <span className="text-xs font-normal text-rotary-ink/75">
               Completa la frase “lo que se junte va a…”. Se muestra: es la razón
               por la que alguien ofrece de más.
             </span>
@@ -387,7 +387,7 @@ export function PanelDeSubastas({
             </label>
             <p className="rounded-lg bg-rotary-azure/5 px-3 py-2 text-sm text-rotary-ink/80">
               {laModalidad.comoFunciona}
-              <span className="block text-xs text-rotary-ink/60">
+              <span className="block text-xs text-rotary-ink/75">
                 {laModalidad.paraQue}
               </span>
             </p>
@@ -415,7 +415,7 @@ export function PanelDeSubastas({
                     inputMode="numeric"
                     placeholder="1000"
                   />
-                  <span className="text-xs font-normal text-rotary-ink/60">
+                  <span className="text-xs font-normal text-rotary-ink/75">
                     Vacío: con un peso más alcanza.
                   </span>
                 </label>
@@ -436,14 +436,14 @@ export function PanelDeSubastas({
 
               <label className={etiqueta}>
                 Precio de reserva{" "}
-                <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                <span className="font-normal text-rotary-ink/75">(opcional)</span>
                 <input
                   className={campo}
                   value={form.reservaArs}
                   onChange={(e) => cambiar("reservaArs", e.target.value)}
                   inputMode="numeric"
                 />
-                <span className="text-xs font-normal text-rotary-ink/60">
+                <span className="text-xs font-normal text-rotary-ink/75">
                   No se muestra. Si la mejor oferta no llega, no se adjudica.
                 </span>
               </label>
@@ -451,14 +451,14 @@ export function PanelDeSubastas({
               {!esHolandesa && (
                 <label className={etiqueta}>
                   “Lo compro ya”{" "}
-                  <span className="font-normal text-rotary-ink/60">(opcional)</span>
+                  <span className="font-normal text-rotary-ink/75">(opcional)</span>
                   <input
                     className={campo}
                     value={form.compraYaArs}
                     onChange={(e) => cambiar("compraYaArs", e.target.value)}
                     inputMode="numeric"
                   />
-                  <span className="text-xs font-normal text-rotary-ink/60">
+                  <span className="text-xs font-normal text-rotary-ink/75">
                     El que lo pone se lo lleva y la subasta cierra ahí.
                   </span>
                 </label>
@@ -544,7 +544,7 @@ export function PanelDeSubastas({
                   value={form.horaCierra}
                   onChange={(e) => cambiar("horaCierra", e.target.value)}
                 />
-                <span className="text-xs font-normal text-rotary-ink/60">
+                <span className="text-xs font-normal text-rotary-ink/75">
                   Sin hora, cierra a las 23:59 de ese día.
                 </span>
               </label>
@@ -553,7 +553,7 @@ export function PanelDeSubastas({
 
           <label className={etiqueta}>
             Cómo se entrega lo que se gana{" "}
-            <span className="font-normal text-rotary-ink/60">(opcional)</span>
+            <span className="font-normal text-rotary-ink/75">(opcional)</span>
             <textarea
               rows={2}
               className={campo}
@@ -630,7 +630,7 @@ export function PanelDeSubastas({
             <button
               type="button"
               onClick={() => setForm(null)}
-              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/70"
+              className="rounded-full border border-rotary-ink/20 px-5 py-2 text-sm font-bold text-rotary-ink/75"
             >
               Cancelar
             </button>
@@ -644,7 +644,7 @@ export function PanelDeSubastas({
         </h2>
 
         {subastas.length === 0 && (
-          <p className="text-sm text-rotary-ink/60">Todavía no hay ninguna.</p>
+          <p className="text-sm text-rotary-ink/75">Todavía no hay ninguna.</p>
         )}
 
         {subastas.map((s) => {
@@ -664,7 +664,7 @@ export function PanelDeSubastas({
                 </span>
               </div>
 
-              <p className="text-sm text-rotary-ink/70">
+              <p className="text-sm text-rotary-ink/75">
                 {MODALIDADES.find((m) => m.id === s.modalidad)?.nombre}
                 {" · desde "}
                 {pesos(s.baseArs)}
@@ -680,7 +680,7 @@ export function PanelDeSubastas({
                 {s.reservaArs !== null &&
                   s.mejorArs !== null &&
                   s.mejorArs < s.reservaArs && (
-                    <span className="block text-rotary-ink/60">
+                    <span className="block text-rotary-ink/75">
                       Todavía no llega al precio de reserva ({pesos(s.reservaArs)}).
                     </span>
                   )}
@@ -749,7 +749,7 @@ export function PanelDeSubastas({
                   <button
                     type="button"
                     onClick={() => setAbierta(verOfertas ? null : s.id)}
-                    className="text-sm font-bold text-rotary-ink/70 hover:underline"
+                    className="text-sm font-bold text-rotary-ink/75 hover:underline"
                   >
                     {verOfertas ? "Ocultar las ofertas" : "Ver las ofertas"}
                   </button>
@@ -762,7 +762,7 @@ export function PanelDeSubastas({
                       operar("cancelar", s, "Subasta cancelada.")
                     }
                     disabled={trabajando}
-                    className="text-sm font-bold text-rotary-ink/60 hover:underline disabled:opacity-50"
+                    className="text-sm font-bold text-rotary-ink/75 hover:underline disabled:opacity-50"
                   >
                     Cancelar
                   </button>
@@ -784,7 +784,7 @@ export function PanelDeSubastas({
 
               {verOfertas && (
                 <div className="flex flex-col gap-2 rounded-xl bg-rotary-ink/5 p-3">
-                  <p className="text-xs text-rotary-ink/60">
+                  <p className="text-xs text-rotary-ink/75">
                     Estos datos son de quien ofertó y no se muestran en ninguna
                     pantalla pública.
                   </p>
@@ -797,7 +797,7 @@ export function PanelDeSubastas({
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <strong className="text-rotary-ink">{pesos(o.montoArs)}</strong>
-                        <span className="text-xs text-rotary-ink/60">{o.cuando}</span>
+                        <span className="text-xs text-rotary-ink/75">{o.cuando}</span>
                       </div>
                       <span className="text-rotary-ink/80">
                         {o.nombre} · DNI {o.documento}
@@ -805,7 +805,7 @@ export function PanelDeSubastas({
                         {o.telefono} · {o.email}
                       </span>
                       {o.mensaje && (
-                        <span className="text-rotary-ink/70 italic">“{o.mensaje}”</span>
+                        <span className="text-rotary-ink/75 italic">“{o.mensaje}”</span>
                       )}
                       {o.ganadora && (
                         <span className="font-bold text-green-800">

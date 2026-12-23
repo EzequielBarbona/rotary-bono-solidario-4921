@@ -111,7 +111,7 @@ export default async function ComprarPage({ params }: PageProps<"/tienda/comprar
             cargado para siempre.
           </p>
           {!persona.email?.trim() && (
-            <p className="text-pretty text-sm text-foreground/70">
+            <p className="text-pretty text-sm text-foreground/75">
               Tu cuenta entra con usuario y contraseña, sin correo. Se le agrega uno
               enganchándola con Google desde Mi cuenta.
             </p>

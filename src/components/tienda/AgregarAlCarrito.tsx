@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { pesos } from "@/lib/pesos";
 import { MAX_POR_LINEA } from "@/lib/carrito";
+import { ElegirCantidad } from "@/components/ElegirCantidad";
 import { useCarrito } from "@/components/tienda/useCarrito";
 
 export type VarianteParaElegir = {
@@ -38,7 +39,7 @@ export function AgregarAlCarrito({
 
   if (conStock.length === 0) {
     return (
-      <p className="rounded-2xl border border-rotary-ink/15 bg-rotary-ink/[0.03] px-4 py-3 text-sm font-semibold text-foreground/70">
+      <p className="rounded-2xl border border-rotary-ink/15 bg-rotary-ink/[0.03] px-4 py-3 text-sm font-semibold text-foreground/75">
         Por ahora no queda stock. El club puede reponer: volvé a mirar en unos días.
       </p>
     );
@@ -63,9 +64,9 @@ export function AgregarAlCarrito({
                     setCuantas(1);
                     setAgregado(false);
                   }}
-                  className={`px-4 py-2 rounded-full border text-sm font-semibold transition ${
+                  className={`min-w-12 px-4 py-2.5 rounded-full border bg-white text-base font-semibold transition ${
                     v.id === elegida
-                      ? "border-rotary-azure bg-rotary-azure text-white"
+                      ? "border-rotary-azure !bg-rotary-azure text-white"
                       : "border-rotary-ink/20 hover:border-rotary-azure"
                   } ${sinStock ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
@@ -99,21 +100,18 @@ export function AgregarAlCarrito({
       )}
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Cantidad
-          <input
-            type="number"
-            min={1}
-            max={tope}
-            value={cuantas}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              setCuantas(Number.isFinite(n) ? Math.min(tope, Math.max(1, Math.floor(n))) : 1);
+        <div className="flex flex-col gap-1 text-sm font-semibold">
+          <span aria-hidden>Cantidad</span>
+          <ElegirCantidad
+            etiqueta="Cantidad"
+            valor={cuantas}
+            maximo={tope}
+            onCambio={(n) => {
+              setCuantas(n);
               setAgregado(false);
             }}
-            className="w-24 rounded-xl border border-rotary-ink/20 px-3 py-2 font-normal"
           />
-        </label>
+        </div>
 
         <button
           type="button"
@@ -130,7 +128,7 @@ export function AgregarAlCarrito({
       </div>
 
       {agregado && (
-        <p className="rounded-2xl border-2 border-green-700 bg-green-50 text-green-900 px-4 py-3 text-sm font-semibold">
+        <p role="status" className="rounded-2xl border-2 border-green-700 bg-green-50 text-green-900 px-4 py-3 text-sm font-semibold">
           Listo, lo agregamos.{" "}
           <Link href="/carrito" className="underline">
             Ir al carrito

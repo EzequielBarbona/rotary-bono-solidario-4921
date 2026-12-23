@@ -1,6 +1,8 @@
 import { LARGO_MINIMO } from "@/lib/clave";
 import { HORAS_DEL_LINK, cuentaDelCodigo } from "@/lib/recuperar-clave";
 
+export const metadata = { title: "Recuperar la contraseña · Distrito Rotary 4921" };
+
 /*
  * "Olvidé mi contraseña", las dos mitades en una sola pantalla.
  *
@@ -49,7 +51,7 @@ export default async function Recuperar({ searchParams }: PageProps<"/recuperar"
             una contraseña nueva. Puede tardar unos minutos; mirá también el
             correo no deseado.
           </p>
-          <p className="text-sm text-rotary-ink/70 text-pretty">
+          <p className="text-sm text-rotary-ink/75 text-pretty">
             ¿No te llegó? Pedile a alguien del comité con acceso al panel que te
             resetee la contraseña desde <strong>Ajustes → Usuarios</strong>: te
             va a pasar una provisoria y la cambiás al entrar.
@@ -76,7 +78,7 @@ export default async function Recuperar({ searchParams }: PageProps<"/recuperar"
       {/* El link vale: la contraseña nueva. */}
       {cuenta && (
         <>
-          <p className="text-sm text-rotary-ink/70 text-pretty">
+          <p className="text-sm text-rotary-ink/75 text-pretty">
             Hola {cuenta.nombre}. Elegí una contraseña de al menos{" "}
             {LARGO_MINIMO} caracteres. Al guardarla se cierran todas tus
             sesiones abiertas, así que vas a tener que entrar de nuevo.
@@ -123,7 +125,7 @@ export default async function Recuperar({ searchParams }: PageProps<"/recuperar"
       {/* El formulario del correo. */}
       {!codigo && !listo && (
         <>
-          <p className="text-sm text-rotary-ink/70 text-pretty">
+          <p className="text-sm text-rotary-ink/75 text-pretty">
             Escribí el correo de tu cuenta y te mandamos un link para elegir una
             contraseña nueva. El link vale {HORAS_DEL_LINK} hora.
           </p>
@@ -142,7 +144,7 @@ export default async function Recuperar({ searchParams }: PageProps<"/recuperar"
               Mandarme el link
             </button>
           </form>
-          <p className="text-xs text-rotary-ink/60 text-pretty">
+          <p className="text-xs text-rotary-ink/75 text-pretty">
             Si tu cuenta no tiene correo cargado —pasa con las que creó el
             panel— esto no te va a llegar. En ese caso pedile a alguien del
             comité que te la resetee desde el panel.

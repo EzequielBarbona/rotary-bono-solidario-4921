@@ -76,7 +76,7 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
         <div className="max-w-3xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-3">
           <Link
             href="/rotashop"
-            className="text-sm font-semibold text-rotary-gold hover:underline self-start"
+            className="text-sm font-semibold text-rotary-gold-claro hover:underline self-start"
           >
             ← Volver a Rotashop
           </Link>
@@ -222,14 +222,14 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
                   <strong className={i === 0 ? "text-rotary-azure-dark" : ""}>
                     {pesos(o.montoArs)}
                   </strong>
-                  <span className="text-sm text-foreground/60">
+                  <span className="text-sm text-foreground/75">
                     {formatArtDayTime(o.creadaAt)}
                   </span>
                 </li>
               ))}
             </ul>
             {abierta && (
-              <p className="text-sm text-foreground/70">
+              <p className="text-sm text-foreground/75">
                 Para entrar hay que ofertar {pesos(minimo)} o más.
               </p>
             )}
@@ -253,7 +253,7 @@ export default async function SubastaPage({ params }: PageProps<"/subastas/[suba
           </section>
         )}
 
-        <p className="text-sm text-foreground/70">
+        <p className="text-sm text-foreground/75">
           <Link href="/rotashop" className="font-semibold text-rotary-azure hover:underline">
             ← Volver a Rotashop
           </Link>

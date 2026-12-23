@@ -17,7 +17,7 @@ export function StepHeader({
         <Link href={backHref} className="text-rotary-azure font-medium hover:underline">
           ‹ Volver
         </Link>
-        <span className="text-rotary-ink/60">
+        <span className="text-rotary-ink/75">
           Paso {step} de {total}
         </span>
       </div>

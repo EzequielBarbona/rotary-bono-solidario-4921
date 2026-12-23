@@ -63,7 +63,7 @@ export default async function SocioPolioPlusPage() {
     <main className="flex-1 flex flex-col">
       <section className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-3xl w-full mx-auto px-4 py-12 sm:py-16 flex flex-col items-center gap-4 text-center">
-          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             End Polio Now · Distrito 4921
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">

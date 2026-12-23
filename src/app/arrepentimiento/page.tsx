@@ -42,7 +42,7 @@ export default async function ArrepentimientoPage() {
             nada: el envío de la devolución lo paga el club que te vendió (artículo 34 de la
             Ley 24.240 y Resolución 424/2020).
           </p>
-          <p className="text-foreground/70 text-pretty">
+          <p className="text-foreground/75 text-pretty">
             Completá el formulario y el club que te vendió se contacta con vos para coordinar
             la devolución. Queda registrado el día y la hora en que lo pediste.
           </p>
@@ -62,9 +62,9 @@ export default async function ArrepentimientoPage() {
           </Link>
         </aside>
 
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/75">
           Las{" "}
-          <Link href="/terminos" className="text-rotary-azure hover:underline">
+          <Link href="/terminos" className="text-rotary-azure underline">
             condiciones de compra
           </Link>{" "}
           explican el resto: precios, entrega, cambios y garantía.

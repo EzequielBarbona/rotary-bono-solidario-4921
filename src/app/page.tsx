@@ -166,7 +166,7 @@ export default async function Portada() {
               />
             </div>
           )}
-          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             {marca.volanta}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
@@ -277,7 +277,7 @@ export default async function Portada() {
                     href={`/calendario/${evento.slug}`}
                     className="group flex flex-col gap-1 rounded-2xl bg-white border border-rotary-ink/10 p-5 hover:border-rotary-azure hover:shadow-lg transition"
                   >
-                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55 first-letter:uppercase">
+                    <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/75 first-letter:uppercase">
                       {formatArtDiaLargo(evento.inicioAt, anioActual)}
                       {!evento.todoElDia && ` · ${paraInputHora(evento.inicioAt)}`}
                     </span>
@@ -285,7 +285,7 @@ export default async function Portada() {
                       {evento.titulo}
                     </span>
                     {(evento.lugar || evento.localidad) && (
-                      <span className="text-sm text-foreground/70">
+                      <span className="text-sm text-foreground/75">
                         {[evento.lugar, evento.localidad].filter(Boolean).join(" · ")}
                       </span>
                     )}
@@ -319,7 +319,7 @@ export default async function Portada() {
               <span className="text-xl font-extrabold text-rotary-azure-dark text-balance group-hover:underline">
                 {edicion.titulo}
               </span>
-              <span className="text-sm text-foreground/70 text-pretty">
+              <span className="text-sm text-foreground/75 text-pretty">
                 Cómo viene cada club con sus aportes a La Fundación Rotaria y qué
                 se está haciendo con esa plata.
               </span>

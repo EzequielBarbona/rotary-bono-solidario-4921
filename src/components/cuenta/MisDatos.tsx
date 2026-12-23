@@ -161,7 +161,7 @@ export function MisDatos({
             className={CAMPO}
           />
         </label>
-        <p className="text-xs text-rotary-ink/50 -mt-1">
+        <p className="text-xs text-rotary-ink/75 -mt-1">
           El teléfono y el DNI son para no tener que escribirlos cada vez que
           comprás un bono o hacés una oferta.
         </p>
@@ -170,7 +170,7 @@ export function MisDatos({
       {/* -------------------------------------------------------- domicilio */}
       <div className="flex flex-col gap-3">
         <h3 className="text-sm font-bold text-rotary-ink">Dónde te mandamos</h3>
-        <p className="text-xs text-rotary-ink/50 -mt-2">
+        <p className="text-xs text-rotary-ink/75 -mt-2">
           Solo hace falta si alguna vez comprás algo de la tienda que se manda
           por correo.
         </p>
@@ -226,7 +226,7 @@ export function MisDatos({
               inputMode="numeric"
               className={CAMPO}
             />
-            <span className="text-xs text-rotary-ink/50">
+            <span className="text-xs text-rotary-ink/75">
               {esperando
                 ? "Lo encontrás en My Rotary, en tu perfil. Si coincide con el padrón de tu club, te confirmamos la pertenencia en el acto y no tenés que esperar a nadie."
                 : "Lo encontrás en My Rotary, en tu perfil."}
@@ -243,7 +243,7 @@ export function MisDatos({
               placeholder="Presidente, secretaria, tesorero…"
               className={CAMPO}
             />
-            <span className="text-xs text-rotary-ink/50">
+            <span className="text-xs text-rotary-ink/75">
               Es para que se sepa a quién escribirle. No te da ningún permiso en
               el panel: eso lo da quien administra las cuentas.
             </span>
@@ -252,13 +252,13 @@ export function MisDatos({
       )}
 
       {falta.length > 0 && (
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Te falta cargar {falta.join(", ").replace(/, ([^,]*)$/, " y $1")}. Podés
           dejarlo para después.
         </p>
       )}
       {error && (
-        <p className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
+        <p role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-sm">
           {error}
         </p>
       )}

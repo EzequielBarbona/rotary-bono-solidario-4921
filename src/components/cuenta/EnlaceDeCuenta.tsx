@@ -44,7 +44,7 @@ export function EnlaceDeCuenta() {
     return (
       <a
         href="/mi-cuenta"
-        className="text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
+        className="py-2 text-sm text-rotary-ink/75 hover:text-rotary-azure hover:underline"
       >
         Mi cuenta · {nombre}
       </a>
@@ -54,7 +54,7 @@ export function EnlaceDeCuenta() {
   return (
     <a
       href="/entrar"
-      className="text-xs text-rotary-ink/50 hover:text-rotary-azure hover:underline"
+      className="py-2 text-sm text-rotary-ink/75 hover:text-rotary-azure hover:underline"
     >
       Entrar o crear mi cuenta
     </a>

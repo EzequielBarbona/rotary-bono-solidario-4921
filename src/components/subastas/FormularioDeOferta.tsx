@@ -21,7 +21,7 @@ import {
  */
 
 const campo =
-  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2.5 text-base focus:border-rotary-azure focus:outline-none";
+  "w-full rounded-xl border border-rotary-ink/20 px-3 py-2.5 text-base focus:border-rotary-azure focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 const etiqueta = "flex flex-col gap-1 text-sm font-semibold text-rotary-ink/80";
 
 export function FormularioDeOferta({
@@ -118,7 +118,7 @@ export function FormularioDeOferta({
             ? `La subasta cerró con tu oferta: ${vendedor} te va a llamar para coordinar el pago y la entrega.`
             : `Si ganás, ${vendedor} te llama al teléfono que dejaste para coordinar el pago y la entrega.`}
         </p>
-        <p className="text-sm text-foreground/70 text-pretty">
+        <p className="text-sm text-foreground/75 text-pretty">
           No hace falta pagar nada ahora, y acá no se paga: lo arregla el club
           con vos.
         </p>
@@ -154,7 +154,7 @@ export function FormularioDeOferta({
             inputMode="numeric"
             placeholder={String(minimo)}
           />
-          <span className="text-xs font-normal text-rotary-ink/60">
+          <span className="text-xs font-normal text-rotary-ink/75">
             {reglas.modalidad === "ABIERTA" || reglas.modalidad === "MULTIPLE"
               ? `Tiene que ser de ${pesos(minimo)} o más.`
               : `El mínimo es ${pesos(minimo)}. Nadie ve tu monto hasta que la subasta cierre.`}
@@ -210,7 +210,7 @@ export function FormularioDeOferta({
       </div>
 
       <label className={etiqueta}>
-        Algo para el club <span className="font-normal text-rotary-ink/60">(opcional)</span>
+        Algo para el club <span className="font-normal text-rotary-ink/75">(opcional)</span>
         <textarea
           rows={2}
           className={campo}
@@ -233,14 +233,14 @@ export function FormularioDeOferta({
         </span>
       </label>
 
-      <p className="text-xs text-foreground/60 text-pretty">
+      <p className="text-xs text-foreground/75 text-pretty">
         Tus datos no se publican: los ve el club que organiza la subasta para
         poder contactarte. En la pantalla solo se muestran los montos.
       </p>
 
-      {queja && <p className="text-sm font-semibold text-red-700">{queja}</p>}
+      {queja && <p role="alert" className="text-sm font-semibold text-red-700">{queja}</p>}
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
 
       <button

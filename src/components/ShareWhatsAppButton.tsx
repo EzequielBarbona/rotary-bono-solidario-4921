@@ -48,7 +48,7 @@ export function ShareWhatsAppButton({
     <button
       type="button"
       onClick={share}
-      className={`inline-flex items-center justify-center gap-2 bg-[#25d366] text-white font-bold text-lg px-8 py-4 rounded-full hover:bg-[#1eb455] transition-colors ${className}`}
+      className={`inline-flex items-center justify-center gap-2 bg-[#0f7f45] text-white font-bold text-lg px-8 py-4 rounded-full hover:bg-[#0b6336] transition-colors ${className}`}
     >
       <WhatsAppIcon size={22} />
       {label}

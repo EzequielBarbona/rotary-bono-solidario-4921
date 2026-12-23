@@ -117,7 +117,7 @@ export function ListaEdiciones({
                 className={`${campo} w-28`}
               />
             </label>
-            <p className="text-sm text-rotary-ink/60 pb-2">
+            <p className="text-sm text-rotary-ink/75 pb-2">
               Va a quedar como <strong>{periodo}</strong>.
             </p>
           </div>
@@ -142,7 +142,7 @@ export function ListaEdiciones({
       )}
 
       {ediciones.length === 0 ? (
-        <p className="text-sm text-rotary-ink/60">
+        <p className="text-sm text-rotary-ink/75">
           Todavía no hay ninguna edición. Mientras tanto, el sitio muestra las de muestra, con el
           cartel que avisa que los montos son inventados.
         </p>
@@ -168,8 +168,8 @@ export function ListaEdiciones({
                     {e.estado === "publicada" ? "publicada" : "borrador"}
                   </span>
                 </p>
-                <p className="text-sm text-rotary-ink/70">{e.titulo}</p>
-                <p className="text-xs text-rotary-ink/50">
+                <p className="text-sm text-rotary-ink/75">{e.titulo}</p>
+                <p className="text-xs text-rotary-ink/75">
                   {e.clubes > 0 ? `${e.clubes} clubes` : "sin números todavía"}
                   {e.proyectos > 0 && ` · ${e.proyectos} proyectos`}
                   {e.editadoPor && ` · lo último lo tocó ${e.editadoPor}`}
@@ -179,7 +179,7 @@ export function ListaEdiciones({
                 {/* El del panel y no el publico: el borrador tambien se baja. */}
                 <a
                   href={`/admin/informativo/${e.slug}/revista.pdf`}
-                  className="border-2 border-rotary-gold-dark text-rotary-gold-dark font-bold px-4 py-2 rounded-full text-sm hover:bg-rotary-gold/15"
+                  className="border-2 border-rotary-gold-dark text-rotary-gold-texto font-bold px-4 py-2 rounded-full text-sm hover:bg-rotary-gold/15"
                 >
                   PDF
                 </a>

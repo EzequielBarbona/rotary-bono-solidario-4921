@@ -129,7 +129,7 @@ export default async function PedidosPanel() {
           <h1 className="text-2xl font-extrabold text-rotary-ink">
             Pedidos de la tienda
           </h1>
-          <p className="text-sm text-rotary-ink/70 text-pretty">
+          <p className="text-sm text-rotary-ink/75 text-pretty">
             Acá se mira el comprobante de una transferencia y se la confirma, se
             despacha lo vendido y se contestan los arrepentimientos. Los pagos
             de Mercado Pago se confirman solos.

@@ -56,7 +56,7 @@ export default async function InformativoPage() {
       <VolverA href="/rotary/comite" texto="Comité de La Fundación Rotaria" />
       <header className="bg-gradient-to-br from-rotary-azure to-rotary-azure-dark text-white">
         <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
-          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold">
+          <span className="uppercase tracking-widest text-[0.7rem] sm:text-sm font-semibold text-rotary-gold-claro">
             Distrito 4921
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight text-balance">
@@ -68,7 +68,7 @@ export default async function InformativoPage() {
 
       <div className="max-w-5xl w-full mx-auto px-4 py-10 sm:py-14 flex flex-col gap-10">
         {!ultima && (
-          <p className="text-center text-foreground/70">
+          <p className="text-center text-foreground/75">
             Todavía no hay ediciones publicadas. La primera sale en cuanto llegue el
             informe de contribuciones del distrito.
           </p>
@@ -83,7 +83,7 @@ export default async function InformativoPage() {
               href={rutaDeEdicion(ultima)}
               className="group rounded-3xl bg-white border border-rotary-ink/10 p-6 sm:p-9 flex flex-col gap-4 hover:border-rotary-azure hover:shadow-lg transition"
             >
-              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/55">
+              <span className="text-xs sm:text-sm uppercase tracking-widest font-semibold text-foreground/75">
                 N.º {ultima.numero} · {ultima.periodo}
                 {ultima.esMuestra && (
                   <span className="ml-2 rounded-full bg-rotary-gold text-rotary-ink px-2.5 py-0.5 normal-case tracking-normal">
@@ -95,9 +95,11 @@ export default async function InformativoPage() {
                 {ultima.titulo}
               </h3>
               <p className="text-foreground/75 text-pretty max-w-3xl">{ultima.bajada}</p>
-              <dl className="grid gap-4 sm:grid-cols-3 pt-2">
+              <div className="grid gap-4 sm:grid-cols-3 pt-2">
+                {/* El boton va afuera de la lista de datos: no es un dato. */}
+                <dl className="contents">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                  <dt className="text-xs uppercase tracking-wide text-foreground/75 font-semibold">
                     Aportado en el año {anioRotario(ultima.informe.anioRotario)}
                   </dt>
                   <dd className="text-2xl font-extrabold tabular-nums">
@@ -105,17 +107,18 @@ export default async function InformativoPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-foreground/55 font-semibold">
+                  <dt className="text-xs uppercase tracking-wide text-foreground/75 font-semibold">
                     Datos al
                   </dt>
                   <dd className="text-2xl font-extrabold">{fechaLarga(ultima.informe.corte)}</dd>
                 </div>
+                </dl>
                 <div className="sm:text-right sm:self-end">
                   <span className="inline-block rounded-full bg-rotary-azure text-white px-5 py-2.5 font-bold group-hover:bg-rotary-azure-dark transition">
                     Leer la edición ›
                   </span>
                 </div>
-              </dl>
+              </div>
             </Link>
           </section>
         )}

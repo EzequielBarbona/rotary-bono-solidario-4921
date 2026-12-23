@@ -9,13 +9,20 @@ import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 type OrderStatus = "PENDIENTE" | "PAGADO" | "EXPIRADO" | "CANCELADO";
 type Order = {
   id: number;
-  buyerName: string;
-  buyerEmail: string;
   buyerClub: string | null;
   ticketCount: number;
   totalAmount: number;
   status: OrderStatus;
+  medioPago: "TRANSFERENCIA" | "MERCADO_PAGO";
   tickets: { number: number }[];
+};
+
+/** El estado como se dice, no como se guarda. */
+const ESTADO: Record<OrderStatus, string> = {
+  PENDIENTE: "Esperando la confirmación del pago",
+  PAGADO: "Pago confirmado",
+  EXPIRADO: "Vencida",
+  CANCELADO: "Cancelada",
 };
 
 export function DetalleOrden({
@@ -47,19 +54,29 @@ export function DetalleOrden({
 }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [sinConexion, setSinConexion] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      const res = await fetch(`/api/orders/${id}`, { cache: "no-store" });
-      if (cancelled) return;
-      if (!res.ok) {
-        setNotFound(true);
-        return;
+      try {
+        const res = await fetch(`/api/orders/${id}`, { cache: "no-store" });
+        if (cancelled) return;
+        // Solo el 404 quiere decir que no existe. Un tropiezo del servidor
+        // le decia "no encontramos esa orden" a alguien que ya transfirio.
+        if (res.status === 404) {
+          setNotFound(true);
+          return;
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        if (cancelled) return;
+        setOrder(data.order);
+        setSinConexion(false);
+      } catch {
+        if (!cancelled) setSinConexion(true);
       }
-      const data = await res.json();
-      setOrder(data.order);
     }
 
     load();
@@ -86,7 +103,11 @@ export function DetalleOrden({
   if (!order) {
     return (
       <main className="flex-1 max-w-lg w-full mx-auto px-4 py-12">
-        <p className="text-base text-rotary-ink/60">Cargando...</p>
+        <p role="status" className="text-base text-rotary-ink/75">
+          {sinConexion
+            ? "No pudimos traer tu orden. Está guardada: fijate si tenés señal y volvé a cargar la página."
+            : "Cargando..."}
+        </p>
       </main>
     );
   }
@@ -109,7 +130,7 @@ export function DetalleOrden({
           <span className="font-semibold">Total:</span> {formatArs(order.totalAmount)}
         </p>
         <p>
-          <span className="font-semibold">Estado:</span> {order.status}
+          <span className="font-semibold">Estado:</span> {ESTADO[order.status]}
         </p>
       </div>
 
@@ -119,13 +140,14 @@ export function DetalleOrden({
             Estamos verificando tu pago
           </p>
           <p className="text-sm text-rotary-ink/80">
-            Recibimos tu comprobante. Cuando el subcomité confirme que llegó la
-            transferencia te vamos a enviar un mensaje por WhatsApp y tu reserva
-            queda confirmada.
+            {order.medioPago === "MERCADO_PAGO"
+              ? "Si ya pagaste, Mercado Pago nos avisa solo y esta pantalla cambia en unos minutos."
+              : "Recibimos tu comprobante. Cuando confirmemos que llegó la transferencia te vamos a enviar un mensaje por WhatsApp y tu reserva queda confirmada."}
           </p>
           <p className="text-sm text-rotary-ink/80">
-            Tus números quedan reservados a tu nombre hasta que confirmemos el
-            pago. No se liberan solos.
+            {order.medioPago === "MERCADO_PAGO"
+              ? "Si no llegaste a pagar, los números se liberan a la media hora y podés volver a elegirlos."
+              : "Tus números quedan reservados a tu nombre hasta que confirmemos el pago. No se liberan solos."}
           </p>
         </div>
       )}
@@ -143,6 +165,15 @@ export function DetalleOrden({
         <div className="border border-red-300 bg-red-50 rounded-lg p-4">
           <p className="text-base font-bold text-red-800">
             La reserva expiró sin confirmarse el pago. Volvé a elegir tus números.
+          </p>
+        </div>
+      )}
+
+      {order.status === "CANCELADO" && (
+        <div className="border border-red-300 bg-red-50 rounded-lg p-4">
+          <p className="text-base font-bold text-red-800">
+            Esta compra se canceló y los números volvieron a estar a la venta. Si no
+            sabés por qué, escribinos.
           </p>
         </div>
       )}
@@ -176,7 +207,7 @@ export function DetalleOrden({
               </p>
             </div>
           ) : (
-            <p className="text-base text-rotary-ink/70 max-w-md">{textoDifusion}</p>
+            <p className="text-base text-rotary-ink/75 max-w-md">{textoDifusion}</p>
           )}
 
           <ShareWhatsAppButton

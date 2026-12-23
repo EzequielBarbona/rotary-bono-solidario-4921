@@ -71,18 +71,22 @@ export function CambiarClave({
   const campo =
     "border border-rotary-ink/15 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rotary-azure";
 
+  // Adentro de "Cuentas" la pantalla ya tiene su <main>.
+  const Caja = obligatorio ? "main" : "div";
+  const Titulo = obligatorio ? "h1" : "h2";
+
   return (
-    <main className="flex-1 flex items-center justify-center px-4 py-16">
+    <Caja className="flex-1 flex items-center justify-center px-4 py-16">
       <form
         onSubmit={enviar}
         className="w-full max-w-sm flex flex-col gap-4 border border-rotary-ink/10 rounded-xl p-6 shadow-sm"
       >
-        <h1 className="text-xl font-extrabold text-rotary-ink">
+        <Titulo className="text-xl font-extrabold text-rotary-ink">
           {obligatorio ? "Elegí tu contraseña" : "Cambiar mi contraseña"}
-        </h1>
+        </Titulo>
 
         {obligatorio && (
-          <p className="text-sm text-rotary-ink/70">
+          <p className="text-sm text-rotary-ink/75">
             {nombre ? `Hola ${nombre}. ` : ""}
             Entraste con una contraseña provisoria. Elegí una nueva para
             poder usar el panel: la provisoria la sabe también quien te dio
@@ -91,7 +95,7 @@ export function CambiarClave({
         )}
 
         {error && (
-          <p role="alert" className="text-red-600 text-sm font-semibold">
+          <p role="alert" className="text-red-700 text-sm font-semibold">
             {error}
           </p>
         )}
@@ -128,7 +132,7 @@ export function CambiarClave({
             onChange={(e) => setNueva(e.target.value)}
             className={campo}
           />
-          <span className="text-xs text-rotary-ink/50">
+          <span className="text-xs text-rotary-ink/75">
             Al menos 12 caracteres. Una frase corta que te acuerdes es mejor
             que una palabra con símbolos.
           </span>
@@ -156,6 +160,6 @@ export function CambiarClave({
           {enviando ? "Guardando..." : "Guardar la contraseña"}
         </button>
       </form>
-    </main>
+    </Caja>
   );
 }

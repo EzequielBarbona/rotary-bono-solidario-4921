@@ -12,9 +12,20 @@
   --color-rotary-azure: #0067c8;
   --color-rotary-azure-dark: #17458f;
   --color-rotary-teal: #00adbb;
-  --color-rotary-teal-dark: #00838f;
+  /* Mas oscuro que el de la guia: se usa para letra chica y #00838f no
+     llegaba a 4,5:1 sobre el gris del fondo. */
+  --color-rotary-teal-dark: #006f7a;
   --color-rotary-gold: #f7a81b;
   --color-rotary-gold-dark: #d38f0f;
+  /*
+   * El dorado para letra chica sobre el degrade azul. El de la marca da
+   * 2,9:1 contra el azure y la volanta de cada portada no la leia nadie
+   * con la vista cansada; este pasa de 4,5:1, que es el minimo de WCAG.
+   * El de la marca sigue en los botones y en los titulos grandes.
+   */
+  --color-rotary-gold-claro: #ffe4ad;
+  /* Y este es el dorado para escribir sobre blanco. */
+  --color-rotary-gold-texto: #855500;
   --color-rotary-cardinal: #e02927;
   --color-rotary-ink: #393a4a;
 }
@@ -41,7 +52,7 @@ html[data-rama="interact"] {
   --color-rotary-azure: #00a2e0;
   --color-rotary-azure-dark: #0077a8;
   --color-rotary-teal: #00adbb;
-  --color-rotary-teal-dark: #00838f;
+  --color-rotary-teal-dark: #006f7a;
 }
 
 @theme inline {
@@ -53,6 +64,8 @@ html[data-rama="interact"] {
   --color-rotary-teal-dark: var(--color-rotary-teal-dark);
   --color-rotary-gold: var(--color-rotary-gold);
   --color-rotary-gold-dark: var(--color-rotary-gold-dark);
+  --color-rotary-gold-texto: var(--color-rotary-gold-texto);
+  --color-rotary-gold-claro: var(--color-rotary-gold-claro);
   --color-rotary-cardinal: var(--color-rotary-cardinal);
   --color-rotary-ink: var(--color-rotary-ink);
   --font-sans: var(--font-open-sans);
@@ -71,9 +84,90 @@ html[data-rama="interact"] {
 
 html {
   font-size: 120%;
+  /* Android agranda por su cuenta algunos parrafos al girar el telefono
+     y deja el de al lado igual: el tamaño lo decide la persona, abajo. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+ * "Letra mas grande", que se elige en el pie (components/TamanoDeLetra).
+ *
+ * Es un porcentaje y no px: se suma a lo que la persona ya haya elegido
+ * en su telefono en vez de pisarlo.
+ */
+html[data-letra="grande"] {
+  font-size: 140%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/*
+ * Lo que se nota al tocar y al moverse con el teclado, para todo el sitio
+ * y en un solo lugar: pantalla por pantalla, la que se agregue mañana
+ * nace sin esto.
+ *
+ * Va en `base` para que cualquier clase de Tailwind lo pueda pisar.
+ */
+@layer base {
+  :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-rotary-azure-dark);
+    outline-offset: 2px;
+    /* El halo blanco es lo que hace que se vea tambien sobre el azul. */
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  /* Sin esto el celular espera a ver si viene un segundo toque para hacer
+     zoom, y cada boton se siente con demora. */
+  :where(a, button, summary, label, input, select) {
+    touch-action: manipulation;
+  }
+
+  /* "Arrepentimiento" con la letra grande no entra en un celular angosto:
+     mejor cortarla que empujar la pantalla para el costado. */
+  :where(h1, h2, h3, dd) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(button:not(:disabled), summary, select) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * El que pidio menos movimiento en su telefono suele pedirlo porque lo
+ * marea. Se apaga todo de una vez y no componente por componente.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* La rayita de "ya va" (components/BarraDeCarga). */
+@keyframes barra-de-carga {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/*
+ * El borde de los campos. Venia en ink/15 y ink/20, que contra el blanco
+ * es casi invisible: el que ve poco no encontraba donde escribir. Va
+ * afuera de las capas para ganarle a la clase de cada formulario, que son
+ * mas de cien, y se aparta con el foco puesto, que tiene su color.
+ */
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):not(:focus) {
+  border-color: color-mix(in srgb, var(--foreground) 55%, white);
 }

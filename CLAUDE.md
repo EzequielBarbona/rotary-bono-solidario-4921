@@ -186,6 +186,12 @@ Otros lugares que conviene conocer antes de tocar:
 | `components/SiteHeader.tsx` | La barra blanca con el logo. **El logo vuelve al inicio.** |
 | `components/VolverA.tsx` | La línea de "subir un nivel" de una pantalla que cuelga de otra. |
 | `lib/con-limite.ts`, `lib/memoria-corta.ts` | Para que una base lenta no cuelgue una pantalla. |
+| `components/BarraDeCarga.tsx` | La rayita que dice que el click se tomó, y el "está tardando" a los 8 segundos. |
+| `lib/letra.ts`, `components/TamanoDeLetra.tsx` | **"Letra más grande"**: se guarda en el aparato y agranda todo, porque el sitio está en rem. |
+| `components/Campo.tsx` | Un campo con su etiqueta a la vista, su ayuda y su error enganchados. |
+| `components/ElegirCantidad.tsx` | El − / número / + de la cantidad. Lo usan el bono, la tienda y el carrito. |
+| `lib/purchase-context.tsx` | La compra de un bono a medio hacer, guardada en `sessionStorage`. |
+| `app/not-found.tsx`, `error.tsx`, `global-error.tsx` | Lo que se ve cuando algo no está o falló, en castellano y con salida. |
 | `scripts/` | Migrar, sembrar números, respaldar, revisar el esquema. |
 
 Rutas: `/` es la portada, `/polioplus` y `/camiseta-solidaria` son las
@@ -284,6 +290,27 @@ y a dónde lleva.
 node ./scripts/respaldo.mjs           # siempre primero
 node ./scripts/migrar-banners.mjs     # solo crea la tabla Banner
 ```
+
+## Que lo pueda usar cualquiera
+
+Entra gente de 12 a 90 años, casi toda desde el celular.
+
+- **Texto: nunca menos de `/75` sobre claro ni de `/90` sobre azul.** Con
+  `/50` o `/60` no se llega al contraste 4,5 a 1 y el que ve mal no lo
+  lee. El dorado de la marca es para fondos: para escribir va
+  `rotary-gold-texto` sobre claro y `rotary-gold-claro` sobre azul.
+- **Un campo lleva su etiqueta a la vista**, no un placeholder: el
+  placeholder desaparece justo cuando hace falta releerlo.
+- **No hay `loading.tsx`, a propósito.** Con streaming, un 404 contesta
+  200 y el ingreso deja de andar sin javascript. El aviso de que se está
+  cargando es `BarraDeCarga`.
+- **La compra a medias sobrevive a recargar** (`compra:<slug>`), menos el
+  documento, que no se guarda en el aparato.
+- **"No hay señal" y "no existe" son dos carteles distintos.** Decirle
+  "no encontramos esa orden" al que se quedó sin señal es asustarlo con
+  la plata ya transferida.
+- **`/api/orders/<id>` no devuelve nombre ni correo.** Los ids son
+  correlativos: cualquiera que cambie el número leía los datos de otro.
 
 ## Las campañas
 

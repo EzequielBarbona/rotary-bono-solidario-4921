@@ -199,7 +199,7 @@ export function PanelDifusion({
         />
       </div>
 
-      <div className="border border-rotary-ink/10 rounded-lg px-4 py-3 text-sm text-rotary-ink/70">
+      <div className="border border-rotary-ink/10 rounded-lg px-4 py-3 text-sm text-rotary-ink/75">
         Para la difusión general del distrito, que no acredita a ningún club:
         <CopyButton
           value={`${siteUrl}${rutaDistrito}`}
@@ -255,7 +255,7 @@ export function PanelDifusion({
         ))}
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/50 -mt-2">
+      <div className="flex items-center gap-3 flex-wrap text-xs text-rotary-ink/75 -mt-2">
         <span>
           {hayFiltros
             ? `${visibles.length} de ${clubes.length} clubes.`
@@ -294,7 +294,7 @@ export function PanelDifusion({
 
       <div className="flex flex-col gap-3">
         {visibles.length === 0 && (
-          <p className="text-base text-rotary-ink/60">
+          <p className="text-base text-rotary-ink/75">
             Ningún club cumple la búsqueda y los filtros elegidos.
           </p>
         )}
@@ -333,7 +333,7 @@ function Dato({
       }`}
     >
       <span className="font-extrabold text-rotary-ink">{valor}</span>{" "}
-      <span className="text-rotary-ink/70">{etiqueta}</span>
+      <span className="text-rotary-ink/75">{etiqueta}</span>
     </div>
   );
 }
@@ -357,7 +357,7 @@ function SelectorDePieza({
 }) {
   if (piezas.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-rotary-ink/20 px-4 py-4 text-sm text-rotary-ink/70 text-pretty">
+      <div className="rounded-xl border border-dashed border-rotary-ink/20 px-4 py-4 text-sm text-rotary-ink/75 text-pretty">
         No hay nada publicado para mandar: ningún bono abierto, ningún
         producto en el Rotashop, ningún evento por venir y ningún Informativo
         publicado. Los botones de WhatsApp quedan apagados hasta que haya algo.
@@ -386,13 +386,13 @@ function SelectorDePieza({
               }`}
             >
               <span className="block text-sm font-bold text-rotary-ink">{p.nombre}</span>
-              <span className="block text-xs text-rotary-ink/60">{p.detalle}</span>
+              <span className="block text-xs text-rotary-ink/75">{p.detalle}</span>
             </button>
           );
         })}
       </div>
       {elegida?.porClub && (
-        <p className="text-xs text-rotary-ink/60 text-pretty">
+        <p className="text-xs text-rotary-ink/75 text-pretty">
           Cada club recibe su propio link y su volante con el código QR: quien
           compre entrando por ahí le suma a ese club en la copa.
         </p>

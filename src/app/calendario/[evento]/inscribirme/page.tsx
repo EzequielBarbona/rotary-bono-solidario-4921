@@ -83,7 +83,7 @@ export default async function InscribirmePage({
             para siempre.
           </p>
           {!persona.email?.trim() && (
-            <p className="text-pretty text-sm text-foreground/70">
+            <p className="text-pretty text-sm text-foreground/75">
               Tu cuenta entra con usuario y contraseña, sin correo. Se le agrega uno
               enganchándola con Google desde Mi cuenta.
             </p>
@@ -144,7 +144,7 @@ export default async function InscribirmePage({
         <div className="max-w-2xl w-full mx-auto px-4 py-10 flex flex-col gap-2">
           <Link
             href={`/calendario/${slug}`}
-            className="text-sm font-semibold text-rotary-gold hover:underline self-start"
+            className="text-sm font-semibold text-rotary-gold-claro hover:underline self-start"
           >
             ← Volver al evento
           </Link>

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { pesos } from "@/lib/pesos";
-import { soloLasQueExisten } from "@/lib/carrito";
+import { MAX_POR_LINEA, soloLasQueExisten } from "@/lib/carrito";
 import { descuentoDelPedido, type Chapita } from "@/lib/distintivos-tipos";
 import { AvisoPolioPlus } from "@/components/tienda/AvisoPolioPlus";
 import type { GrupoSerializado, RespuestaCarrito } from "@/lib/tienda-respuesta";
+import { ElegirCantidad } from "@/components/ElegirCantidad";
 import { useCarrito } from "@/components/tienda/useCarrito";
 
 /*
@@ -73,22 +74,34 @@ export function PantallaCarrito() {
   // Lo que se muestra: el carrito vacio no espera ninguna respuesta.
   const loQueHay = listo && lineas.length === 0 ? [] : grupos;
 
-  if (!listo || loQueHay === null) {
-    return <p className="text-foreground/60">Buscando lo que tenés en el carrito…</p>;
-  }
-
+  // Antes que el "Buscando…": si falla el primer pedido no hay nada
+  // guardado, y la pantalla se quedaba buscando para siempre.
   if (fallo) {
     return (
-      <p className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3">
-        No pudimos leer el carrito. Probá de nuevo en un momento.
-      </p>
+      <div
+        role="alert"
+        className="rounded-2xl border-2 border-red-700 bg-red-50 text-red-900 px-4 py-3 flex flex-col items-start gap-3"
+      >
+        <p>No pudimos leer el carrito. Lo que elegiste sigue guardado.</p>
+        <button
+          type="button"
+          onClick={() => void resolver()}
+          className="rounded-full bg-red-800 text-white font-bold px-5 py-2.5"
+        >
+          Probar de nuevo
+        </button>
+      </div>
     );
+  }
+
+  if (!listo || loQueHay === null) {
+    return <p className="text-foreground/75">Buscando lo que tenés en el carrito…</p>;
   }
 
   if (loQueHay.length === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-foreground/70">Tu carrito está vacío.</p>
+        <p className="text-foreground/75">Tu carrito está vacío.</p>
         <Link
           href="/rotashop"
           className="self-start bg-rotary-azure text-white font-bold px-6 py-3 rounded-full hover:bg-rotary-azure-dark"
@@ -121,7 +134,7 @@ export function PantallaCarrito() {
 
           <ul className="divide-y divide-rotary-ink/10">
             {g.items.map((i) => (
-              <li key={i.varianteId} className="flex gap-4 p-4 items-start">
+              <li key={i.varianteId} className="flex flex-wrap gap-4 p-4 items-start">
                 {i.foto ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -139,9 +152,9 @@ export function PantallaCarrito() {
                     {i.nombreProducto}
                   </Link>
                   {i.mostrarVariante && (
-                    <p className="text-sm text-foreground/70">{i.nombreVariante}</p>
+                    <p className="text-sm text-foreground/75">{i.nombreVariante}</p>
                   )}
-                  <p className="text-sm text-foreground/70">{pesos(i.precioUnitarioArs)} c/u</p>
+                  <p className="text-sm text-foreground/75">{pesos(i.precioUnitarioArs)} c/u</p>
 
                   {i.quedan < i.cantidad && (
                     <p className="text-sm font-semibold text-amber-700">
@@ -150,36 +163,34 @@ export function PantallaCarrito() {
                         : `Queda${i.quedan === 1 ? "" : "n"} ${i.quedan}: bajá la cantidad para poder pagar.`}
                     </p>
                   )}
-
-                  <div className="flex items-center gap-2 pt-1">
-                    <label className="text-sm font-semibold">
-                      <span className="sr-only">Cantidad de {i.nombreProducto}</span>
-                      <input
-                        type="number"
-                        min={1}
-                        value={i.cantidad}
-                        onChange={(e) => poner(i.varianteId, Number(e.target.value))}
-                        className="w-20 rounded-xl border border-rotary-ink/20 px-3 py-1.5 font-normal"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => sacar(i.varianteId)}
-                      className="text-sm font-semibold text-red-700 hover:underline"
-                    >
-                      Sacar
-                    </button>
-                  </div>
                 </div>
 
-                <p className="font-extrabold shrink-0">{pesos(i.subtotalArs)}</p>
+                {/* En renglon aparte: al lado de la foto, el "+" se salia de la
+                    tarjeta en un celular. */}
+                <div className="w-full sm:pl-24 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <ElegirCantidad
+                    etiqueta={`Cantidad de ${i.nombreProducto}`}
+                    valor={i.cantidad}
+                    maximo={Math.min(MAX_POR_LINEA, Math.max(1, i.quedan))}
+                    onCambio={(n) => poner(i.varianteId, n)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => sacar(i.varianteId)}
+                    aria-label={`Sacar ${i.nombreProducto} del carrito`}
+                    className="py-2 text-sm font-semibold text-red-700 underline"
+                  >
+                    Sacar
+                  </button>
+                  <p className="ml-auto font-extrabold">{pesos(i.subtotalArs)}</p>
+                </div>
               </li>
             ))}
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-rotary-ink/[0.02]">
             <div>
-              <p className="text-sm text-foreground/70">
+              <p className="text-sm text-foreground/75">
                 {g.unidades} {g.unidades === 1 ? "unidad" : "unidades"}
               </p>
               {(() => {
@@ -187,7 +198,7 @@ export function PantallaCarrito() {
                 if (!dto) return <p className="text-lg font-extrabold">{pesos(g.subtotalArs)}</p>;
                 return (
                   <>
-                    <p className="text-sm text-foreground/60 line-through">
+                    <p className="text-sm text-foreground/75 line-through">
                       {pesos(g.subtotalArs)}
                     </p>
                     <p className="text-lg font-extrabold text-rotary-azure">
@@ -199,7 +210,7 @@ export function PantallaCarrito() {
                   </>
                 );
               })()}
-              <p className="text-xs text-foreground/60">
+              <p className="text-xs text-foreground/75">
                 El envío se calcula en el paso siguiente.
               </p>
             </div>

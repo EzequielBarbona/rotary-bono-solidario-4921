@@ -105,7 +105,7 @@ export function TituloDePagina({
       {volanta && (
         <p
           className={`uppercase tracking-[0.2em] text-xs font-bold ${
-            sobre === "azul" ? "text-white/70" : "text-rotary-azure"
+            sobre === "azul" ? "text-white/90" : "text-rotary-azure"
           }`}
         >
           {volanta}
@@ -196,14 +196,14 @@ export function Tapa({
         <div className="rounded-3xl bg-white text-rotary-ink px-6 py-5 sm:px-8 sm:py-6 flex flex-col gap-4 shadow-xl">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-rotary-gold-dark text-2xl sm:text-3xl font-extrabold leading-none">
+              <p className="text-rotary-gold-texto text-2xl sm:text-3xl font-extrabold leading-none">
                 En esta edición
               </p>
               <h1 className="mt-2 text-lg sm:text-xl font-bold leading-snug text-balance">
                 {e.titulo}
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-rotary-ink/60 text-right max-w-[22ch]">
+            <p className="text-xs sm:text-sm text-rotary-ink/75 text-right max-w-[22ch]">
               Datos del informe de La Fundación Rotaria al {fechaLarga(e.informe.corte)}.
             </p>
           </div>
@@ -243,7 +243,7 @@ export function Tapa({
               className="self-start rounded-full bg-rotary-gold hover:bg-rotary-gold-dark text-rotary-ink px-5 py-2.5 font-bold transition"
             >
               Descargar el PDF
-              <span className="block text-xs font-semibold text-rotary-ink/70">
+              <span className="block text-xs font-semibold text-rotary-ink/75">
                 Para imprimir o mandar por WhatsApp
               </span>
             </a>
@@ -355,7 +355,7 @@ function FichaIntegrante({ i }: { i: Integrante }) {
         {i.cargo && <p className="text-rotary-gold font-semibold leading-snug">{i.cargo}</p>}
         {i.club && <p className="text-sm text-white/80 leading-snug">{i.club}</p>}
         {i.detalle && (
-          <p className="text-sm text-white/70 leading-snug mt-1 text-pretty">{i.detalle}</p>
+          <p className="text-sm text-white/90 leading-snug mt-1 text-pretty">{i.detalle}</p>
         )}
       </div>
     </li>
@@ -415,12 +415,12 @@ export function PaginaNumeros({ e }: { e: Edicion }) {
           {/* Sin corte anterior, "en el mes" seria el total otra vez. */}
           {delPeriodo && (
             <div>
-              <dt className="text-xs uppercase tracking-wide text-white/70">En el {e.lapso}</dt>
+              <dt className="text-xs uppercase tracking-wide text-white/90">En el {e.lapso}</dt>
               <dd className="text-2xl font-bold tabular-nums">{conSigno(delPeriodo.total)}</dd>
             </div>
           )}
           <div>
-            <dt className="text-xs uppercase tracking-wide text-white/70">Clubes que aportaron</dt>
+            <dt className="text-xs uppercase tracking-wide text-white/90">Clubes que aportaron</dt>
             <dd className="text-2xl font-bold tabular-nums">
               {conAporte} de {tabla.length}
             </dd>
@@ -448,7 +448,7 @@ export function PaginaNumeros({ e }: { e: Edicion }) {
                   : `sin movimiento en el ${e.lapso}`}
               </p>
             )}
-            <p className="text-sm text-rotary-ink/60 text-pretty mt-auto pt-1">
+            <p className="text-sm text-rotary-ink/75 text-pretty mt-auto pt-1">
               {FONDO[k].detalle}
             </p>
           </li>
@@ -463,7 +463,7 @@ export function PaginaNumeros({ e }: { e: Edicion }) {
 /** Los tres primeros, con el circulo y la pastilla blanca de la revista. */
 function Podio({ filas, valor }: { filas: { club: string }[]; valor: (i: number) => string }) {
   if (filas.length === 0) {
-    return <p className="text-white/75 text-sm">Todavía no hay datos para este podio.</p>;
+    return <p className="text-white/90 text-sm">Todavía no hay datos para este podio.</p>;
   }
   return (
     <ol className="flex flex-col gap-3">
@@ -471,7 +471,7 @@ function Podio({ filas, valor }: { filas: { club: string }[]; valor: (i: number)
         <li key={f.club} className="flex items-stretch">
           <span
             aria-hidden
-            className="shrink-0 z-10 size-16 sm:size-20 rounded-full bg-white border-4 border-rotary-azure-dark grid place-items-center text-2xl sm:text-3xl font-extrabold text-rotary-gold-dark shadow-lg"
+            className="shrink-0 z-10 size-16 sm:size-20 rounded-full bg-white border-4 border-rotary-azure-dark grid place-items-center text-2xl sm:text-3xl font-extrabold text-rotary-gold-texto shadow-lg"
           >
             {i + 1}°
           </span>
@@ -497,7 +497,7 @@ export function PaginaPodio({ e }: { e: Edicion }) {
       <div className="w-full bg-rotary-gold">
         <div className="max-w-5xl w-full mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4">
           <div className="rounded-2xl bg-white px-6 py-3">
-            <p className="uppercase tracking-wide text-xs sm:text-sm font-bold text-rotary-ink/70">
+            <p className="uppercase tracking-wide text-xs sm:text-sm font-bold text-rotary-ink/75">
               Mayores donantes del
             </p>
             <p className="uppercase text-2xl sm:text-4xl font-extrabold leading-none text-rotary-ink">
@@ -536,7 +536,7 @@ export function PaginaPodio({ e }: { e: Edicion }) {
              * clubes grandes: un club de ocho socios que pone mil dolares
              * hizo un esfuerzo mayor que uno de cincuenta que pone dos mil.
              */}
-            <p className="text-sm text-white/75 -mt-2 max-w-prose text-pretty">
+            <p className="text-sm text-white/90 -mt-2 max-w-prose text-pretty">
               El acumulado dividido por el padrón del club, para que el esfuerzo de un club chico
               no quede tapado por el tamaño de uno grande.
             </p>
@@ -581,7 +581,7 @@ export function PaginaEnCero({ e }: { e: Edicion }) {
         volanta="Este año rotario"
         titulo={`Todavía en cero: ${faltan.length} ${faltan.length === 1 ? "club" : "clubes"}`}
       />
-      <p className="text-foreground/70 -mt-2 max-w-prose text-pretty">
+      <p className="text-foreground/75 -mt-2 max-w-prose text-pretty">
         No es un reproche: es el recordatorio de que faltan, y de que cualquier monto los saca de
         esta lista.
       </p>
@@ -689,7 +689,7 @@ export function PaginaProyecto({ p }: { p: Proyecto }) {
                 loading="lazy"
               />
               {p.fotos[0].pie && (
-                <figcaption className="pt-2 text-sm text-white/70">{p.fotos[0].pie}</figcaption>
+                <figcaption className="pt-2 text-sm text-white/90">{p.fotos[0].pie}</figcaption>
               )}
             </figure>
             {p.fotos.length > 1 && (
